@@ -112,9 +112,9 @@ interface Props {
   accessibility?: Partial<AccessibilityData>;
 }
 
-const inputClass = 'min-h-11 rounded-lg border-[#D5E0E8] bg-[#F3F7FA] px-3 text-sm text-[#173A55] placeholder:text-[#8A9AA7] focus-visible:border-[#1677A5] focus-visible:ring-[#1677A5]/15';
-const textareaClass = 'w-full rounded-lg border border-[#D5E0E8] bg-[#F3F7FA] px-3 py-2.5 text-sm text-[#173A55] outline-none placeholder:text-[#8A9AA7] focus:border-[#1677A5] focus:ring-2 focus:ring-[#1677A5]/15';
-const panelClass = 'rounded-xl bg-white p-5 sm:p-6';
+const inputClass = 'min-h-11 rounded-lg border-[#D5E0E8] dark:border-white/10 bg-[#F3F7FA] dark:bg-[#050E2E] px-3 text-sm text-[#173A55] dark:text-white placeholder:text-[#8A9AA7] dark:placeholder:text-slate-500 focus-visible:border-[#1677A5] focus-visible:ring-[#1677A5]/15';
+const textareaClass = 'w-full rounded-lg border border-[#D5E0E8] dark:border-white/10 bg-[#F3F7FA] dark:bg-[#050E2E] px-3 py-2.5 text-sm text-[#173A55] dark:text-white outline-none placeholder:text-[#8A9AA7] dark:placeholder:text-slate-500 focus:border-[#1677A5] focus:ring-2 focus:ring-[#1677A5]/15';
+const panelClass = 'rounded-xl bg-white dark:bg-[#071336] dark:border dark:border-white/10 p-5 sm:p-6 shadow-xs';
 
 export default function PelamarProfile({ user: profileUser = {}, profile, accessibility = {} }: Props): ReactElement {
   const page = usePage();
@@ -489,6 +489,20 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
     accessibilityForm.setData('accommodations_needed', current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
   };
 
+  const toggleDisability = (key: string): void => {
+    const current = accessibilityForm.data.disability_types || [];
+    accessibilityForm.setData('disability_types', current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
+  };
+
+  const disabilityOptions = [
+    { id: 'fisik', label: 'Disabilitas Fisik / Daksa', desc: 'Pengguna kursi roda, kruk, atau mobilitas fisik' },
+    { id: 'netra', label: 'Disabilitas Netra / Penglihatan', desc: 'Low vision atau total blind (screen reader / kontras tinggi)' },
+    { id: 'rungu', label: 'Disabilitas Rungu / Pendengaran', desc: 'Tuli atau hard of hearing (komunikasi visual / tertulis)' },
+    { id: 'wicara', label: 'Disabilitas Wicara', desc: 'Keterbatasan bicara / teks tertulis' },
+    { id: 'intelektual', label: 'Disabilitas Intelektual / Mental', desc: 'Instruksi kerja terstruktur / ramah sensorik' },
+    { id: 'sensorik', label: 'Disabilitas Sensorik / Ragam Lainnya', desc: 'Sensitivitas sensorik atau ragam disabilitas lainnya' },
+  ];
+
   const addSkill = (): void => {
     const skill = newSkill.trim();
     if (!skill || profileForm.data.skills.includes(skill)) return;
@@ -515,11 +529,11 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
     <AppLayout>
       <Head title="Profil Saya - Profabel" />
 
-      <main className="min-h-screen bg-[#F4F9FC] py-8 sm:py-10">
+      <main className="min-h-screen bg-[#F4F9FC] dark:bg-[#020B3C] py-8 sm:py-10">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
           <header className="mb-6">
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#102B4D] sm:text-4xl">Edit Profil</h1>
-            <p className="mt-1.5 max-w-3xl text-sm leading-6 text-[#52677A] sm:text-base">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#102B4D] dark:text-white sm:text-4xl">Edit Profil</h1>
+            <p className="mt-1.5 max-w-3xl text-sm leading-6 text-[#52677A] dark:text-slate-300 sm:text-base">
               Perbarui informasi profil kamu agar tetap relevan dan mudah dilihat perusahaan.
             </p>
           </header>
@@ -555,9 +569,9 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                       className={`${inputClass} w-full cursor-pointer`}
                       aria-label="Pilih Provinsi Domisili"
                     >
-                      <option value="">Pilih Provinsi</option>
+                      <option value="" className="dark:bg-[#071336]">Pilih Provinsi</option>
                       {INDONESIA_PROVINCES.map((prov) => (
-                        <option key={prov} value={prov}>
+                        <option key={prov} value={prov} className="dark:bg-[#071336]">
                           {prov}
                         </option>
                       ))}
@@ -568,14 +582,14 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                       value={selectedCity}
                       onChange={(event) => handleCityChange(event.target.value)}
                       disabled={!selectedProvince}
-                      className={`${inputClass} w-full cursor-pointer disabled:cursor-not-allowed disabled:bg-[#E8EFF4] disabled:text-[#8A9AA7]`}
+                      className={`${inputClass} w-full cursor-pointer disabled:cursor-not-allowed disabled:bg-[#E8EFF4] dark:disabled:bg-slate-800 disabled:text-[#8A9AA7]`}
                       aria-label="Pilih Kota atau Kabupaten Domisili"
                     >
-                      <option value="">
+                      <option value="" className="dark:bg-[#071336]">
                         {selectedProvince ? 'Pilih Kota / Kabupaten' : 'Pilih provinsi terlebih dahulu'}
                       </option>
                       {availableCities.map((city) => (
-                        <option key={city} value={city}>
+                        <option key={city} value={city} className="dark:bg-[#071336]">
                           {city}
                         </option>
                       ))}
@@ -583,10 +597,10 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                   </ProfileField>
                   <ProfileField label="Jenis Kelamin" error={profileForm.errors.gender}>
                     <select value={profileForm.data.gender} onChange={(event) => profileForm.setData('gender', event.target.value)} className={`${inputClass} w-full cursor-pointer`}>
-                      <option value="">Pilih jenis kelamin</option>
-                      <option value="Laki-laki">Laki-laki</option>
-                      <option value="Perempuan">Perempuan</option>
-                      <option value="Tidak ingin menyebutkan">Tidak ingin menyebutkan</option>
+                      <option value="" className="dark:bg-[#071336]">Pilih jenis kelamin</option>
+                      <option value="Laki-laki" className="dark:bg-[#071336]">Laki-laki</option>
+                      <option value="Perempuan" className="dark:bg-[#071336]">Perempuan</option>
+                      <option value="Tidak ingin menyebutkan" className="dark:bg-[#071336]">Tidak ingin menyebutkan</option>
                     </select>
                   </ProfileField>
                 </div>
@@ -594,7 +608,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                 <div className="mt-4">
                   <ProfileField label="Tentang Saya" error={profileForm.errors.bio}>
                     <textarea className={textareaClass} rows={3} maxLength={500} value={profileForm.data.bio} onChange={(event) => profileForm.setData('bio', event.target.value)} placeholder="Ceritakan pengalaman, minat, dan tujuan karier kamu." />
-                    <p className="mt-1 text-right text-xs text-[#7A8C9B]">{profileForm.data.bio.length}/500</p>
+                    <p className="mt-1 text-right text-xs text-[#7A8C9B] dark:text-slate-400">{profileForm.data.bio.length}/500</p>
                   </ProfileField>
                 </div>
 
@@ -604,14 +618,14 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                   </ProfileField>
                 </div>
 
-                <div className="mt-5 border-t border-[#E4EDF3] pt-5">
-                  <h3 className="text-base font-bold text-[#173A55]">Link Profesional <span className="font-normal text-[#597084]">(Opsional)</span></h3>
+                <div className="mt-5 border-t border-[#E4EDF3] dark:border-white/10 pt-5">
+                  <h3 className="text-base font-bold text-[#173A55] dark:text-white">Link Profesional <span className="font-normal text-[#597084] dark:text-slate-400">(Opsional)</span></h3>
                   <div className="mt-3 grid grid-cols-1 gap-x-7 gap-y-4 sm:grid-cols-2">
                     <ProfileField label="LinkedIn" error={profileForm.errors.linkedin_url}>
-                      <div className="relative"><Link2 className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#6C8192]" /><Input className={`${inputClass} pl-10`} type="url" value={profileForm.data.linkedin_url} onChange={(event) => profileForm.setData('linkedin_url', event.target.value)} placeholder="https://linkedin.com/in/nama" /></div>
+                      <div className="relative"><Link2 className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#6C8192] dark:text-slate-400" /><Input className={`${inputClass} pl-10`} type="url" value={profileForm.data.linkedin_url} onChange={(event) => profileForm.setData('linkedin_url', event.target.value)} placeholder="https://linkedin.com/in/nama" /></div>
                     </ProfileField>
                     <ProfileField label="Portofolio" error={profileForm.errors.portfolio_url}>
-                      <div className="relative"><Link2 className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#6C8192]" /><Input className={`${inputClass} pl-10`} type="url" value={profileForm.data.portfolio_url} onChange={(event) => profileForm.setData('portfolio_url', event.target.value)} placeholder="https://behance.net/nama" /></div>
+                      <div className="relative"><Link2 className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#6C8192] dark:text-slate-400" /><Input className={`${inputClass} pl-10`} type="url" value={profileForm.data.portfolio_url} onChange={(event) => profileForm.setData('portfolio_url', event.target.value)} placeholder="https://behance.net/nama" /></div>
                     </ProfileField>
                   </div>
                 </div>
@@ -627,18 +641,18 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                     profileForm.data.work_experiences.map((item, index) => (
                       <div
                         key={index}
-                        className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 rounded-2xl border border-[#D5E0E8] bg-[#F7FBFD] p-4 sm:p-5 hover:border-[#1677A5] transition"
+                        className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 rounded-2xl border border-[#D5E0E8] dark:border-white/10 bg-[#F7FBFD] dark:bg-white/5 p-4 sm:p-5 hover:border-[#1677A5] dark:hover:border-sky-500 transition"
                       >
                         <div className="space-y-1 min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="text-base font-extrabold text-[#102B4D]">{item.position}</h4>
-                            <span className="text-xs text-[#52677A]">•</span>
-                            <span className="text-sm font-bold text-[#176C98]">{item.company}</span>
+                            <h4 className="text-base font-extrabold text-[#102B4D] dark:text-white">{item.position}</h4>
+                            <span className="text-xs text-[#52677A] dark:text-slate-400">•</span>
+                            <span className="text-sm font-bold text-[#176C98] dark:text-sky-400">{item.company}</span>
                           </div>
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] pt-0.5">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-slate-400 pt-0.5">
                             {(item.start_date || item.end_date) && (
                               <span className="inline-flex items-center gap-1 font-medium">
-                                <Calendar className="h-3.5 w-3.5 text-[#1677A5]" />
+                                <Calendar className="h-3.5 w-3.5 text-[#1677A5] dark:text-sky-400" />
                                 {item.start_date ? formatDisplayDate(item.start_date) : '-'} — {item.end_date ? formatDisplayDate(item.end_date) : 'Sekarang'}
                               </span>
                             )}
@@ -650,7 +664,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                             )}
                           </div>
                           {item.description && (
-                            <p className="text-xs sm:text-sm text-[#475569] pt-2 whitespace-pre-line leading-relaxed">
+                            <p className="text-xs sm:text-sm text-[#475569] dark:text-slate-300 pt-2 whitespace-pre-line leading-relaxed">
                               {item.description}
                             </p>
                           )}
@@ -659,7 +673,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                           <button
                             type="button"
                             onClick={() => openEditWork(index)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#D5E0E8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#176C98] hover:bg-[#EEF6FB] hover:border-[#1677A5] transition cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D5E0E8] dark:border-white/10 bg-white dark:bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-[#176C98] dark:text-sky-300 hover:bg-[#EEF6FB] dark:hover:bg-white/20 hover:border-[#1677A5] transition cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             <span>Edit</span>
@@ -667,7 +681,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                           <button
                             type="button"
                             onClick={() => handleDeleteWork(index)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 dark:border-rose-900/40 bg-white dark:bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             <span>Hapus</span>
@@ -689,15 +703,15 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                     profileForm.data.educations.map((item, index) => (
                       <div
                         key={index}
-                        className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 rounded-2xl border border-[#D5E0E8] bg-[#F7FBFD] p-4 sm:p-5 hover:border-[#1677A5] transition"
+                        className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 rounded-2xl border border-[#D5E0E8] dark:border-white/10 bg-[#F7FBFD] dark:bg-white/5 p-4 sm:p-5 hover:border-[#1677A5] dark:hover:border-sky-500 transition"
                       >
                         <div className="space-y-1 min-w-0 flex-1">
-                          <h4 className="text-base font-extrabold text-[#102B4D]">{item.institution}</h4>
-                          <p className="text-sm font-semibold text-[#176C98]">{item.degree}</p>
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] pt-0.5">
+                          <h4 className="text-base font-extrabold text-[#102B4D] dark:text-white">{item.institution}</h4>
+                          <p className="text-sm font-semibold text-[#176C98] dark:text-sky-400">{item.degree}</p>
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-slate-400 pt-0.5">
                             {(item.start_year || item.end_year) && (
                               <span className="inline-flex items-center gap-1 font-medium">
-                                <Calendar className="h-3.5 w-3.5 text-[#1677A5]" />
+                                <Calendar className="h-3.5 w-3.5 text-[#1677A5] dark:text-sky-400" />
                                 {item.start_year || '-'} — {item.end_year || 'Sekarang'}
                               </span>
                             )}
@@ -713,7 +727,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                           <button
                             type="button"
                             onClick={() => openEditEducation(index)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#D5E0E8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#176C98] hover:bg-[#EEF6FB] hover:border-[#1677A5] transition cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D5E0E8] dark:border-white/10 bg-white dark:bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-[#176C98] dark:text-sky-300 hover:bg-[#EEF6FB] dark:hover:bg-white/20 hover:border-[#1677A5] transition cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             <span>Edit</span>
@@ -721,7 +735,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                           <button
                             type="button"
                             onClick={() => handleDeleteEducation(index)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 dark:border-rose-900/40 bg-white dark:bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             <span>Hapus</span>
@@ -738,13 +752,13 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                 <SectionHeader icon={<Award />} title="Keahlian" />
                 <div className="mt-5 flex flex-wrap gap-2">
                   {profileForm.data.skills.map((skill) => (
-                    <span key={skill} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#DDEFFC] px-3.5 text-sm font-medium text-[#176C98]">
+                    <span key={skill} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#DDEFFC] dark:bg-white/10 px-3.5 text-sm font-medium text-[#176C98] dark:text-sky-300">
                       {skill}<button type="button" onClick={() => profileForm.setData('skills', profileForm.data.skills.filter((item) => item !== skill))} aria-label={`Hapus ${skill}`} className="cursor-pointer hover:opacity-75"><X className="h-4 w-4" /></button>
                     </span>
                   ))}
                   <div className="flex min-w-[240px] flex-1 gap-2 sm:max-w-sm">
                     <Input className={inputClass} value={newSkill} onChange={(event) => setNewSkill(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addSkill(); } }} placeholder="Tambah keahlian" />
-                    <Button type="button" variant="outline" onClick={addSkill} className="min-h-11 border-[#1677A5] text-[#176C98] cursor-pointer"><Plus className="h-4 w-4" />Tambah</Button>
+                    <Button type="button" variant="outline" onClick={addSkill} className="min-h-11 border-[#1677A5] text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10 cursor-pointer"><Plus className="h-4 w-4" />Tambah</Button>
                   </div>
                 </div>
               </section>
@@ -761,16 +775,16 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                     profileForm.data.projects.map((item, index) => (
                       <div
                         key={index}
-                        className="flex flex-col justify-between rounded-2xl border border-[#D5E0E8] bg-[#F7FBFD] p-4 sm:p-5 hover:border-[#1677A5] transition"
+                        className="flex flex-col justify-between rounded-2xl border border-[#D5E0E8] dark:border-white/10 bg-[#F7FBFD] dark:bg-white/5 p-4 sm:p-5 hover:border-[#1677A5] dark:hover:border-sky-500 transition"
                       >
                         <div className="space-y-1.5">
                           <div className="flex items-start justify-between gap-2">
-                            <h4 className="text-base font-extrabold text-[#102B4D]">{item.name}</h4>
+                            <h4 className="text-base font-extrabold text-[#102B4D] dark:text-white">{item.name}</h4>
                             <div className="flex items-center gap-1 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => openEditProject(index)}
-                                className="rounded-lg p-1.5 text-[#176C98] hover:bg-[#EEF6FB] transition cursor-pointer"
+                                className="rounded-lg p-1.5 text-[#176C98] dark:text-sky-300 hover:bg-[#EEF6FB] dark:hover:bg-white/10 transition cursor-pointer"
                                 title="Edit Proyek"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
@@ -778,7 +792,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                               <button
                                 type="button"
                                 onClick={() => handleDeleteProject(index)}
-                                className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 transition cursor-pointer"
+                                className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                                 title="Hapus Proyek"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -790,14 +804,14 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                               href={item.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1677A5] hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1677A5] dark:text-sky-400 hover:underline"
                             >
                               <ExternalLink className="h-3 w-3" />
                               <span>Lihat Proyek</span>
                             </a>
                           )}
                           {item.description && (
-                            <p className="text-xs text-[#52677A] leading-relaxed pt-1 whitespace-pre-line line-clamp-3">
+                            <p className="text-xs text-[#52677A] dark:text-slate-300 leading-relaxed pt-1 whitespace-pre-line line-clamp-3">
                               {item.description}
                             </p>
                           )}
@@ -820,21 +834,21 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                     profileForm.data.certifications.map((item, index) => (
                       <div
                         key={index}
-                        className="flex flex-col justify-between rounded-2xl border border-[#D5E0E8] bg-[#F7FBFD] p-4 sm:p-5 hover:border-[#1677A5] transition"
+                        className="flex flex-col justify-between rounded-2xl border border-[#D5E0E8] dark:border-white/10 bg-[#F7FBFD] dark:bg-white/5 p-4 sm:p-5 hover:border-[#1677A5] dark:hover:border-sky-500 transition"
                       >
                         <div className="space-y-1.5">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
-                              <h4 className="text-base font-extrabold text-[#102B4D]">{item.name}</h4>
+                              <h4 className="text-base font-extrabold text-[#102B4D] dark:text-white">{item.name}</h4>
                               {item.issuer && (
-                                <p className="text-xs font-semibold text-[#176C98] mt-0.5">{item.issuer}</p>
+                                <p className="text-xs font-semibold text-[#176C98] dark:text-sky-400 mt-0.5">{item.issuer}</p>
                               )}
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => openEditCert(index)}
-                                className="rounded-lg p-1.5 text-[#176C98] hover:bg-[#EEF6FB] transition cursor-pointer"
+                                className="rounded-lg p-1.5 text-[#176C98] dark:text-sky-300 hover:bg-[#EEF6FB] dark:hover:bg-white/10 transition cursor-pointer"
                                 title="Edit Sertifikasi"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
@@ -842,17 +856,17 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                               <button
                                 type="button"
                                 onClick={() => handleDeleteCert(index)}
-                                className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 transition cursor-pointer"
+                                className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                                 title="Hapus Sertifikasi"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           </div>
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] pt-1">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-slate-400 pt-1">
                             {item.year && (
                               <span className="inline-flex items-center gap-1 font-medium">
-                                <Calendar className="h-3.5 w-3.5 text-[#1677A5]" />
+                                <Calendar className="h-3.5 w-3.5 text-[#1677A5] dark:text-sky-400" />
                                 Tahun {item.year}
                               </span>
                             )}
@@ -861,7 +875,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                                 href={item.credential_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 font-semibold text-[#1677A5] hover:underline"
+                                className="inline-flex items-center gap-1 font-semibold text-[#1677A5] dark:text-sky-400 hover:underline"
                               >
                                 <ExternalLink className="h-3 w-3" />
                                 <span>Kredensial</span>
@@ -871,14 +885,14 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
                           {/* Lampiran Berkas Sertifikat */}
                           {item.file_url && (
-                            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white border border-[#E2E8F0] p-2.5 shadow-xs">
+                            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#071336] border border-[#E2E8F0] dark:border-white/10 p-2.5 shadow-xs">
                               <div className="flex items-center gap-2 min-w-0">
                                 {item.file_type === 'pdf' || item.file_url.toLowerCase().endsWith('.pdf') ? (
                                   <FileText className="h-4 w-4 text-rose-500 shrink-0" />
                                 ) : (
                                   <ImageIcon className="h-4 w-4 text-blue-500 shrink-0" />
                                 )}
-                                <span className="truncate text-xs font-semibold text-[#173A55]">
+                                <span className="truncate text-xs font-semibold text-[#173A55] dark:text-white">
                                   {formatSafeDocumentName(item.file_name, 'Berkas Sertifikat', item.name)}
                                 </span>
                               </div>
@@ -890,7 +904,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                                     name: formatSafeDocumentName(item.file_name, 'Sertifikat', item.name),
                                     type: item.file_type || (item.file_url?.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image'),
                                   })}
-                                  className="inline-flex items-center gap-1 rounded-md bg-[#EEF6FB] px-2.5 py-1 text-xs font-bold text-[#176C98] hover:bg-[#DDEFFC] transition cursor-pointer"
+                                  className="inline-flex items-center gap-1 rounded-md bg-[#EEF6FB] dark:bg-white/10 px-2.5 py-1 text-xs font-bold text-[#176C98] dark:text-sky-300 hover:bg-[#DDEFFC] dark:hover:bg-white/20 transition cursor-pointer"
                                   title="Lihat Pratinjau Sertifikat"
                                 >
                                   <Eye className="h-3.5 w-3.5" />
@@ -899,7 +913,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                                 <a
                                   href={item.file_url}
                                   download={`Sertifikat_${(item.name || 'Dokumen').replace(/\s+/g, '_')}.${item.file_type === 'pdf' || item.file_url.toLowerCase().endsWith('.pdf') ? 'pdf' : 'jpg'}`}
-                                  className="inline-flex items-center gap-1 rounded-md border border-[#D5E0E8] bg-white px-2 py-1 text-xs font-semibold text-[#52677A] hover:bg-slate-50 transition"
+                                  className="inline-flex items-center gap-1 rounded-md border border-[#D5E0E8] dark:border-white/10 bg-white dark:bg-white/10 px-2 py-1 text-xs font-semibold text-[#52677A] dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/20 transition"
                                   title="Unduh Berkas Sertifikat"
                                 >
                                   <Download className="h-3.5 w-3.5" />
@@ -917,27 +931,27 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
             <aside className="space-y-5 lg:sticky lg:top-6">
               <section className={panelClass}>
-                <h2 className="text-2xl font-extrabold text-[#102B4D]">Foto Profil</h2>
+                <h2 className="text-2xl font-extrabold text-[#102B4D] dark:text-white">Foto Profil</h2>
                 <div className="mt-5 flex items-center gap-4">
                   <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#154E72] text-2xl font-bold text-white">
                     {user?.avatar ? <img src={user.avatar} alt={userName} className="h-full w-full object-cover" /> : userName.substring(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0">
                     <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatarUpload} className="hidden" />
-                    <Button type="button" variant="outline" onClick={() => avatarInputRef.current?.click()} disabled={isUploadingAvatar} className="min-h-11 border-[#1677A5] text-[#176C98]"><Upload className="mr-2 h-4 w-4" />{isUploadingAvatar ? 'Mengunggah...' : 'Ubah Foto'}</Button>
-                    <p className="mt-2 text-xs leading-5 text-[#718494]">JPG, PNG, WebP. Maksimal 2 MB.</p>
-                    {user?.avatar && <button type="button" onClick={() => router.delete('/profile/avatar')} className="mt-1 text-xs font-medium text-rose-600 hover:underline">Hapus foto</button>}
+                    <Button type="button" variant="outline" onClick={() => avatarInputRef.current?.click()} disabled={isUploadingAvatar} className="min-h-11 border-[#1677A5] text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Upload className="mr-2 h-4 w-4" />{isUploadingAvatar ? 'Mengunggah...' : 'Ubah Foto'}</Button>
+                    <p className="mt-2 text-xs leading-5 text-[#718494] dark:text-slate-400">JPG, PNG, WebP. Maksimal 2 MB.</p>
+                    {user?.avatar && <button type="button" onClick={() => router.delete('/profile/avatar')} className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline">Hapus foto</button>}
                   </div>
                 </div>
-                <div className="mt-5 flex gap-2.5 rounded-lg border border-[#D8E8F1] bg-[#F3F8FB] p-3 text-xs leading-5 text-[#52677A]"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1677A5]" />Gunakan foto profesional untuk meningkatkan peluang dilirik rekruter.</div>
+                <div className="mt-5 flex gap-2.5 rounded-lg border border-[#D8E8F1] dark:border-white/10 bg-[#F3F8FB] dark:bg-white/5 p-3 text-xs leading-5 text-[#52677A] dark:text-slate-300"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1677A5] dark:text-sky-400" />Gunakan foto profesional untuk meningkatkan peluang dilirik rekruter.</div>
               </section>
 
               <section className={panelClass}>
                 <div className="flex items-end justify-between gap-4">
-                  <h2 className="text-2xl font-extrabold text-[#102B4D]">Informasi Singkat</h2>
-                  <span className="text-sm font-bold text-[#173A55]">{completion}%</span>
+                  <h2 className="text-2xl font-extrabold text-[#102B4D] dark:text-white">Informasi Singkat</h2>
+                  <span className="text-sm font-bold text-[#173A55] dark:text-white">{completion}%</span>
                 </div>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#DDE7ED]"><div className="h-full rounded-full bg-[#176C98]" style={{ width: `${completion}%` }} /></div>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#DDE7ED] dark:bg-white/10"><div className="h-full rounded-full bg-[#176C98] dark:bg-sky-500" style={{ width: `${completion}%` }} /></div>
                 <div className="mt-5 space-y-4">
                   <SummaryRow icon={<User />} label="Nama" value={profileForm.data.name || '-'} />
                   <SummaryRow icon={<Mail />} label="Email" value={profileForm.data.email || '-'} />
@@ -948,35 +962,73 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                 </div>
               </section>
 
-              <form onSubmit={(event) => { event.preventDefault(); accessibilityForm.post('/app/accessibility-profile', { preserveScroll: true }); }} className={`${panelClass} space-y-4`}>
+              <form onSubmit={(event) => { event.preventDefault(); accessibilityForm.post('/app/accessibility-profile', { preserveScroll: true }); }} className={`${panelClass} space-y-5`}>
                 <SectionTitle title="Accessibility Profile" description="Informasi untuk membantu perusahaan menyesuaikan lingkungan kerja." />
-                <div className="space-y-2.5">
-                  {accommodations.map(([key, label]) => (
-                    <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-[#D8E3EA] px-3 text-sm leading-5 text-[#173A55] focus-within:ring-2 focus-within:ring-[#1677A5]/20">
-                      <input type="checkbox" checked={accessibilityForm.data.accommodations_needed.includes(key)} onChange={() => toggleAccommodation(key)} className="h-4 w-4 rounded border-[#91A5B5] text-[#176C98] focus:ring-[#1677A5]" />
-                      {label}
-                    </label>
-                  ))}
+                
+                {/* 1. Ragam Disabilitas */}
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-[#102B4B] dark:text-white block">
+                    1. Ragam Disabilitas <span className="font-normal text-[#64748B] dark:text-slate-400">(Bisa pilih lebih dari satu)</span>
+                  </label>
+                  <div className="space-y-2">
+                    {disabilityOptions.map((opt) => {
+                      const isSelected = accessibilityForm.data.disability_types?.includes(opt.id);
+                      return (
+                        <label key={opt.id} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-2.5 text-xs select-none transition ${
+                          isSelected
+                            ? 'border-[#007F96] bg-[#EBF5FA] dark:border-sky-500 dark:bg-sky-950/40 text-[#102B4B] dark:text-white'
+                            : 'border-[#D8E3EA] dark:border-white/10 bg-white dark:bg-[#050E2E] text-[#173A55] dark:text-white'
+                        }`}>
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleDisability(opt.id)}
+                            className="mt-0.5 h-4 w-4 rounded border-[#91A5B5] dark:border-white/20 text-[#176C98] focus:ring-[#1677A5]"
+                          />
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#102B4B] dark:text-white block leading-tight">{opt.label}</span>
+                            <span className="text-[11px] text-[#64748B] dark:text-slate-400 block leading-tight mt-0.5">{opt.desc}</span>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
+
+                {/* 2. Kebutuhan Akomodasi Tempat Kerja */}
+                <div className="space-y-2 pt-1 border-t border-[#F1F5F9] dark:border-white/10">
+                  <label className="text-xs font-bold text-[#102B4B] dark:text-white block">
+                    2. Kebutuhan Fasilitas / Akomodasi Kerja
+                  </label>
+                  <div className="space-y-2">
+                    {accommodations.map(([key, label]) => (
+                      <label key={key} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg border border-[#D8E3EA] dark:border-white/10 bg-white dark:bg-[#050E2E] px-3 py-2 text-xs leading-5 text-[#173A55] dark:text-white focus-within:ring-2 focus-within:ring-[#1677A5]/20 select-none">
+                        <input type="checkbox" checked={accessibilityForm.data.accommodations_needed.includes(key)} onChange={() => toggleAccommodation(key)} className="h-4 w-4 rounded border-[#91A5B5] dark:border-white/20 text-[#176C98] focus:ring-[#1677A5]" />
+                        <span className="font-medium">{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
                 <ProfileField label="Informasi Tambahan">
                   <textarea className={textareaClass} rows={3} value={accessibilityForm.data.notes} onChange={(event) => accessibilityForm.setData('notes', event.target.value)} placeholder="Jelaskan penyesuaian lain yang kamu butuhkan." />
                 </ProfileField>
-                <div className="flex gap-2 rounded-lg bg-[#EEF6FB] p-3 text-xs leading-5 text-[#52677A]"><Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#176C98]" />Informasi ini hanya terlihat oleh perusahaan setelah kamu melamar.</div>
-                <Button type="submit" variant="outline" disabled={accessibilityForm.processing} className="w-full min-h-11 border-[#1677A5] text-[#176C98]">{accessibilityForm.processing ? 'Menyimpan...' : 'Simpan Aksesibilitas'}</Button>
+                <div className="flex gap-2 rounded-lg bg-[#EEF6FB] dark:bg-white/5 p-3 text-xs leading-5 text-[#52677A] dark:text-slate-300"><Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#176C98] dark:text-sky-400" />Informasi ini hanya terlihat oleh perusahaan setelah kamu melamar.</div>
+                <Button type="submit" variant="outline" disabled={accessibilityForm.processing} className="w-full min-h-11 border-[#1677A5] text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10">{accessibilityForm.processing ? 'Menyimpan...' : 'Simpan Aksesibilitas'}</Button>
               </form>
 
               <section className={panelClass}>
                 <SectionTitle title="CV Saya" description="Unggah dan kelola CV untuk digunakan saat melamar pekerjaan." />
                 <input ref={cvInputRef} type="file" accept=".pdf,.doc,.docx" onChange={handleCvUpload} className="hidden" />
-                <button type="button" onClick={() => cvInputRef.current?.click()} disabled={isUploadingCv} className="mt-4 w-full rounded-lg border border-dashed border-[#9FC2D5] bg-[#F7FBFD] px-4 py-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A5]">
-                  <FileText className="mx-auto h-9 w-9 text-[#1689BE]" />
-                  <span className="mt-2 block text-sm font-bold text-[#173A55]">{isUploadingCv ? 'Mengunggah...' : 'Unggah CV'}</span>
-                  <span className="mt-1 block text-xs text-[#718494]">PDF, DOC, DOCX. Maksimal 5 MB.</span>
+                <button type="button" onClick={() => cvInputRef.current?.click()} disabled={isUploadingCv} className="mt-4 w-full rounded-lg border border-dashed border-[#9FC2D5] dark:border-white/20 bg-[#F7FBFD] dark:bg-white/5 px-4 py-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A5]">
+                  <FileText className="mx-auto h-9 w-9 text-[#1689BE] dark:text-sky-400" />
+                  <span className="mt-2 block text-sm font-bold text-[#173A55] dark:text-white">{isUploadingCv ? 'Mengunggah...' : 'Unggah CV'}</span>
+                  <span className="mt-1 block text-xs text-[#718494] dark:text-slate-400">PDF, DOC, DOCX. Maksimal 5 MB.</span>
                 </button>
                 {profile.cv_url && (
                   <div className="mt-4">
-                    <div className="flex items-center gap-3 rounded-lg bg-[#EEF6FB] p-3"><FileText className="h-7 w-7 shrink-0 text-rose-500" /><div className="min-w-0"><p className="truncate text-sm font-bold text-[#173A55]">{formatSafeDocumentName(profile.cv_name, 'Curriculum Vitae (CV)', userName)}</p><p className="text-xs text-[#718494]">Siap digunakan saat melamar</p></div></div>
-                    <div className="mt-3 grid grid-cols-2 gap-2"><a href={profile.cv_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98]"><Eye className="h-4 w-4" />Lihat CV</a><a href={profile.cv_url} download={`CV_${(userName || 'Pelamar').replace(/\s+/g, '_')}.pdf`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98]"><Download className="h-4 w-4" />Unduh CV</a></div>
+                    <div className="flex items-center gap-3 rounded-lg bg-[#EEF6FB] dark:bg-white/5 p-3"><FileText className="h-7 w-7 shrink-0 text-rose-500" /><div className="min-w-0"><p className="truncate text-sm font-bold text-[#173A55] dark:text-white">{formatSafeDocumentName(profile.cv_name, 'Curriculum Vitae (CV)', userName)}</p><p className="text-xs text-[#718494] dark:text-slate-400">Siap digunakan saat melamar</p></div></div>
+                    <div className="mt-3 grid grid-cols-2 gap-2"><a href={profile.cv_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Eye className="h-4 w-4" />Lihat CV</a><a href={profile.cv_url} download={`CV_${(userName || 'Pelamar').replace(/\s+/g, '_')}.pdf`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Download className="h-4 w-4" />Unduh CV</a></div>
                   </div>
                 )}
               </section>
@@ -989,20 +1041,20 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
       {/* ===================== MODAL PENGALAMAN KERJA ===================== */}
       <Dialog open={activeModal === 'work'} onOpenChange={(open) => !open && setActiveModal(null)}>
-        <DialogContent className="max-w-xl sm:max-w-2xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E2E8F0]">
+        <DialogContent className="max-w-xl sm:max-w-2xl bg-white dark:bg-[#071336] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E2E8F0] dark:border-white/10">
           <DialogHeader>
-            <DialogTitle className="text-xl font-extrabold text-[#102B4D] flex items-center gap-2">
-              <BriefcaseBusiness className="h-5 w-5 text-[#1677A5]" />
+            <DialogTitle className="text-xl font-extrabold text-[#102B4D] dark:text-white flex items-center gap-2">
+              <BriefcaseBusiness className="h-5 w-5 text-[#1677A5] dark:text-[#38BDF8]" />
               <span>{editingIndex !== null ? 'Edit Pengalaman Kerja' : 'Tambah Pengalaman Kerja'}</span>
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#64748B]">
+            <DialogDescription className="text-xs text-[#64748B] dark:text-slate-400">
               Tambahkan riwayat pengalaman kerja kamu agar perusahaan dapat melihat keahlian dan kontribusimu.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Nama Perusahaan <span className="text-rose-500">*</span></Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Nama Perusahaan <span className="text-rose-500">*</span></Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 value={workDraft.company}
@@ -1012,7 +1064,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
 
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Posisi / Jabatan <span className="text-rose-500">*</span></Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Posisi / Jabatan <span className="text-rose-500">*</span></Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 value={workDraft.position}
@@ -1023,7 +1075,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm font-semibold text-[#173A55]">Tanggal Mulai</Label>
+                <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Tanggal Mulai</Label>
                 <Input
                   className={`${inputClass} mt-1.5`}
                   type="date"
@@ -1032,19 +1084,19 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                 />
               </div>
               <div>
-                <Label className="text-sm font-semibold text-[#173A55]">Tanggal Berakhir</Label>
+                <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Tanggal Berakhir</Label>
                 <Input
                   className={`${inputClass} mt-1.5`}
                   type="date"
                   value={workDraft.end_date}
                   onChange={(e) => setWorkDraft({ ...workDraft, end_date: e.target.value })}
                 />
-                <span className="text-[11px] text-[#718494] mt-1 block">Kosongkan jika masih bekerja saat ini</span>
+                <span className="text-[11px] text-[#718494] dark:text-slate-400 mt-1 block">Kosongkan jika masih bekerja saat ini</span>
               </div>
             </div>
 
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Lokasi</Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Lokasi</Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 value={workDraft.location}
@@ -1054,7 +1106,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
 
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Deskripsi Pekerjaan</Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Deskripsi Pekerjaan</Label>
               <textarea
                 className={`${textareaClass} mt-1.5`}
                 rows={4}
@@ -1065,12 +1117,12 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
           </div>
 
-          <DialogFooter className="mt-4 flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
+          <DialogFooter className="mt-4 flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0] dark:border-white/10">
             <Button
               type="button"
               variant="outline"
               onClick={() => setActiveModal(null)}
-              className="rounded-xl px-5 border-[#CBD8E1] text-[#52677A] cursor-pointer"
+              className="rounded-xl px-5 border-[#CBD8E1] dark:border-white/10 text-[#52677A] dark:text-slate-300 dark:hover:bg-white/10 cursor-pointer"
             >
               Batal
             </Button>
@@ -1088,20 +1140,20 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
       {/* ===================== MODAL PENDIDIKAN ===================== */}
       <Dialog open={activeModal === 'education'} onOpenChange={(open) => !open && setActiveModal(null)}>
-        <DialogContent className="max-w-xl sm:max-w-2xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E2E8F0]">
+        <DialogContent className="max-w-xl sm:max-w-2xl bg-white dark:bg-[#071336] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E2E8F0] dark:border-white/10">
           <DialogHeader>
-            <DialogTitle className="text-xl font-extrabold text-[#102B4D] flex items-center gap-2">
-              <GraduationCap className="h-5 w-5 text-[#1677A5]" />
+            <DialogTitle className="text-xl font-extrabold text-[#102B4D] dark:text-white flex items-center gap-2">
+              <GraduationCap className="h-5 w-5 text-[#1677A5] dark:text-[#38BDF8]" />
               <span>{editingIndex !== null ? 'Edit Riwayat Pendidikan' : 'Tambah Riwayat Pendidikan'}</span>
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#64748B]">
+            <DialogDescription className="text-xs text-[#64748B] dark:text-slate-400">
               Tambahkan informasi institusi pendidikan dan jurusan atau gelar yang kamu miliki.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Institusi / Sekolah / Universitas <span className="text-rose-500">*</span></Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Institusi / Sekolah / Universitas <span className="text-rose-500">*</span></Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 value={educationDraft.institution}
@@ -1111,7 +1163,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
 
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Program Studi / Gelar <span className="text-rose-500">*</span></Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Program Studi / Gelar <span className="text-rose-500">*</span></Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 value={educationDraft.degree}
@@ -1122,7 +1174,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm font-semibold text-[#173A55]">Tahun Mulai</Label>
+                <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Tahun Mulai</Label>
                 <Input
                   className={`${inputClass} mt-1.5`}
                   type="number"
@@ -1134,7 +1186,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                 />
               </div>
               <div>
-                <Label className="text-sm font-semibold text-[#173A55]">Tahun Selesai / Lulus</Label>
+                <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Tahun Selesai / Lulus</Label>
                 <Input
                   className={`${inputClass} mt-1.5`}
                   type="number"
@@ -1144,12 +1196,12 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                   onChange={(e) => setEducationDraft({ ...educationDraft, end_year: e.target.value ? Number(e.target.value) : '' })}
                   placeholder="Contoh: 2022"
                 />
-                <span className="text-[11px] text-[#718494] mt-1 block">Kosongkan jika masih menempuh studi</span>
+                <span className="text-[11px] text-[#718494] dark:text-slate-400 mt-1 block">Kosongkan jika masih menempuh studi</span>
               </div>
             </div>
 
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Lokasi</Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Lokasi</Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 value={educationDraft.location}
@@ -1159,12 +1211,12 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
           </div>
 
-          <DialogFooter className="mt-4 flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
+          <DialogFooter className="mt-4 flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0] dark:border-white/10">
             <Button
               type="button"
               variant="outline"
               onClick={() => setActiveModal(null)}
-              className="rounded-xl px-5 border-[#CBD8E1] text-[#52677A] cursor-pointer"
+              className="rounded-xl px-5 border-[#CBD8E1] dark:border-white/10 text-[#52677A] dark:text-slate-300 dark:hover:bg-white/10 cursor-pointer"
             >
               Batal
             </Button>
@@ -1182,20 +1234,20 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
       {/* ===================== MODAL PROYEK ===================== */}
       <Dialog open={activeModal === 'project'} onOpenChange={(open) => !open && setActiveModal(null)}>
-        <DialogContent className="max-w-xl sm:max-w-2xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E2E8F0]">
+        <DialogContent className="max-w-xl sm:max-w-2xl bg-white dark:bg-[#071336] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E2E8F0] dark:border-white/10">
           <DialogHeader>
-            <DialogTitle className="text-xl font-extrabold text-[#102B4D] flex items-center gap-2">
-              <FolderKanban className="h-5 w-5 text-[#1677A5]" />
+            <DialogTitle className="text-xl font-extrabold text-[#102B4D] dark:text-white flex items-center gap-2">
+              <FolderKanban className="h-5 w-5 text-[#1677A5] dark:text-[#38BDF8]" />
               <span>{editingIndex !== null ? 'Edit Proyek' : 'Tambah Proyek'}</span>
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#64748B]">
+            <DialogDescription className="text-xs text-[#64748B] dark:text-slate-400">
               Tampilkan portofolio, karya terbaik, atau aplikasi yang pernah kamu bangun.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Nama Proyek <span className="text-rose-500">*</span></Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Nama Proyek <span className="text-rose-500">*</span></Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 value={projectDraft.name}
@@ -1205,7 +1257,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
 
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Tautan Proyek / Demo</Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Tautan Proyek / Demo</Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 type="url"
@@ -1216,7 +1268,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
 
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Deskripsi Proyek</Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Deskripsi Proyek</Label>
               <textarea
                 className={`${textareaClass} mt-1.5`}
                 rows={4}
@@ -1227,12 +1279,12 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
           </div>
 
-          <DialogFooter className="mt-4 flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
+          <DialogFooter className="mt-4 flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0] dark:border-white/10">
             <Button
               type="button"
               variant="outline"
               onClick={() => setActiveModal(null)}
-              className="rounded-xl px-5 border-[#CBD8E1] text-[#52677A] cursor-pointer"
+              className="rounded-xl px-5 border-[#CBD8E1] dark:border-white/10 text-[#52677A] dark:text-slate-300 dark:hover:bg-white/10 cursor-pointer"
             >
               Batal
             </Button>
@@ -1250,20 +1302,20 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
       {/* ===================== MODAL SERTIFIKASI ===================== */}
       <Dialog open={activeModal === 'certification'} onOpenChange={(open) => !open && setActiveModal(null)}>
-        <DialogContent className="max-w-xl sm:max-w-2xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E2E8F0] max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-xl sm:max-w-2xl bg-white dark:bg-[#071336] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E2E8F0] dark:border-white/10 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-extrabold text-[#102B4D] flex items-center gap-2">
-              <Award className="h-5 w-5 text-[#1677A5]" />
+            <DialogTitle className="text-xl font-extrabold text-[#102B4D] dark:text-white flex items-center gap-2">
+              <Award className="h-5 w-5 text-[#1677A5] dark:text-[#38BDF8]" />
               <span>{editingIndex !== null ? 'Edit Sertifikasi' : 'Tambah Sertifikasi'}</span>
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#64748B]">
+            <DialogDescription className="text-xs text-[#64748B] dark:text-slate-400">
               Tambahkan sertifikasi pelatihan atau sertifikat kompetensi yang telah kamu peroleh beserta berkas sertifikatnya.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Nama Sertifikasi <span className="text-rose-500">*</span></Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Nama Sertifikasi <span className="text-rose-500">*</span></Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 value={certDraft.name}
@@ -1273,7 +1325,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
 
             <div>
-              <Label className="text-sm font-semibold text-[#173A55]">Platform / Penerbit</Label>
+              <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Platform / Penerbit</Label>
               <Input
                 className={`${inputClass} mt-1.5`}
                 value={certDraft.issuer}
@@ -1284,7 +1336,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm font-semibold text-[#173A55]">Tahun Perolehan</Label>
+                <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Tahun Perolehan</Label>
                 <Input
                   className={`${inputClass} mt-1.5`}
                   type="number"
@@ -1296,7 +1348,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                 />
               </div>
               <div>
-                <Label className="text-sm font-semibold text-[#173A55]">Tautan Kredensial (Opsional)</Label>
+                <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">Tautan Kredensial (Opsional)</Label>
                 <Input
                   className={`${inputClass} mt-1.5`}
                   type="url"
@@ -1310,11 +1362,11 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             {/* Unggah Berkas Sertifikat (PDF / Foto) */}
             <div className="pt-2">
               <div className="flex items-center justify-between mb-1.5">
-                <Label className="text-sm font-semibold text-[#173A55]">
+                <Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">
                   Berkas Sertifikat (PDF atau Foto)
                 </Label>
                 {certDraft.file_url && (
-                  <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                     <FileCheck className="h-3.5 w-3.5" /> Berkas Terlampir
                   </span>
                 )}
@@ -1336,37 +1388,37 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                     type="button"
                     onClick={() => certFileInputRef.current?.click()}
                     disabled={isUploadingCertFile}
-                    className="w-full rounded-2xl border-2 border-dashed border-[#CBD8E1] hover:border-[#1677A5] bg-[#F7FBFD] hover:bg-[#EEF6FB] px-5 py-6 text-center transition cursor-pointer flex flex-col items-center justify-center gap-2 group disabled:opacity-60"
+                    className="w-full rounded-2xl border-2 border-dashed border-[#CBD8E1] dark:border-white/20 hover:border-[#1677A5] dark:hover:border-[#38BDF8] bg-[#F7FBFD] dark:bg-[#050E2E] hover:bg-[#EEF6FB] dark:hover:bg-white/5 px-5 py-6 text-center transition cursor-pointer flex flex-col items-center justify-center gap-2 group disabled:opacity-60"
                   >
-                    <div className="h-12 w-12 rounded-full bg-white shadow-xs border border-[#E2E8F0] flex items-center justify-center text-[#1677A5] group-hover:scale-105 transition">
+                    <div className="h-12 w-12 rounded-full bg-white dark:bg-[#071336] shadow-xs border border-[#E2E8F0] dark:border-white/10 flex items-center justify-center text-[#1677A5] dark:text-[#38BDF8] group-hover:scale-105 transition">
                       {isUploadingCertFile ? (
-                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#1677A5] border-t-transparent" />
+                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#1677A5] dark:border-[#38BDF8] border-t-transparent" />
                       ) : (
                         <Upload className="h-6 w-6" />
                       )}
                     </div>
                     <div>
-                      <span className="text-sm font-bold text-[#173A55] block">
+                      <span className="text-sm font-bold text-[#173A55] dark:text-white block">
                         {isUploadingCertFile ? 'Sedang Mengunggah Berkas...' : 'Unggah File Sertifikat (PDF atau Foto)'}
                       </span>
-                      <span className="text-xs text-[#718494] mt-0.5 block">
+                      <span className="text-xs text-[#718494] dark:text-slate-400 mt-0.5 block">
                         Format didukung: PDF, JPG, PNG, WebP (Maksimal 10 MB)
                       </span>
                     </div>
                   </button>
                   {certUploadError && (
-                    <p className="mt-2 text-xs text-rose-600 font-medium">{certUploadError}</p>
+                    <p className="mt-2 text-xs text-rose-600 dark:text-rose-400 font-medium">{certUploadError}</p>
                   )}
                 </div>
               ) : (
                 /* Berkas Terlampir & Pratinjau Langsung */
-                <div className="rounded-2xl border border-[#CBD8E1] bg-[#F7FBFD] p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#E2E8F0]">
+                <div className="rounded-2xl border border-[#CBD8E1] dark:border-white/10 bg-[#F7FBFD] dark:bg-[#050E2E] p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-3 bg-white dark:bg-[#071336] p-3 rounded-xl border border-[#E2E8F0] dark:border-white/10">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`h-10 w-10 shrink-0 rounded-lg flex items-center justify-center ${
                         certDraft.file_type === 'pdf' || certDraft.file_url.toLowerCase().endsWith('.pdf')
-                          ? 'bg-rose-50 text-rose-600 border border-rose-200'
-                          : 'bg-blue-50 text-blue-600 border border-blue-200'
+                          ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40'
+                          : 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/40'
                       }`}>
                         {certDraft.file_type === 'pdf' || certDraft.file_url.toLowerCase().endsWith('.pdf') ? (
                           <FileText className="h-5 w-5" />
@@ -1375,13 +1427,13 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[#173A55]">
+                        <p className="truncate text-sm font-bold text-[#173A55] dark:text-white">
                           {formatSafeDocumentName(certDraft.file_name, 'Berkas Sertifikat', certDraft.name)}
                         </p>
                         <span className={`inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded ${
                           certDraft.file_type === 'pdf' || certDraft.file_url.toLowerCase().endsWith('.pdf')
-                            ? 'bg-rose-100 text-rose-700'
-                            : 'bg-blue-100 text-blue-700'
+                            ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                            : 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
                         }`}>
                           {certDraft.file_type === 'pdf' || certDraft.file_url.toLowerCase().endsWith('.pdf') ? 'Dokumen PDF' : 'Foto / Gambar'}
                         </span>
@@ -1396,7 +1448,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                           name: formatSafeDocumentName(certDraft.file_name, 'Sertifikat', certDraft.name),
                           type: certDraft.file_type || (certDraft.file_url?.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image'),
                         })}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD8E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#176C98] hover:bg-[#EEF6FB] transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD8E1] dark:border-white/10 bg-white dark:bg-[#050E2E] px-2.5 py-1.5 text-xs font-semibold text-[#176C98] dark:text-sky-300 hover:bg-[#EEF6FB] dark:hover:bg-white/10 transition cursor-pointer"
                         title="Perbesar / Layar Penuh"
                       >
                         <Maximize2 className="h-3.5 w-3.5" />
@@ -1405,7 +1457,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                       <button
                         type="button"
                         onClick={() => certFileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD8E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#173A55] hover:bg-slate-50 transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD8E1] dark:border-white/10 bg-white dark:bg-[#050E2E] px-2.5 py-1.5 text-xs font-semibold text-[#173A55] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10 transition cursor-pointer"
                         title="Ganti Berkas"
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -1414,7 +1466,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                       <button
                         type="button"
                         onClick={handleRemoveCertFile}
-                        className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 transition cursor-pointer"
+                        className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                         title="Hapus Berkas"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -1424,16 +1476,16 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
                   {/* Kontainer Pratinjau Dokumen */}
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs text-[#64748B] px-1">
-                      <span className="font-semibold text-[#173A55] flex items-center gap-1.5">
-                        <Eye className="h-3.5 w-3.5 text-[#1677A5]" />
+                    <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-slate-400 px-1">
+                      <span className="font-semibold text-[#173A55] dark:text-white flex items-center gap-1.5">
+                        <Eye className="h-3.5 w-3.5 text-[#1677A5] dark:text-[#38BDF8]" />
                         Pratinjau {certDraft.file_type === 'pdf' || certDraft.file_url.toLowerCase().endsWith('.pdf') ? 'Dokumen PDF' : 'Foto Sertifikat'}
                       </span>
                       <a
                         href={certDraft.file_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#1677A5] hover:underline inline-flex items-center gap-1 font-medium"
+                        className="text-[#1677A5] dark:text-[#38BDF8] hover:underline inline-flex items-center gap-1 font-medium"
                       >
                         Buka di Tab Baru <ExternalLink className="h-3 w-3" />
                       </a>
@@ -1441,7 +1493,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
                     {certDraft.file_type === 'pdf' || certDraft.file_url.toLowerCase().endsWith('.pdf') ? (
                       /* PDF Preview Container with iframe */
-                      <div className="relative w-full rounded-xl border border-[#CBD8E1] bg-white overflow-hidden shadow-inner">
+                      <div className="relative w-full rounded-xl border border-[#CBD8E1] dark:border-white/10 bg-white dark:bg-[#071336] overflow-hidden shadow-inner">
                         <iframe
                           src={`${certDraft.file_url}#toolbar=1&navpanes=0`}
                           className="w-full h-72 sm:h-80 border-0"
@@ -1450,7 +1502,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                       </div>
                     ) : (
                       /* Image Preview Container */
-                      <div className="relative w-full rounded-xl border border-[#CBD8E1] bg-slate-100 p-2 flex items-center justify-center overflow-hidden">
+                      <div className="relative w-full rounded-xl border border-[#CBD8E1] dark:border-white/10 bg-slate-100 dark:bg-[#071336] p-2 flex items-center justify-center overflow-hidden">
                         <img
                           src={certDraft.file_url}
                           alt={certDraft.name || 'Pratinjau Sertifikat'}
@@ -1464,12 +1516,12 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
           </div>
 
-          <DialogFooter className="mt-4 flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
+          <DialogFooter className="mt-4 flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0] dark:border-white/10">
             <Button
               type="button"
               variant="outline"
               onClick={() => setActiveModal(null)}
-              className="rounded-xl px-5 border-[#CBD8E1] text-[#52677A] cursor-pointer"
+              className="rounded-xl px-5 border-[#CBD8E1] dark:border-white/10 text-[#52677A] dark:text-slate-300 dark:hover:bg-white/10 cursor-pointer"
             >
               Batal
             </Button>
@@ -1487,11 +1539,11 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
       {/* ===================== MODAL PRATINJAU DOKUMEN SERTIFIKAT ===================== */}
       <Dialog open={!!previewDocModal} onOpenChange={(open) => !open && setPreviewDocModal(null)}>
-        <DialogContent className="max-w-4xl sm:max-w-5xl bg-white rounded-3xl p-6 shadow-2xl border border-[#E2E8F0] max-h-[92vh] flex flex-col">
-          <DialogHeader className="shrink-0 pb-3 border-b border-[#E2E8F0]">
+        <DialogContent className="max-w-4xl sm:max-w-5xl bg-white dark:bg-[#071336] rounded-3xl p-6 shadow-2xl border border-[#E2E8F0] dark:border-white/10 max-h-[92vh] flex flex-col">
+          <DialogHeader className="shrink-0 pb-3 border-b border-[#E2E8F0] dark:border-white/10">
             <div className="flex items-center justify-between gap-4 pr-6">
               <div className="min-w-0">
-                <DialogTitle className="text-lg font-extrabold text-[#102B4D] truncate flex items-center gap-2">
+                <DialogTitle className="text-lg font-extrabold text-[#102B4D] dark:text-white truncate flex items-center gap-2">
                   {previewDocModal?.type === 'pdf' ? (
                     <FileText className="h-5 w-5 text-rose-500 shrink-0" />
                   ) : (
@@ -1499,7 +1551,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                   )}
                   <span className="truncate">{previewDocModal?.name || 'Pratinjau Sertifikat'}</span>
                 </DialogTitle>
-                <DialogDescription className="text-xs text-[#64748B] mt-0.5">
+                <DialogDescription className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                   Pratinjau berkas sertifikat resolusi penuh
                 </DialogDescription>
               </div>
@@ -1510,7 +1562,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                       href={previewDocModal.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD8E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#176C98] hover:bg-[#EEF6FB] transition"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD8E1] dark:border-white/10 bg-white dark:bg-[#050E2E] px-3 py-1.5 text-xs font-semibold text-[#176C98] dark:text-sky-300 hover:bg-[#EEF6FB] dark:hover:bg-white/10 transition"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       <span className="hidden sm:inline">Buka di Tab Baru</span>
@@ -1533,11 +1585,11 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             {previewDocModal?.type === 'pdf' ? (
               <iframe
                 src={`${previewDocModal.url}#toolbar=1`}
-                className="w-full h-[65vh] rounded-xl border border-[#CBD8E1] bg-white"
+                className="w-full h-[65vh] rounded-xl border border-[#CBD8E1] dark:border-white/10 bg-white dark:bg-[#050E2E]"
                 title="Pratinjau Dokumen PDF Penuh"
               />
             ) : (
-              <div className="flex items-center justify-center min-h-[350px] p-2 bg-slate-50 rounded-xl border border-[#CBD8E1]">
+              <div className="flex items-center justify-center min-h-[350px] p-2 bg-slate-50 dark:bg-[#050E2E] rounded-xl border border-[#CBD8E1] dark:border-white/10">
                 <img
                   src={previewDocModal?.url}
                   alt={previewDocModal?.name}
@@ -1560,31 +1612,31 @@ function formatDisplayDate(dateStr?: string): string {
 }
 
 function SectionTitle({ title, description }: { title: string; description?: string }) {
-  return <div><h2 className="text-2xl font-extrabold text-[#102B4D]">{title}</h2>{description && <p className="mt-1 text-sm leading-5 text-[#718494]">{description}</p>}</div>;
+  return <div><h2 className="text-2xl font-extrabold text-[#102B4D] dark:text-white">{title}</h2>{description && <p className="mt-1 text-sm leading-5 text-[#718494] dark:text-slate-400">{description}</p>}</div>;
 }
 
 function SectionHeader({ icon, title, action, onAction }: { icon: ReactElement; title: string; action?: string; onAction?: () => void }) {
-  return <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2.5 text-[#102B4D]"><span className="[&>svg]:h-5 [&>svg]:w-5">{icon}</span><h2 className="text-2xl font-extrabold">{title}</h2></div>{action && <Button type="button" variant="outline" onClick={onAction} className="min-h-10 border-[#1677A5] text-[#176C98]"><Plus className="mr-1.5 h-4 w-4" />{action}</Button>}</div>;
+  return <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2.5 text-[#102B4D] dark:text-white"><span className="[&>svg]:h-5 [&>svg]:w-5 text-[#1677A5] dark:text-[#38BDF8]">{icon}</span><h2 className="text-2xl font-extrabold">{title}</h2></div>{action && <Button type="button" variant="outline" onClick={onAction} className="min-h-10 border-[#1677A5] dark:border-sky-500/30 text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Plus className="mr-1.5 h-4 w-4" />{action}</Button>}</div>;
 }
 
 function ProfileField({ label, error, children }: { label: string; error?: string; children: ReactElement | ReactElement[] }) {
-  return <div><Label className="text-sm font-semibold text-[#173A55]">{label}</Label><div className="mt-1.5">{children}</div>{error && <p className="mt-1 text-xs text-rose-600">{error}</p>}</div>;
+  return <div><Label className="text-sm font-semibold text-[#173A55] dark:text-slate-200">{label}</Label><div className="mt-1.5">{children}</div>{error && <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{error}</p>}</div>;
 }
 
 function MiniField({ label, children }: { label: string; children: ReactElement }) {
-  return <label className="block"><span className="mb-1 block text-xs font-semibold text-[#405D72]">{label}</span>{children}</label>;
+  return <label className="block"><span className="mb-1 block text-xs font-semibold text-[#405D72] dark:text-slate-300">{label}</span>{children}</label>;
 }
 
 function EditableBlock({ children, onRemove }: { children: ReactElement | ReactElement[]; onRemove: () => void }) {
-  return <div className="relative rounded-lg border border-[#CBD8E1] p-4 pt-6"><button type="button" onClick={onRemove} className="absolute right-2 top-2 rounded p-1 text-[#718494] hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300" aria-label="Hapus item"><Trash2 className="h-4 w-4" /></button>{children}</div>;
+  return <div className="relative rounded-lg border border-[#CBD8E1] dark:border-white/10 dark:bg-[#071336] p-4 pt-6"><button type="button" onClick={onRemove} className="absolute right-2 top-2 rounded p-1 text-[#718494] dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300" aria-label="Hapus item"><Trash2 className="h-4 w-4" /></button>{children}</div>;
 }
 
 function EmptyState({ text }: { text: string }) {
-  return <p className="rounded-lg border border-dashed border-[#B9CAD5] bg-[#F8FBFD] px-4 py-5 text-center text-sm text-[#718494]">{text}</p>;
+  return <p className="rounded-lg border border-dashed border-[#B9CAD5] dark:border-white/10 bg-[#F8FBFD] dark:bg-white/5 px-4 py-5 text-center text-sm text-[#718494] dark:text-slate-400">{text}</p>;
 }
 
 function SummaryRow({ icon, label, value }: { icon: ReactElement; label: string; value: string }) {
-  return <div className="flex items-start gap-3"><span className="mt-0.5 text-[#6C8192] [&>svg]:h-5 [&>svg]:w-5">{icon}</span><div className="min-w-0"><p className="text-sm text-[#718494]">{label}</p><p className="break-words text-sm font-semibold text-[#173A55]">{value}</p></div></div>;
+  return <div className="flex items-start gap-3"><span className="mt-0.5 text-[#6C8192] dark:text-slate-400 [&>svg]:h-5 [&>svg]:w-5">{icon}</span><div className="min-w-0"><p className="text-sm text-[#718494] dark:text-slate-400">{label}</p><p className="break-words text-sm font-semibold text-[#173A55] dark:text-white">{value}</p></div></div>;
 }
 
 function updateArrayItem<T, K extends keyof T>(items: T[], index: number, key: K, value: T[K], setItems: (items: T[]) => void): void {

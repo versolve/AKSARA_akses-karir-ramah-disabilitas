@@ -24,6 +24,7 @@ const DISABILITY_OPTIONS: DisabilityOptions[] = [
   { id: 'rungu', label: 'Disabilitas Rungu / Pendengaran', description: 'Tuli atau hard of hearing yang mengutamakan komunikasi visual / tertulis.' },
   { id: 'wicara', label: 'Disabilitas Wicara', description: 'Keterbatasan bicara yang mengutamakan teks dan gestur.' },
   { id: 'intelektual', label: 'Disabilitas Intelektual / Mental', description: 'Memerlukan instruksi kerja terstruktur dan lingkungan ramah sensorik.' },
+  { id: 'sensorik', label: 'Disabilitas Sensorik / Ragam Lainnya', description: 'Sensitivitas sensorik, neurodivergen (ADHD/Autism), atau ragam disabilitas lainnya.' },
 ];
 
 interface AccommodationOptions {

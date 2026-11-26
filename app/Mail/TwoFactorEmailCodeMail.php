@@ -23,8 +23,14 @@ class TwoFactorEmailCodeMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $subject = \App\Models\EmailAutomation::getSubject('two_factor', [
+            'code' => $this->code,
+            'user_name' => $this->user->name,
+            'app_name' => config('app.name', 'Profabel'),
+        ], 'Kode Verifikasi 2 Langkah (2FA) Profabel: ' . $this->code);
+
         return new Envelope(
-            subject: 'Kode Verifikasi 2 Langkah (2FA) Profabel: ' . $this->code,
+            subject: $subject,
         );
     }
 

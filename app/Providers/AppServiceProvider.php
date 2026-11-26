@@ -31,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->registerSecurityEventListeners();
+
+        // Share dynamic email branding to all email views
+        \Illuminate\Support\Facades\View::composer('emails.*', function ($view) {
+            $view->with('emailSettings', \App\Models\EmailTemplateSetting::getSettings());
+        });
     }
 
     /**

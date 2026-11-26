@@ -18,6 +18,7 @@ import {
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { BrandLogo } from '@/components/BrandLogo';
 import {
     Sidebar,
     SidebarContent,
@@ -154,7 +155,7 @@ export function AppSidebar(): ReactElement {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href={dashboardUrl} prefetch>
-                                <img src="/images/logos/logo_biru.svg" alt="Profabel" className="h-8 w-auto" />
+                                <BrandLogo surface="auto" className="h-8 w-auto object-contain" />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

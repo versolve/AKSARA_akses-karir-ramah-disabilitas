@@ -1,3 +1,5 @@
+import { BannerBackgroundModal } from '@/components/admin/BannerBackgroundModal';
+import { BrandLogo } from '@/components/BrandLogo';
 import { FormEvent, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,11 +29,13 @@ import {
   Eye,
   ExternalLink,
   Film,
+  Globe,
   HelpCircle,
   Image as ImageIcon,
   Layers,
   LayoutGrid,
   Link2,
+  LogIn,
   Maximize2,
   MousePointerClick,
   Move,
@@ -77,6 +81,20 @@ interface BannerStats {
   image_gif: number;
   interactive: number;
   info: number;
+  welcome_hero?: number;
+  welcome_showcase?: number;
+  auth_panel?: number;
+}
+
+interface ActiveBackgroundPreview {
+  id: number;
+  title: string;
+  subtitle: string | null;
+  image_url: string;
+  image_position: string;
+  image_scale: number;
+  bg_gradient: string;
+  text_color: 'dark' | 'light';
 }
 
 interface GradientOption {
@@ -95,7 +113,13 @@ interface AdminBannersPageProps {
     to: number | null;
     links: Array<{ url: string | null; label: string; active: boolean }>;
   };
+  welcomeBanners?: BannerData[];
+  welcomeShowcaseBanners?: BannerData[];
+  authBanners?: BannerData[];
   stats: BannerStats;
+  activeWelcomeHero?: ActiveBackgroundPreview | null;
+  activeWelcomeShowcase?: ActiveBackgroundPreview | null;
+  activeAuthPanel?: ActiveBackgroundPreview | null;
   filters: {
     search?: string;
     type?: string;
@@ -106,27 +130,42 @@ interface AdminBannersPageProps {
 
 export default function AdminBannersIndex({
   banners,
+  welcomeBanners = [],
+  welcomeShowcaseBanners = [],
+  authBanners = [],
   stats,
+  activeWelcomeHero = null,
+  activeWelcomeShowcase = null,
+  activeAuthPanel = null,
   filters,
   availableGradients = [],
 }: AdminBannersPageProps) {
   const pageProps = usePage<{ flash?: { success?: string | null; error?: string | null } }>().props;
   const flash = pageProps?.flash || {};
 
-  // Filter States
+  // Active Section Tab
+  const [activeTab, setActiveTab] = useState<'carousel' | 'welcome_hero' | 'welcome_showcase' | 'auth_panel'>('carousel');
+
+  // Filter States (Carousel Pelamar)
   const [search, setSearch] = useState(filters?.search || '');
   const [selectedType, setSelectedType] = useState(filters?.type || 'all');
   const [selectedStatus, setSelectedStatus] = useState(filters?.status || 'all');
 
-  // Modal States
+  // Modal Carousel States (Terpisah khusus Carousel Pelamar)
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingBanner, setEditingBanner] = useState<BannerData | null>(null);
+
+  // Modal Background States (Terpisah khusus Welcome Page & Login/Register)
+  const [bgModalOpen, setBgModalOpen] = useState(false);
+  const [bgModalPlacement, setBgModalPlacement] = useState<'welcome_hero' | 'welcome_showcase' | 'auth_panel'>('welcome_hero');
+  const [editingBgBanner, setEditingBgBanner] = useState<BannerData | null>(null);
+
   const [deleteTarget, setDeleteTarget] = useState<BannerData | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Form Fields State
+  // Form Fields State (khusus Carousel Pelamar)
   const [formData, setFormData] = useState({
     title: '',
     subtitle: '',
@@ -316,7 +355,7 @@ export default function AdminBannersIndex({
     applyFilters({ search });
   };
 
-  // Buka Modal Tambah Banner Baru
+  // Modal 1: Tambah Slide Carousel Pelamar
   const openCreateModal = () => {
     setIsEditing(false);
     setEditingBanner(null);
@@ -342,7 +381,7 @@ export default function AdminBannersIndex({
     setIsModalOpen(true);
   };
 
-  // Buka Modal Edit Banner
+  // Modal 1: Edit Slide Carousel Pelamar
   const openEditModal = (banner: BannerData) => {
     setIsEditing(true);
     setEditingBanner(banner);
@@ -368,6 +407,19 @@ export default function AdminBannersIndex({
     setIsModalOpen(true);
   };
 
+  // Modal 2, 3 & 4: Buka Modal Terpisah untuk Background Welcome / Kategori & AI / Login & Register
+  const openCreateBackgroundModal = (placement: 'welcome_hero' | 'welcome_showcase' | 'auth_panel') => {
+    setBgModalPlacement(placement);
+    setEditingBgBanner(null);
+    setBgModalOpen(true);
+  };
+
+  const openEditBackgroundModal = (banner: BannerData, placement: 'welcome_hero' | 'welcome_showcase' | 'auth_panel') => {
+    setBgModalPlacement(placement);
+    setEditingBgBanner(banner);
+    setBgModalOpen(true);
+  };
+
   // Handle Pilih File Gambar / GIF
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -381,7 +433,7 @@ export default function AdminBannersIndex({
     }
   };
 
-  // Handle Submit Form Tambah / Edit
+  // Handle Submit Form Tambah / Edit Carousel Pelamar
   const handleFormSubmit = (e: FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -390,6 +442,7 @@ export default function AdminBannersIndex({
     payload.append('title', formData.title);
     if (formData.subtitle) payload.append('subtitle', formData.subtitle);
     payload.append('type', formData.type);
+    payload.append('target_role', 'pelamar');
     if (formData.link_url) payload.append('link_url', formData.link_url);
     payload.append('link_target', formData.link_target);
     if (formData.cta_text) payload.append('cta_text', formData.cta_text);
@@ -504,10 +557,10 @@ export default function AdminBannersIndex({
               </div>
               <div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-[#102B4B] dark:text-white tracking-tight">
-                  Kelola Banner & Carousel Beranda
+                  Kelola Banner & Latar Visual Halaman
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Atur tayangan slide beranda pelamar: dukung banner interaktif (sapaan & pencarian), media visual (foto / animasi GIF), dan kartu pengumuman.
+                  Atur slide carousel dashboard pelamar, foto latar parallax Welcome Page, serta gambar kotak branding Login & Register.
                 </p>
               </div>
             </div>
@@ -527,57 +580,169 @@ export default function AdminBannersIndex({
 
             <Button
               type="button"
-              onClick={openCreateModal}
-              className="bg-[#1769E0] hover:bg-blue-600 text-white text-xs font-bold h-9 px-4 rounded-xl shadow-xs flex items-center gap-1.5"
+              onClick={() => {
+                if (activeTab === 'welcome_hero') {
+                  openCreateBackgroundModal('welcome_hero');
+                } else if (activeTab === 'welcome_showcase') {
+                  openCreateBackgroundModal('welcome_showcase');
+                } else if (activeTab === 'auth_panel') {
+                  openCreateBackgroundModal('auth_panel');
+                } else {
+                  openCreateModal();
+                }
+              }}
+              className="bg-[#00BFD1] hover:bg-[#00A8B8] text-white text-xs font-bold h-9 px-4 rounded-xl shadow-xs flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
-              <span>Tambah Banner Baru</span>
+              <span>
+                {activeTab === 'welcome_hero'
+                  ? 'Tambah Foto Welcome Hero'
+                  : activeTab === 'welcome_showcase'
+                    ? 'Tambah Foto Kategori & AI'
+                    : activeTab === 'auth_panel'
+                      ? 'Tambah Foto Login & Register'
+                      : 'Tambah Slide Carousel'}
+              </span>
             </Button>
           </div>
         </div>
 
-        {/* 2. Kartu Statistik Ringkasan */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-white border border-[#EEF2F6] shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Total Banner
-            </span>
-            <h3 className="text-2xl font-black text-[#102B4B] mt-1">
+        {/* Navigasi Tab Terpisah per Jenis Banner / Latar */}
+        <div className="bg-white dark:bg-[#071336] p-1.5 rounded-2xl border border-slate-200 dark:border-white/10 shadow-xs inline-flex flex-wrap gap-1.5 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setActiveTab('carousel')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              activeTab === 'carousel'
+                ? 'bg-[#023D87] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+            <span>Carousel Dashboard Pelamar</span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                activeTab === 'carousel'
+                  ? 'bg-[#00BFD1] text-white'
+                  : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-200'
+              }`}
+            >
               {stats.total || 0}
-            </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">Semua slide terdaftar</p>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white border border-[#EEF2F6] shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">
-              Banner Aktif (Tayang)
             </span>
-            <h3 className="text-2xl font-black text-emerald-600 mt-1">
-              {stats.active || 0}
-            </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">Muncul di carousel pelamar</p>
-          </div>
+          </button>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#EEF2F6] shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600">
-              Media Gambar / GIF
+          <button
+            type="button"
+            onClick={() => setActiveTab('welcome_hero')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              activeTab === 'welcome_hero'
+                ? 'bg-[#023D87] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
+            }`}
+          >
+            <Globe className="w-4 h-4" />
+            <span>Background Welcome Page (Parallax)</span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                activeWelcomeHero
+                  ? 'bg-[#00BFD1] text-white'
+                  : 'bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-300'
+              }`}
+            >
+              {welcomeBanners.length}
             </span>
-            <h3 className="text-2xl font-black text-purple-600 mt-1">
-              {stats.image_gif || 0}
-            </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">Foto visual & GIF bergerak</p>
-          </div>
+          </button>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#EEF2F6] shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
-              Interaktif & Info
+          <button
+            type="button"
+            onClick={() => setActiveTab('welcome_showcase')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              activeTab === 'welcome_showcase'
+                ? 'bg-[#023D87] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Kategori & AI Welcome</span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                activeWelcomeShowcase
+                  ? 'bg-[#00BFD1] text-white'
+                  : 'bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-300'
+              }`}
+            >
+              {welcomeShowcaseBanners.length}
             </span>
-            <h3 className="text-2xl font-black text-blue-600 mt-1">
-              {(stats.interactive || 0) + (stats.info || 0)}
-            </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">Sapaan + search & promo</p>
-          </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('auth_panel')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              activeTab === 'auth_panel'
+                ? 'bg-[#023D87] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
+            }`}
+          >
+            <LogIn className="w-4 h-4" />
+            <span>Kotak Kiri Login & Register</span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                activeAuthPanel
+                  ? 'bg-[#00BFD1] text-white'
+                  : 'bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-300'
+              }`}
+            >
+              {authBanners.length}
+            </span>
+          </button>
         </div>
+
+        {/* ==================== TAB 1: CAROUSEL DASHBOARD PELAMAR ==================== */}
+        {activeTab === 'carousel' && (
+          <div className="space-y-6">
+            {/* Kartu Statistik Carousel Pelamar */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="p-4 rounded-2xl bg-white border border-[#EEF2F6] shadow-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Total Slide Carousel
+                </span>
+                <h3 className="text-2xl font-black text-[#023D87] mt-1">
+                  {stats.total || 0}
+                </h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">Slide dashboard pelamar</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border border-[#EEF2F6] shadow-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">
+                  Banner Aktif (Tayang)
+                </span>
+                <h3 className="text-2xl font-black text-emerald-600 mt-1">
+                  {stats.active || 0}
+                </h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">Muncul di carousel pelamar</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border border-[#EEF2F6] shadow-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600">
+                  Media Gambar / GIF
+                </span>
+                <h3 className="text-2xl font-black text-purple-600 mt-1">
+                  {stats.image_gif || 0}
+                </h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">Foto visual & GIF bergerak</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border border-[#EEF2F6] shadow-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
+                  Interaktif & Info
+                </span>
+                <h3 className="text-2xl font-black text-blue-600 mt-1">
+                  {(stats.interactive || 0) + (stats.info || 0)}
+                </h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">Sapaan + search & promo</p>
+              </div>
+            </div>
 
         {/* 3. Live Preview Mockup Carousel di Beranda Pelamar */}
         {activeBanners.length > 0 && (
@@ -780,7 +945,7 @@ export default function AdminBannersIndex({
         <div className="bg-white dark:bg-[#050E2E] rounded-2xl border border-slate-200 dark:border-[#1E2B4D] shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[840px]">
-              <thead className="bg-[#F8FBFE] dark:bg-[#050E2E] text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-[#1E2B4D] font-extrabold uppercase tracking-wider text-[11px]">
+              <thead className="bg-[#023D87] text-white font-extrabold uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3 px-4 w-20 text-center">Urutan</th>
                   <th className="py-3 px-4 min-w-[140px]">Media / Preview</th>
@@ -879,7 +1044,7 @@ export default function AdminBannersIndex({
 
                         {/* 3. Judul & Konten */}
                         <td className="py-3.5 px-4">
-                          <div className="font-bold text-slate-800 dark:text-white text-xs flex items-center gap-1.5">
+                          <div className="font-bold text-slate-800 dark:text-white text-xs">
                             <span>{banner.title}</span>
                           </div>
                           {banner.subtitle && (
@@ -972,26 +1137,563 @@ export default function AdminBannersIndex({
             </table>
           </div>
         </div>
+          </div>
+        )}
+
+        {/* ==================== TAB 2: BACKGROUND WELCOME PAGE (PARALLAX) ==================== */}
+        {activeTab === 'welcome_hero' && (
+          <div className="space-y-6">
+            {/* Live Preview Welcome Hero Parallax */}
+            <div className="bg-white dark:bg-[#071336] rounded-2xl border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-white/10 pb-3">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-[#023D87] dark:text-[#00BFD1]" />
+                  <div>
+                    <h2 className="text-sm font-bold text-[#023D87] dark:text-white">
+                      Pratinjau Aktif: Background Hero Welcome Page (Parallax)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Menampilkan foto urutan terkecil yang berstatus Aktif pada halaman depan (/).
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => openCreateBackgroundModal('welcome_hero')}
+                  className="bg-[#00BFD1] hover:bg-[#00A8B8] text-white text-xs font-bold rounded-xl"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" />
+                  Tambah Foto Welcome Page
+                </Button>
+              </div>
+
+              <div
+                data-banner-root="true"
+                className="relative w-full h-56 sm:h-64 rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-b from-[#F4F8FC] via-[#EEF5FB] to-[#F4F8FC]"
+              >
+                {activeWelcomeHero?.image_url ? (
+                  <>
+                    <img
+                      src={activeWelcomeHero.image_url}
+                      alt="Pratinjau Welcome Hero"
+                      style={{
+                        objectPosition: activeWelcomeHero.image_position || '50% 50%',
+                        transform:
+                          activeWelcomeHero.image_scale > 100
+                            ? `scale(${activeWelcomeHero.image_scale / 100})`
+                            : undefined,
+                      }}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div
+                      className={`absolute inset-0 ${
+                        activeWelcomeHero.text_color === 'light'
+                          ? 'bg-gradient-to-r from-[#023D87]/92 via-[#023D87]/78 to-[#023D87]/45'
+                          : 'bg-gradient-to-r from-[#F4F8FC]/95 via-[#F4F8FC]/85 to-[#F4F8FC]/40'
+                      }`}
+                    />
+                  </>
+                ) : null}
+
+                <div
+                  className={`relative z-10 h-full flex flex-col justify-center px-6 sm:px-10 max-w-xl ${
+                    activeWelcomeHero?.text_color === 'light' ? 'text-white' : 'text-[#023D87]'
+                  }`}
+                >
+                  <span className="inline-flex w-fit rounded-full px-3 py-1 text-[10px] font-bold bg-[#00BFD1]/15 border border-[#00BFD1]/30">
+                    {activeWelcomeHero ? 'Foto Kustom Aktif (Parallax)' : 'Gradien Parallax Bawaan'}
+                  </span>
+                  <h3 className="mt-3 text-xl sm:text-2xl font-black leading-tight">
+                    Kesempatan Kerja Setara untuk Semua Talenta
+                  </h3>
+                  <p className="mt-2 text-xs opacity-85 line-clamp-2">
+                    Profabel menghubungkan perusahaan dengan talenta terbaik melalui proses rekrutmen yang inklusif dan mudah diakses.
+                  </p>
+                  <div className="mt-4 flex items-center gap-2">
+                    <span className="rounded-xl bg-[#00BFD1] px-4 py-2 text-xs font-bold text-white">
+                      Cari Lowongan
+                    </span>
+                    <span className="rounded-xl border border-current/25 px-4 py-2 text-xs font-bold">
+                      Daftarkan Perusahaan
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tabel Khusus Background Welcome Page */}
+            <div className="bg-white dark:bg-[#050E2E] rounded-2xl border border-slate-200 dark:border-[#1E2B4D] shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs min-w-[760px]">
+                  <thead className="bg-[#023D87] text-white font-extrabold uppercase tracking-wider text-[11px]">
+                    <tr>
+                      <th className="py-3 px-4 w-24 text-center">Prioritas</th>
+                      <th className="py-3 px-4 w-40">Preview Foto</th>
+                      <th className="py-3 px-4">Label & Gaya Overlay</th>
+                      <th className="py-3 px-4 w-40">Fokus & Zoom</th>
+                      <th className="py-3 px-4 w-28 text-center">Status</th>
+                      <th className="py-3 px-4 w-32 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-[#1E2B4D]">
+                    {welcomeBanners.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-12 text-center text-slate-400">
+                          <Globe className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                          <p className="font-semibold text-slate-600">Belum ada foto background Welcome Page</p>
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            Saat kosong, Welcome Page memakai latar gradien parallax bawaan.
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      welcomeBanners.map((banner) => (
+                        <tr key={banner.id} className="hover:bg-slate-50/70 transition">
+                          <td className="py-3.5 px-4 text-center font-mono font-bold text-[#023D87]">
+                            #{banner.order}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="w-32 h-18 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                              {banner.display_image_url ? (
+                                <img
+                                  src={banner.display_image_url}
+                                  alt={banner.title}
+                                  style={{ objectPosition: banner.image_position || '50% 50%' }}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : null}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-bold text-[#023D87] text-xs">{banner.title}</div>
+                            <span className="mt-1 inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F4F8FC] text-[#023D87] border border-slate-200">
+                              {banner.text_color === 'light' ? 'Overlay Navy Gelap (Teks Putih)' : 'Overlay Terang (Teks Navy)'}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-[11px] text-slate-600">
+                            {banner.image_position || '50% 50%'} • {banner.image_scale || 100}%
+                          </td>
+                          <td className="py-3.5 px-4 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleToggle(banner)}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
+                                banner.is_active
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-slate-100 text-slate-500 border border-slate-200'
+                              }`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${banner.is_active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                              <span>{banner.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                            </button>
+                          </td>
+                          <td className="py-3.5 px-4 text-center">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openEditBackgroundModal(banner, 'welcome_hero')}
+                                className="text-xs h-8 px-2.5 rounded-xl"
+                              >
+                                Edit
+                              </Button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(banner)}
+                                title="Hapus Foto"
+                                className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== TAB 3: BACKGROUND KATEGORI & AI ASSISTANT WELCOME ==================== */}
+        {activeTab === 'welcome_showcase' && (
+          <div className="space-y-6">
+            <div className="bg-white dark:bg-[#071336] rounded-2xl border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-white/10 pb-3">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-[#023D87] dark:text-[#00BFD1]" />
+                  <div>
+                    <h2 className="text-sm font-bold text-[#023D87] dark:text-white">
+                      Pratinjau Aktif: Background Kategori Akomodasi & AI Career Assistant
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Foto urutan terkecil yang berstatus Aktif membungkus bagian Kategori Akomodasi & AI Career Assistant di Welcome Page (/).
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => openCreateBackgroundModal('welcome_showcase')}
+                  className="bg-[#00BFD1] hover:bg-[#00A8B8] text-white text-xs font-bold rounded-xl"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" />
+                  Tambah Foto Kategori & AI
+                </Button>
+              </div>
+
+              <div
+                data-banner-root="true"
+                className="relative w-full h-56 sm:h-64 rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-b from-[#F4F8FC] via-[#EAF3FB] to-[#F4F8FC]"
+              >
+                {activeWelcomeShowcase?.image_url ? (
+                  <>
+                    <img
+                      src={activeWelcomeShowcase.image_url}
+                      alt="Pratinjau Background Kategori & AI"
+                      style={{
+                        objectPosition: activeWelcomeShowcase.image_position || '50% 50%',
+                        transform:
+                          activeWelcomeShowcase.image_scale > 100
+                            ? `scale(${activeWelcomeShowcase.image_scale / 100})`
+                            : undefined,
+                      }}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div
+                      className={`absolute inset-0 ${
+                        activeWelcomeShowcase.text_color === 'light'
+                          ? 'bg-gradient-to-b from-[#023D87]/88 via-[#023D87]/80 to-[#023D87]/92'
+                          : 'bg-gradient-to-b from-[#F4F8FC]/88 via-[#F4F8FC]/78 to-[#F4F8FC]/90'
+                      }`}
+                    />
+                  </>
+                ) : null}
+
+                <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-6">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#00BFD1]">
+                      {activeWelcomeShowcase ? 'Foto Kustom Aktif (Parallax + Glass Cards)' : 'Gradien Parallax Bawaan'}
+                    </span>
+                    <h3
+                      className={`text-base sm:text-lg font-black mt-0.5 ${
+                        activeWelcomeShowcase?.text_color === 'light' ? 'text-white' : 'text-[#023D87]'
+                      }`}
+                    >
+                      Kategori Akomodasi Tempat Kerja
+                    </h3>
+                    <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {['Kerja Remote', 'Screen Reader', 'Kursi Roda', 'Tertulis'].map((label) => (
+                        <div
+                          key={label}
+                          className="rounded-xl bg-white/92 backdrop-blur-md border border-white/60 px-3 py-2 text-[11px] font-bold text-[#023D87] shadow-xs"
+                        >
+                          {label}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl bg-white/92 backdrop-blur-md border border-white/60 px-4 py-3 flex items-center justify-between shadow-sm">
+                    <div>
+                      <div className="text-xs font-black text-[#023D87]">AI Career Assistant</div>
+                      <div className="text-[10px] text-slate-500">Job Matching • Skill Gap • CV ATS</div>
+                    </div>
+                    <span className="rounded-xl bg-[#00BFD1] px-3 py-1 text-[10px] font-bold text-white">
+                      92% Cocok
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-[#050E2E] rounded-2xl border border-slate-200 dark:border-[#1E2B4D] shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs min-w-[760px]">
+                  <thead className="bg-[#023D87] text-white font-extrabold uppercase tracking-wider text-[11px]">
+                    <tr>
+                      <th className="py-3 px-4 w-24 text-center">Prioritas</th>
+                      <th className="py-3 px-4 w-40">Preview Foto</th>
+                      <th className="py-3 px-4">Label & Gaya Overlay</th>
+                      <th className="py-3 px-4 w-40">Fokus & Zoom</th>
+                      <th className="py-3 px-4 w-28 text-center">Status</th>
+                      <th className="py-3 px-4 w-32 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-[#1E2B4D]">
+                    {welcomeShowcaseBanners.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-12 text-center text-slate-400">
+                          <Sparkles className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                          <p className="font-semibold text-slate-600">Belum ada foto latar Kategori & AI Assistant</p>
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            Saat kosong, bagian ini memakai latar lembut bawaan dengan kartu kaca dan animasi progress bar AI.
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      welcomeShowcaseBanners.map((banner) => (
+                        <tr key={banner.id} className="hover:bg-slate-50/70 transition">
+                          <td className="py-3.5 px-4 text-center font-mono font-bold text-[#023D87]">
+                            #{banner.order}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="w-32 h-18 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                              {banner.display_image_url ? (
+                                <img
+                                  src={banner.display_image_url}
+                                  alt={banner.title}
+                                  loading="lazy"
+                                  decoding="async"
+                                  style={{ objectPosition: banner.image_position || '50% 50%' }}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : null}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-bold text-[#023D87] text-xs">{banner.title}</div>
+                            <span className="mt-1 inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F4F8FC] text-[#023D87] border border-slate-200">
+                              {banner.text_color === 'light' ? 'Overlay Navy Gelap (Teks Putih)' : 'Overlay Terang (Teks Navy)'}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-[11px] text-slate-600">
+                            {banner.image_position || '50% 50%'} • {banner.image_scale || 100}%
+                          </td>
+                          <td className="py-3.5 px-4 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleToggle(banner)}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
+                                banner.is_active
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-slate-100 text-slate-500 border border-slate-200'
+                              }`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${banner.is_active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                              <span>{banner.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                            </button>
+                          </td>
+                          <td className="py-3.5 px-4 text-center">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openEditBackgroundModal(banner, 'welcome_showcase')}
+                                className="text-xs h-8 px-2.5 rounded-xl"
+                              >
+                                Edit
+                              </Button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(banner)}
+                                title="Hapus Foto"
+                                className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== TAB 4: BACKGROUND KOTAK KIRI LOGIN & REGISTER ==================== */}
+        {activeTab === 'auth_panel' && (
+          <div className="space-y-6">
+            {/* Live Preview Split Login & Register */}
+            <div className="bg-white dark:bg-[#071336] rounded-2xl border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-white/10 pb-3">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-[#023D87] dark:text-[#00BFD1]" />
+                  <div>
+                    <h2 className="text-sm font-bold text-[#023D87] dark:text-white">
+                      Pratinjau Aktif: Panel Kiri Halaman Login & Register
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Foto urutan terkecil yang berstatus Aktif tampil di belakang logo Profabel pada /login dan /register.
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => openCreateBackgroundModal('auth_panel')}
+                  className="bg-[#00BFD1] hover:bg-[#00A8B8] text-white text-xs font-bold rounded-xl"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" />
+                  Tambah Foto Login & Register
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden border border-slate-200 max-w-3xl mx-auto shadow-sm">
+                {/* Left Branding Panel Preview */}
+                <div
+                  data-banner-root="true"
+                  className="relative h-52 sm:h-60 bg-[#023D87] flex items-center justify-center overflow-hidden"
+                >
+                  {activeAuthPanel?.image_url && (
+                    <img
+                      src={activeAuthPanel.image_url}
+                      alt="Pratinjau Login & Register"
+                      style={{
+                        objectPosition: activeAuthPanel.image_position || '50% 50%',
+                        transform:
+                          activeAuthPanel.image_scale > 100
+                            ? `scale(${activeAuthPanel.image_scale / 100})`
+                            : undefined,
+                      }}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  )}
+                  <div
+                    className={`absolute inset-0 ${
+                      activeAuthPanel?.image_url
+                        ? 'bg-gradient-to-br from-[#023D87]/82 via-[#023D87]/65 to-[#01285C]/85'
+                        : 'bg-[#023D87]'
+                    }`}
+                  />
+                  <BrandLogo surface="dark" className="relative z-10 h-10 w-auto object-contain drop-shadow" />
+                </div>
+
+                {/* Right Form Skeleton */}
+                <div className="bg-white p-6 flex flex-col justify-center space-y-3">
+                  <div className="text-sm font-black text-[#023D87]">Masuk ke Profabel</div>
+                  <div className="h-7 rounded-lg bg-slate-100 border border-slate-200" />
+                  <div className="h-7 rounded-lg bg-slate-100 border border-slate-200" />
+                  <div className="h-8 rounded-lg bg-[#023D87] text-white text-[11px] font-bold flex items-center justify-center">
+                    Masuk →
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tabel Khusus Background Login & Register */}
+            <div className="bg-white dark:bg-[#050E2E] rounded-2xl border border-slate-200 dark:border-[#1E2B4D] shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs min-w-[760px]">
+                  <thead className="bg-[#023D87] text-white font-extrabold uppercase tracking-wider text-[11px]">
+                    <tr>
+                      <th className="py-3 px-4 w-24 text-center">Prioritas</th>
+                      <th className="py-3 px-4 w-40">Preview Panel</th>
+                      <th className="py-3 px-4">Label Background</th>
+                      <th className="py-3 px-4 w-40">Fokus & Zoom</th>
+                      <th className="py-3 px-4 w-28 text-center">Status</th>
+                      <th className="py-3 px-4 w-32 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-[#1E2B4D]">
+                    {authBanners.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-12 text-center text-slate-400">
+                          <LogIn className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                          <p className="font-semibold text-slate-600">Belum ada foto latar Login & Register</p>
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            Saat kosong, panel kiri halaman Masuk & Daftar memakai warna Navy #023D87 bawaan.
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      authBanners.map((banner) => (
+                        <tr key={banner.id} className="hover:bg-slate-50/70 transition">
+                          <td className="py-3.5 px-4 text-center font-mono font-bold text-[#023D87]">
+                            #{banner.order}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="relative w-32 h-18 rounded-xl overflow-hidden border border-slate-200 bg-[#023D87] flex items-center justify-center">
+                              {banner.display_image_url && (
+                                <img
+                                  src={banner.display_image_url}
+                                  alt={banner.title}
+                                  style={{ objectPosition: banner.image_position || '50% 50%' }}
+                                  className="absolute inset-0 w-full h-full object-cover"
+                                />
+                              )}
+                              <div className="absolute inset-0 bg-[#023D87]/60" />
+                              <BrandLogo surface="dark" alt="" className="relative z-10 h-4 w-auto object-contain" />
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-[#023D87] text-xs">
+                            {banner.title}
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-[11px] text-slate-600">
+                            {banner.image_position || '50% 50%'} • {banner.image_scale || 100}%
+                          </td>
+                          <td className="py-3.5 px-4 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleToggle(banner)}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
+                                banner.is_active
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-slate-100 text-slate-500 border border-slate-200'
+                              }`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${banner.is_active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                              <span>{banner.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                            </button>
+                          </td>
+                          <td className="py-3.5 px-4 text-center">
+                            <div className="flex items-center justify-center gap-1.5">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => openEditBackgroundModal(banner, 'auth_panel')}
+                                className="text-xs h-8 px-2.5 rounded-xl"
+                              >
+                                Edit
+                              </Button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(banner)}
+                                title="Hapus Foto"
+                                className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* ===================== MODAL FORM CREATE / EDIT BANNER ===================== */}
+      {/* ===================== MODAL 1: CAROUSEL DASHBOARD PELAMAR (TERPISAH) ===================== */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent
           className="w-[95vw] sm:max-w-[760px] max-h-[92vh] overflow-y-auto rounded-2xl p-6 sm:p-7"
           style={{ maxWidth: '760px', width: '95vw' }}
         >
           <DialogHeader className="pb-3 border-b border-slate-100">
-            <DialogTitle className="text-lg font-bold text-[#102B4B] flex items-center gap-2">
+              <DialogTitle className="text-lg font-bold text-[#102B4B] flex items-center gap-2">
               <ImageIcon className="w-5 h-5 text-[#1769E0]" />
-              <span>{isEditing ? 'Edit Konfigurasi Banner' : 'Tambah Banner Carousel Baru'}</span>
+              <span>{isEditing ? 'Edit Slide Carousel Pelamar' : 'Tambah Slide Carousel Pelamar'}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              Sesuaikan tipe banner, konten visual foto/GIF, teks motivasi atau fitur pencarian interaktif.
+              Sesuaikan tipe slide, foto/GIF, teks motivasi, atau kolom pencarian interaktif khusus beranda pelamar.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleFormSubmit} className="space-y-5 pt-2">
-            {/* 1. Pemilihan Tipe Banner */}
+            {/* 1. Pemilihan Tipe Banner Carousel Pelamar */}
             <div className="space-y-2">
               <Label className="text-xs font-bold text-slate-700">Pilih Tipe Banner:</Label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1519,7 +2221,7 @@ export default function AdminBannersIndex({
                   Status Banner Aktif
                 </Label>
                 <p className="text-[11px] text-slate-500">
-                  Jika aktif, banner akan langsung ditayangkan di carousel beranda pelamar.
+                  Jika aktif, slide ini akan langsung ditayangkan di carousel beranda pelamar.
                 </p>
               </div>
               <input
@@ -1552,16 +2254,39 @@ export default function AdminBannersIndex({
         </DialogContent>
       </Dialog>
 
+      {/* ===================== MODAL 2, 3 & 4: BACKGROUND WELCOME / KATEGORI & AI / LOGIN & REGISTER ===================== */}
+      <BannerBackgroundModal
+        open={bgModalOpen}
+        onOpenChange={setBgModalOpen}
+        placement={bgModalPlacement}
+        editingBanner={editingBgBanner}
+        defaultOrder={
+          bgModalPlacement === 'welcome_hero'
+            ? welcomeBanners.length + 1
+            : bgModalPlacement === 'welcome_showcase'
+              ? welcomeShowcaseBanners.length + 1
+              : authBanners.length + 1
+        }
+      />
+
       {/* ===================== MODAL KONFIRMASI HAPUS ===================== */}
       <Dialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
         <DialogContent className="max-w-md rounded-2xl p-6">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-rose-600 flex items-center gap-2">
               <Trash2 className="w-5 h-5" />
-              <span>Hapus Banner Carousel?</span>
+              <span>
+                {deleteTarget?.target_role === 'welcome_hero'
+                  ? 'Hapus Background Welcome Page?'
+                  : deleteTarget?.target_role === 'welcome_showcase'
+                    ? 'Hapus Background Kategori & AI?'
+                    : deleteTarget?.target_role === 'auth_panel'
+                      ? 'Hapus Background Login & Register?'
+                      : 'Hapus Banner Carousel?'}
+              </span>
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              Anda yakin ingin menghapus banner <strong>"{deleteTarget?.title}"</strong>? Slide ini akan dihapus dari carousel beranda secara permanen.
+              Anda yakin ingin menghapus <strong>"{deleteTarget?.title}"</strong> secara permanen?
             </DialogDescription>
           </DialogHeader>
 

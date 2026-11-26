@@ -49,7 +49,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
-import { useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 export interface SystemSettings {
   app_name: string;
@@ -59,6 +59,8 @@ export interface SystemSettings {
   official_email: string;
   contact_phone: string;
   logo_url?: string | null;
+  logo_light_url?: string | null;
+  logo_dark_url?: string | null;
   favicon_url?: string | null;
   theme_color: string;
   maintenance_mode: boolean;
@@ -143,9 +145,15 @@ export default function AdminSettingsIndex({
   const [settings, setSettings] = useState<SystemSettings>(initialSettings);
   const [isSaving, setIsSaving] = useState(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
+  const [errorToast, setErrorToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSettings(initialSettings);
+  }, [initialSettings]);
 
   // Hidden file inputs
-  const logoInputRef = useRef<HTMLInputElement>(null);
+  const logoLightInputRef = useRef<HTMLInputElement>(null);
+  const logoDarkInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
@@ -180,10 +188,18 @@ export default function AdminSettingsIndex({
   ];
 
   const showNotification = (msg: string) => {
+    setErrorToast(null);
     setSuccessToast(msg);
     setTimeout(() => {
       setSuccessToast(null);
     }, 4000);
+  };
+
+  const showErrorNotification = (msg: string) => {
+    setErrorToast(msg);
+    setTimeout(() => {
+      setErrorToast(null);
+    }, 5000);
   };
 
   // Save system settings
@@ -203,19 +219,33 @@ export default function AdminSettingsIndex({
     });
   };
 
-  // Upload Logo
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Upload Logo (Mode Terang atau Mode Gelap)
+  const handleLogoUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    variant: 'light' | 'dark',
+  ) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     const formData = new FormData();
-    formData.append('logo', file);
+    formData.append(variant === 'light' ? 'logo_light' : 'logo_dark', file);
 
     router.post('/admin/settings', formData, {
       forceFormData: true,
       preserveScroll: true,
       onSuccess: () => {
-        showNotification('Logo platform berhasil diperbarui.');
+        showNotification(
+          variant === 'light'
+            ? 'Logo Mode Terang berhasil diperbarui.'
+            : 'Logo Mode Gelap berhasil diperbarui.',
+        );
+      },
+      onError: (errors) => {
+        const firstErr = Object.values(errors)[0];
+        showErrorNotification(
+          typeof firstErr === 'string' ? firstErr : 'Gagal mengunggah logo. Periksa format dan ukuran file.',
+        );
       },
     });
   };
@@ -223,6 +253,7 @@ export default function AdminSettingsIndex({
   // Upload Favicon
   const handleFaviconUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     const formData = new FormData();
@@ -232,9 +263,32 @@ export default function AdminSettingsIndex({
       forceFormData: true,
       preserveScroll: true,
       onSuccess: () => {
-        showNotification('Favicon platform berhasil diperbarui.');
+        showNotification('Favicon tab browser berhasil diperbarui.');
+      },
+      onError: (errors) => {
+        const firstErr = Object.values(errors)[0];
+        showErrorNotification(
+          typeof firstErr === 'string' ? firstErr : 'Gagal mengunggah favicon. Periksa format dan ukuran file.',
+        );
       },
     });
+  };
+
+  // Reset Logo / Favicon ke bawaan Profabel
+  const handleResetBranding = (
+    key: 'reset_logo_light' | 'reset_logo_dark' | 'reset_favicon',
+    label: string,
+  ) => {
+    router.post(
+      '/admin/settings',
+      { [key]: true },
+      {
+        preserveScroll: true,
+        onSuccess: () => {
+          showNotification(`${label} dikembalikan ke bawaan.`);
+        },
+      },
+    );
   };
 
   // Trigger Backup
@@ -372,6 +426,24 @@ export default function AdminSettingsIndex({
             onClick={() => setSuccessToast(null)}
             className="ml-2 rounded p-1 text-emerald-600 hover:bg-emerald-100"
             aria-label="Tutup notifikasi"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {errorToast && (
+        <div
+          role="alert"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800 shadow-xl"
+        >
+          <AlertTriangle className="h-4 w-4 text-rose-600" />
+          <span>{errorToast}</span>
+          <button
+            type="button"
+            onClick={() => setErrorToast(null)}
+            className="ml-2 rounded p-1 text-rose-600 hover:bg-rose-100"
+            aria-label="Tutup peringatan"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -580,46 +652,161 @@ export default function AdminSettingsIndex({
                   </div>
                 </div>
 
-                {/* Logo Box */}
-                <div className="mt-5">
-                  <div className="flex min-h-[140px] items-center justify-center rounded-xl border border-slate-100 bg-[#FBFDFF] p-6">
-                    <img
-                      src={settings.logo_url || '/images/logos/logo_biru.svg'}
-                      alt="Logo Platform"
-                      className="max-h-14 w-auto object-contain"
+                {/* Dua Varian Logo: Mode Terang & Mode Gelap */}
+                <div className="mt-5 space-y-4">
+                  {/* 1. Logo Mode Terang */}
+                  <div className="rounded-xl border border-slate-200 bg-[#F4F8FC] p-4">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <div>
+                        <span className="text-xs font-bold text-[#023D87] flex items-center gap-1.5">
+                          <Sun className="h-3.5 w-3.5 text-amber-500" />
+                          Logo Mode Terang
+                        </span>
+                        <p className="text-[11px] text-slate-500">
+                          Tampil pada permukaan terang & mode terang.
+                        </p>
+                      </div>
+                      {(settings.logo_light_url || settings.logo_url) &&
+                        (settings.logo_light_url || settings.logo_url) !== '/images/logos/logo_biru.svg' && (
+                          <button
+                            type="button"
+                            onClick={() => handleResetBranding('reset_logo_light', 'Logo Mode Terang')}
+                            className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 transition"
+                          >
+                            Reset
+                          </button>
+                        )}
+                    </div>
+
+                    <div className="flex min-h-[84px] items-center justify-center rounded-xl border border-slate-200 bg-white p-4">
+                      <img
+                        src={settings.logo_light_url || settings.logo_url || '/images/logos/logo_biru.svg'}
+                        alt="Logo Mode Terang"
+                        className="max-h-12 w-auto object-contain"
+                      />
+                    </div>
+
+                    <input
+                      ref={logoLightInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      onChange={(e) => handleLogoUpload(e, 'light')}
+                      className="hidden"
                     />
+
+                    <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => logoLightInputRef.current?.click()}
+                        className="flex items-center gap-1.5 rounded-xl border-[#00BFD1] px-3.5 py-1.5 text-xs font-bold text-[#023D87] hover:bg-white"
+                      >
+                        <Upload className="h-3.5 w-3.5" />
+                        Ubah Logo Terang
+                      </Button>
+                      <span className="text-[10px] text-slate-400">PNG, JPG, WebP, SVG (maks. 2MB)</span>
+                    </div>
                   </div>
 
-                  <input
-                    ref={logoInputRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/svg+xml"
-                    onChange={handleLogoUpload}
-                    className="hidden"
-                  />
+                  {/* 2. Logo Mode Gelap */}
+                  <div className="rounded-xl border border-slate-200 bg-[#F4F8FC] p-4">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <div>
+                        <span className="text-xs font-bold text-[#023D87] flex items-center gap-1.5">
+                          <Moon className="h-3.5 w-3.5 text-[#023D87]" />
+                          Logo Mode Gelap / Header Navy
+                        </span>
+                        <p className="text-[11px] text-slate-500">
+                          Tampil pada header Navy, halaman Auth, & mode gelap.
+                        </p>
+                      </div>
+                      {settings.logo_dark_url &&
+                        settings.logo_dark_url !== '/images/logos/logo_putih.svg' && (
+                          <button
+                            type="button"
+                            onClick={() => handleResetBranding('reset_logo_dark', 'Logo Mode Gelap')}
+                            className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 transition"
+                          >
+                            Reset
+                          </button>
+                        )}
+                    </div>
 
-                  <div className="mt-4 text-center">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => logoInputRef.current?.click()}
-                      className="mx-auto flex items-center gap-2 rounded-xl border-[#1769E0] px-4 py-2 text-xs font-bold text-[#1769E0] hover:bg-blue-50"
+                    <div
+                      data-banner-root="true"
+                      className="flex min-h-[84px] items-center justify-center rounded-xl border border-[#023D87] bg-[#023D87] p-4"
                     >
-                      <Upload className="h-4 w-4" />
-                      Ubah Logo
-                    </Button>
-                    <p className="mt-2 text-[11px] text-slate-400">Format: PNG, JPG (maks. 2MB)</p>
-                    <p className="text-[11px] text-slate-400">Rekomendasi ukuran: 300 x 100 px</p>
+                      <img
+                        src={settings.logo_dark_url || '/images/logos/logo_putih.svg'}
+                        alt="Logo Mode Gelap"
+                        className="max-h-12 w-auto object-contain"
+                      />
+                    </div>
+
+                    <input
+                      ref={logoDarkInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      onChange={(e) => handleLogoUpload(e, 'dark')}
+                      className="hidden"
+                    />
+
+                    <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => logoDarkInputRef.current?.click()}
+                        className="flex items-center gap-1.5 rounded-xl border-[#00BFD1] px-3.5 py-1.5 text-xs font-bold text-[#023D87] hover:bg-white"
+                      >
+                        <Upload className="h-3.5 w-3.5" />
+                        Ubah Logo Gelap
+                      </Button>
+                      <span className="text-[10px] text-slate-400">PNG, JPG, WebP, SVG (maks. 2MB)</span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Favicon Box */}
-                <div className="mt-7 border-t border-slate-100 pt-5">
-                  <span className="mb-2 block text-xs font-semibold text-slate-700">Favicon</span>
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-[#FBFDFF] p-2">
+                {/* Favicon Box (Ikon Tab Browser) */}
+                <div className="mt-5 border-t border-slate-100 pt-5">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="block text-xs font-bold text-[#023D87]">
+                      Favicon (Ikon Tab Browser)
+                    </span>
+                    {settings.favicon_url &&
+                      settings.favicon_url !== '/images/logos/logo_profabel.svg' && (
+                        <button
+                          type="button"
+                          onClick={() => handleResetBranding('reset_favicon', 'Favicon')}
+                          className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 transition"
+                        >
+                          Reset
+                        </button>
+                      )}
+                  </div>
+                  <p className="text-[11px] text-slate-500 mb-3">
+                    Ikon kecil yang tampil pada tab browser, bookmark, dan pintasan situs.
+                  </p>
+
+                  {/* Simulasi Tab Browser */}
+                  <div className="mb-3 rounded-xl border border-slate-200 bg-slate-100/80 p-2">
+                    <div className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-1.5 shadow-2xs border border-slate-200/80 max-w-full">
                       <img
-                        src="/images/logos/logo_biru.svg"
+                        src={settings.favicon_url || '/images/logos/logo_profabel.svg'}
+                        alt="Preview Tab Browser"
+                        className="h-4 w-4 shrink-0 object-contain"
+                      />
+                      <span className="text-[11px] font-semibold text-slate-700 truncate max-w-[180px]">
+                        {settings.app_name || 'Profabel'} - Portal Karier
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#F4F8FC] p-2">
+                      <img
+                        src={settings.favicon_url || '/images/logos/logo_profabel.svg'}
                         alt="Favicon"
                         className="h-8 w-8 object-contain"
                       />
@@ -628,7 +815,7 @@ export default function AdminSettingsIndex({
                     <input
                       ref={faviconInputRef}
                       type="file"
-                      accept="image/png,image/jpeg,image/x-icon,image/svg+xml"
+                      accept="image/png,image/jpeg,image/webp,image/x-icon,image/svg+xml"
                       onChange={handleFaviconUpload}
                       className="hidden"
                     />
@@ -638,13 +825,13 @@ export default function AdminSettingsIndex({
                         type="button"
                         variant="outline"
                         onClick={() => faviconInputRef.current?.click()}
-                        className="flex items-center gap-1.5 rounded-xl border-[#1769E0] px-3.5 py-1.5 text-xs font-bold text-[#1769E0] hover:bg-blue-50"
+                        className="flex items-center gap-1.5 rounded-xl border-[#00BFD1] px-3.5 py-1.5 text-xs font-bold text-[#023D87] hover:bg-blue-50"
                       >
                         <Upload className="h-3.5 w-3.5" />
                         Ubah Favicon
                       </Button>
                       <p className="mt-1.5 text-[11px] text-slate-400">
-                        Format: PNG, JPG (maks. 1MB)
+                        Format: PNG, JPG, ICO, SVG (maks. 1MB)
                       </p>
                       <p className="text-[11px] text-slate-400">Rekomendasi ukuran: 32 x 32 px</p>
                     </div>

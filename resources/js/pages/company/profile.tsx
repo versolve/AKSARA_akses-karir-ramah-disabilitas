@@ -1,6 +1,6 @@
 import { useState, useRef, type FormEvent, type ReactElement } from 'react';
 import CompanyLayout from '@/layouts/company-layout';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
     Accessibility,
+    ArrowRight,
     Building2,
     Calendar,
     Check,
@@ -21,6 +22,8 @@ import {
     Link2,
     MapPin,
     Save,
+    ShieldAlert,
+    ShieldCheck,
     Sparkles,
     Upload,
     Users,
@@ -236,7 +239,7 @@ export default function CompanyProfilePage({
                                             required
                                         />
                                         <span className="absolute bottom-2.5 right-3.5 text-[10px] font-bold text-slate-400">
-                                            {data.description.length}/500
+                                            {(data.description ?? '').length}/500
                                         </span>
                                     </div>
                                     {errors.description && (
@@ -333,7 +336,7 @@ export default function CompanyProfilePage({
                                         className="w-full rounded-xl border border-slate-200 p-3.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1769E0] transition resize-none pb-7 leading-relaxed"
                                     />
                                     <span className="absolute bottom-2.5 right-3.5 text-[10px] font-bold text-slate-400">
-                                        {data.workplace_accessibility.length}/500
+                                        {(data.workplace_accessibility ?? '').length}/500
                                     </span>
                                 </div>
                                 {errors.workplace_accessibility && (
@@ -525,6 +528,69 @@ export default function CompanyProfilePage({
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            {/* Card 4: Status Verifikasi & Lencana Inklusif */}
+                            <div
+                                className={`rounded-2xl p-6 shadow-sm space-y-4 transition ${
+                                    company.is_approved
+                                        ? 'border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336]'
+                                        : 'border-2 border-rose-500/80 bg-gradient-to-br from-rose-50/80 via-white to-red-50/50 dark:from-rose-950/40 dark:via-[#071336] dark:to-[#1c060d] shadow-md shadow-rose-500/10'
+                                }`}
+                            >
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        {company.is_approved ? (
+                                            <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                                        ) : (
+                                            <ShieldAlert className="h-5 w-5 text-rose-600 animate-pulse" />
+                                        )}
+                                        <h2
+                                            className={`text-base font-extrabold ${
+                                                company.is_approved
+                                                    ? 'text-[#102B4B] dark:text-white'
+                                                    : 'text-rose-950 dark:text-rose-100'
+                                            }`}
+                                        >
+                                            Status Verifikasi
+                                        </h2>
+                                    </div>
+                                    <span
+                                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-black uppercase tracking-wider ${
+                                            company.is_approved
+                                                ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200'
+                                                : 'bg-rose-600 text-white shadow-xs'
+                                        }`}
+                                    >
+                                        {company.is_approved ? 'Terverifikasi' : '⚠️ Belum Terverifikasi'}
+                                    </span>
+                                </div>
+                                <p
+                                    className={`text-xs leading-relaxed ${
+                                        company.is_approved
+                                            ? 'text-slate-500 dark:text-slate-400'
+                                            : 'text-rose-900/90 dark:text-rose-200/90 font-medium'
+                                    }`}
+                                >
+                                    {company.is_approved
+                                        ? 'Akun dan fasilitas kerja perusahaan Anda telah diverifikasi oleh tim Profabel.'
+                                        : 'Perusahaan belum diverifikasi. Lowongan kerja yang Anda buat tidak akan tayang ke publik sebelum dokumen legalitas dan fasilitas disetujui.'}
+                                </p>
+                                <Link
+                                    href="/company/verification"
+                                    className={`flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition shadow-xs ${
+                                        company.is_approved
+                                            ? 'bg-blue-50 dark:bg-blue-950/50 text-[#1769E0] dark:text-[#38BDF8] hover:bg-blue-100 dark:hover:bg-blue-900/40'
+                                            : 'bg-gradient-to-r from-rose-600 to-red-600 text-white hover:from-rose-700 hover:to-red-700 shadow-rose-500/20'
+                                    }`}
+                                >
+                                    <span>
+                                        {company.is_approved
+                                            ? 'Kelola Berkas Verifikasi'
+                                            : 'Lengkapi & Verifikasi Akun Sekarang →'}
+                                    </span>
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                </Link>
                             </div>
                         </div>
                     </div>

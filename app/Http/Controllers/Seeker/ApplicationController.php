@@ -27,7 +27,7 @@ class ApplicationController extends Controller
 
     public function apply(Request $request, Vacancy $vacancy): RedirectResponse
     {
-        if ($vacancy->status !== 'active') {
+        if ($vacancy->status !== 'active' || $vacancy->isDeadlineExpired() || $vacancy->isQuotaFull()) {
             abort(400, 'Lowongan ini sudah tidak menerima lamaran.');
         }
 

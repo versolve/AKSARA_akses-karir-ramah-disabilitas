@@ -86,7 +86,7 @@ class ProfileController extends Controller
             'company_size' => ['nullable', 'string', 'max:100'],
             'founded_year' => ['nullable', 'string', 'max:10'],
             'company_type' => ['nullable', 'string', 'max:100'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,svg', 'max:2048'],
+            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,svg', 'max:2048'],
         ]);
 
         $company = $request->user()->companyProfile()->firstOrNew(['user_id' => $request->user()->id]);

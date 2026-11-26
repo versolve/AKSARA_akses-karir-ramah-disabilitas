@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Company;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\CompanyProfile;
+use App\Models\JobSeekerProfile;
 use App\Models\Vacancy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,126 +31,242 @@ class CandidateController extends Controller
     {
         $company = $this->getCompanyProfile($request);
 
-        // Filter queries
+        // Filter queries for Talent Pool (Unique JobSeekerProfile)
         $search = $request->query('search', '');
         $vacancyFilter = $request->query('vacancy', 'all');
+        $skillFilter = $request->query('skill', 'all');
         $statusFilter = $request->query('status', 'all');
         $disabilityFilter = $request->query('disability', 'all');
 
-        // Query active company vacancies for dropdown
+        // Company vacancies for dropdown
         $vacancies = Vacancy::where('company_profile_id', $company->id)
             ->select('id', 'title')
             ->orderBy('title')
             ->get();
 
-        // Base Query for all applications of this company
-        $baseAppsQuery = Application::whereHas('vacancy', function ($q) use ($company) {
+        // Base Query: UNIQUE JobSeekerProfiles who have applied to this company
+        $baseSeekersQuery = JobSeekerProfile::whereHas('applications.vacancy', function ($q) use ($company) {
             $q->where('company_profile_id', $company->id);
         });
 
-        // 1. Calculate 100% REALTIME Metrics for this company
-        $totalCandidatesCount = (clone $baseAppsQuery)->count();
-        $cvReceivedCount = (clone $baseAppsQuery)->where(function ($q) {
-            $q->whereNotNull('cv_path')->where('cv_path', '!=', '');
-        })->count();
-        $inProcessCount = (clone $baseAppsQuery)->whereIn('status', ['reviewed', 'interview'])->count();
-        $passedCount = (clone $baseAppsQuery)->whereIn('status', ['hired', 'accepted'])->count();
-        $adminReviewCount = (clone $baseAppsQuery)->where('status', 'submitted')->count();
-        $rejectedCount = (clone $baseAppsQuery)->whereIn('status', ['rejected', 'withdrawn'])->count();
+        // Load all unique profiles in this company's talent pool to calculate accurate diversity & skill metrics
+        $allPoolSeekers = (clone $baseSeekersQuery)
+            ->with([
+                'user.accessibilityProfile',
+                'applications' => function ($aq) use ($company) {
+                    $aq->whereHas('vacancy', fn ($vq) => $vq->where('company_profile_id', $company->id))
+                        ->with('vacancy')
+                        ->latest('applied_at');
+                },
+            ])
+            ->get();
 
-        // Calculate real month-over-month growth
-        $startThisMonth = now()->startOfMonth();
-        $startLastMonth = now()->subMonth()->startOfMonth();
-        $endLastMonth = now()->subMonth()->endOfMonth();
+        $totalTalents = $allPoolSeekers->count();
+        $disabilityTalentsCount = 0;
+        $cvReadyCount = 0;
+        $potentialCount = 0;
 
-        $calcGrowth = function ($queryModel) use ($startThisMonth, $startLastMonth, $endLastMonth) {
-            $cur = (clone $queryModel)->where('created_at', '>=', $startThisMonth)->count();
-            $prev = (clone $queryModel)->whereBetween('created_at', [$startLastMonth, $endLastMonth])->count();
-            if ($prev === 0) {
-                return $cur > 0 ? '+100%' : '+0%';
+        $diversityCounts = [
+            'netra' => 0,
+            'rungu' => 0,
+            'fisik' => 0,
+            'other_disability' => 0,
+            'non_disability' => 0,
+        ];
+        $skillFrequency = [];
+
+        foreach ($allPoolSeekers as $seeker) {
+            $accTypes = is_array($seeker->user?->accessibilityProfile?->disability_types)
+                ? array_values(array_filter(array_map('strtolower', $seeker->user->accessibilityProfile->disability_types)))
+                : [];
+
+            if (count($accTypes) > 0) {
+                $disabilityTalentsCount++;
+                $primaryType = $accTypes[0];
+                if (str_contains($primaryType, 'netra')) {
+                    $diversityCounts['netra']++;
+                } elseif (str_contains($primaryType, 'rungu')) {
+                    $diversityCounts['rungu']++;
+                } elseif (str_contains($primaryType, 'fisik')) {
+                    $diversityCounts['fisik']++;
+                } else {
+                    $diversityCounts['other_disability']++;
+                }
+            } else {
+                $diversityCounts['non_disability']++;
             }
-            $diff = $cur - $prev;
-            $percent = round(($diff / $prev) * 100);
-            $sign = $percent >= 0 ? '+' : '';
-            return "{$sign}{$percent}%";
-        };
 
-        // Distribution percentages (realtime relative to totalCandidatesCount)
-        $calcPct = fn($count) => $totalCandidatesCount > 0 ? round(($count / $totalCandidatesCount) * 100) : 0;
+            $hasCv = !empty($seeker->cv_path)
+                || !empty($seeker->portfolio_url)
+                || $seeker->applications->contains(fn ($a) => !empty($a->cv_path));
+            if ($hasCv) {
+                $cvReadyCount++;
+            }
+
+            $hasPotential = $seeker->applications->contains(fn ($a) => in_array($a->status, ['interview', 'hired', 'accepted'], true));
+            if ($hasPotential) {
+                $potentialCount++;
+            }
+
+            if (is_array($seeker->skills)) {
+                foreach ($seeker->skills as $sk) {
+                    if (is_string($sk) && trim($sk) !== '') {
+                        $clean = trim($sk);
+                        $skillFrequency[$clean] = ($skillFrequency[$clean] ?? 0) + 1;
+                    }
+                }
+            }
+        }
+
+        arsort($skillFrequency);
+        $availableSkills = array_slice(array_keys($skillFrequency), 0, 25);
+
+        $calcPct = fn (int $count): int => $totalTalents > 0 ? (int) round(($count / $totalTalents) * 100) : 0;
 
         $stats = [
-            'total_candidates' => $totalCandidatesCount,
-            'total_growth' => $calcGrowth(clone $baseAppsQuery),
-            'cv_received' => $cvReceivedCount,
-            'cv_growth' => $calcGrowth((clone $baseAppsQuery)->whereNotNull('cv_path')),
-            'in_process' => $inProcessCount,
-            'in_process_growth' => $calcGrowth((clone $baseAppsQuery)->whereIn('status', ['reviewed', 'interview'])),
-            'passed' => $passedCount,
-            'passed_growth' => $calcGrowth((clone $baseAppsQuery)->whereIn('status', ['hired', 'accepted'])),
-            'distribution' => [
-                'in_process' => $inProcessCount,
-                'in_process_pct' => $calcPct($inProcessCount),
-                'passed' => $passedCount,
-                'passed_pct' => $calcPct($passedCount),
-                'admin_review' => $adminReviewCount,
-                'admin_review_pct' => $calcPct($adminReviewCount),
-                'rejected' => $rejectedCount,
-                'rejected_pct' => $calcPct($rejectedCount),
+            'total_candidates' => $totalTalents,
+            'disability_talents' => $disabilityTalentsCount,
+            'disability_pct' => $calcPct($disabilityTalentsCount),
+            'cv_received' => $cvReadyCount,
+            'cv_pct' => $calcPct($cvReadyCount),
+            'potential_talents' => $potentialCount,
+            'potential_pct' => $calcPct($potentialCount),
+            'diversity' => [
+                'netra' => $diversityCounts['netra'],
+                'netra_pct' => $calcPct($diversityCounts['netra']),
+                'rungu' => $diversityCounts['rungu'],
+                'rungu_pct' => $calcPct($diversityCounts['rungu']),
+                'fisik' => $diversityCounts['fisik'],
+                'fisik_pct' => $calcPct($diversityCounts['fisik']),
+                'other_disability' => $diversityCounts['other_disability'],
+                'other_disability_pct' => $calcPct($diversityCounts['other_disability']),
+                'non_disability' => $diversityCounts['non_disability'],
+                'non_disability_pct' => $calcPct($diversityCounts['non_disability']),
             ],
         ];
 
-        // 2. Query filtered applications list
-        $query = (clone $baseAppsQuery)->with([
-            'jobSeekerProfile.user',
-            'jobSeekerProfile.user.accessibilityProfile',
-            'vacancy',
-        ]);
+        // 2. Filtered Query on Unique Talent Profiles
+        $query = (clone $baseSeekersQuery)
+            ->with([
+                'user.accessibilityProfile',
+                'applications' => function ($aq) use ($company) {
+                    $aq->whereHas('vacancy', fn ($vq) => $vq->where('company_profile_id', $company->id))
+                        ->with('vacancy')
+                        ->latest('applied_at');
+                },
+            ])
+            ->withMax([
+                'applications as latest_applied_at' => function ($aq) use ($company) {
+                    $aq->whereHas('vacancy', fn ($vq) => $vq->where('company_profile_id', $company->id));
+                },
+            ], 'applied_at');
 
         if (!empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('jobSeekerProfile.user', function ($uq) use ($search) {
-                    $uq->where('name', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search, $company) {
+                $q->whereHas('user', function ($uq) use ($search) {
+                    $uq->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
                 })
-                ->orWhereHas('vacancy', function ($vq) use ($search) {
-                    $vq->where('title', 'like', "%{$search}%");
+                ->orWhere('current_job_title', 'like', "%{$search}%")
+                ->orWhere('domicile', 'like', "%{$search}%")
+                ->orWhere('education', 'like', "%{$search}%")
+                ->orWhere('skills', 'like', "%{$search}%")
+                ->orWhereHas('applications.vacancy', function ($vq) use ($search, $company) {
+                    $vq->where('company_profile_id', $company->id)
+                        ->where('title', 'like', "%{$search}%");
                 });
             });
         }
 
-        if ($vacancyFilter !== 'all') {
-            $query->where('vacancy_id', (int) $vacancyFilter);
+        if ($vacancyFilter !== 'all' && is_numeric($vacancyFilter)) {
+            $query->whereHas('applications', fn ($aq) => $aq->where('vacancy_id', (int) $vacancyFilter));
+        }
+
+        if ($skillFilter !== 'all' && $skillFilter !== '') {
+            $query->where('skills', 'like', "%{$skillFilter}%");
         }
 
         if ($statusFilter !== 'all') {
-            if ($statusFilter === 'dalam_proses') {
-                $query->whereIn('status', ['reviewed', 'interview']);
-            } elseif ($statusFilter === 'lulus_seleksi') {
-                $query->whereIn('status', ['hired', 'accepted']);
-            } elseif ($statusFilter === 'seleksi_admin') {
-                $query->where('status', 'submitted');
-            } elseif ($statusFilter === 'ditolak') {
-                $query->whereIn('status', ['rejected', 'withdrawn']);
-            } else {
-                $query->where('status', $statusFilter);
-            }
-        }
-
-        if ($disabilityFilter !== 'all') {
-            $query->whereHas('jobSeekerProfile.user.accessibilityProfile', function ($aq) use ($disabilityFilter) {
-                $aq->where('disability_types', 'like', "%{$disabilityFilter}%");
+            $query->whereHas('applications', function ($aq) use ($company, $statusFilter) {
+                $aq->whereHas('vacancy', fn ($vq) => $vq->where('company_profile_id', $company->id));
+                if ($statusFilter === 'lulus_seleksi') {
+                    $aq->whereIn('status', ['hired', 'accepted']);
+                } elseif ($statusFilter === 'dalam_proses') {
+                    $aq->whereIn('status', ['reviewed', 'interview']);
+                } elseif ($statusFilter === 'seleksi_admin') {
+                    $aq->where('status', 'submitted');
+                } elseif ($statusFilter === 'ditolak') {
+                    $aq->whereIn('status', ['rejected', 'withdrawn']);
+                } else {
+                    $aq->where('status', $statusFilter);
+                }
             });
         }
 
-        $paginatedApplications = $query->latest('applied_at')->paginate(10)->withQueryString();
+        if ($disabilityFilter !== 'all') {
+            if ($disabilityFilter === 'non_disability') {
+                $query->whereDoesntHave('user.accessibilityProfile', function ($aq) {
+                    $aq->whereNotNull('disability_types')
+                        ->where('disability_types', '!=', '[]')
+                        ->where('disability_types', '!=', '');
+                });
+            } else {
+                $query->whereHas('user.accessibilityProfile', function ($aq) use ($disabilityFilter) {
+                    $aq->where('disability_types', 'like', "%{$disabilityFilter}%");
+                });
+            }
+        }
 
-        // 3. Format Candidate Rows with 100% REAL profile & avatar from backend
+        $paginatedSeekers = $query->orderByDesc('latest_applied_at')->paginate(10)->withQueryString();
+
+        // 3. Format Unique Talent Pool Rows
         $displayCandidates = [];
-        foreach ($paginatedApplications->items() as $app) {
-            $user = $app->jobSeekerProfile?->user;
-            $profile = $app->jobSeekerProfile;
-            $acc = $user?->accessibilityProfile;
+        $bgColors = [
+            'bg-blue-100 text-[#1769E0]',
+            'bg-purple-100 text-purple-600',
+            'bg-emerald-100 text-emerald-600',
+            'bg-amber-100 text-amber-700',
+            'bg-rose-100 text-rose-600',
+        ];
 
-            // Real Avatar from database
+        $mapStatusMeta = function (string $status): array {
+            $key = match ($status) {
+                'submitted' => 'seleksi_admin',
+                'reviewed', 'interview' => 'dalam_proses',
+                'hired', 'accepted' => 'lulus_seleksi',
+                'rejected', 'withdrawn' => 'ditolak',
+                default => 'dalam_proses',
+            };
+            $color = match ($key) {
+                'lulus_seleksi' => 'bg-emerald-50 text-emerald-600 border border-emerald-200',
+                'dalam_proses' => 'bg-blue-50 text-blue-600 border border-blue-200',
+                'seleksi_admin' => 'bg-amber-50 text-amber-700 border border-amber-200',
+                'ditolak' => 'bg-rose-50 text-rose-600 border border-rose-200',
+                default => 'bg-slate-50 text-slate-600 border border-slate-200',
+            };
+            $label = match ($key) {
+                'lulus_seleksi' => 'Pernah Lulus Seleksi',
+                'dalam_proses' => 'Sedang Diproses',
+                'seleksi_admin' => 'Baru Melamar',
+                'ditolak' => 'Silver Medalist (Ditolak)',
+                default => 'Dalam Proses',
+            };
+            $priority = match ($key) {
+                'lulus_seleksi' => 4,
+                'dalam_proses' => 3,
+                'seleksi_admin' => 2,
+                default => 1,
+            };
+
+            return compact('key', 'color', 'label', 'priority');
+        };
+
+        foreach ($paginatedSeekers->items() as $profile) {
+            $user = $profile->user;
+            $acc = $user?->accessibilityProfile;
+            $companyApps = $profile->applications;
+            $latestApp = $companyApps->first();
+
             $avatarUrl = null;
             if ($user?->avatar) {
                 $avatarUrl = str_starts_with($user->avatar, 'http')
@@ -157,28 +274,24 @@ class CandidateController extends Controller
                     : (str_starts_with($user->avatar, '/') ? $user->avatar : '/' . $user->avatar);
             }
 
-            // Initials fallback
             $name = $user?->name ?? 'Kandidat';
             $words = explode(' ', trim($name));
             $initials = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''));
 
-            // Real Education
             $educationStr = 'Pendidikan belum diisi';
-            if (!empty($profile?->educations) && is_array($profile->educations) && count($profile->educations) > 0) {
+            if (!empty($profile->educations) && is_array($profile->educations) && count($profile->educations) > 0) {
                 $firstEdu = $profile->educations[0];
                 $degree = $firstEdu['degree'] ?? $firstEdu['major'] ?? '';
                 $institution = $firstEdu['institution'] ?? $firstEdu['school'] ?? '';
                 $educationStr = trim("{$degree} {$institution}") ?: ($profile->education ?? 'Pendidikan belum diisi');
-            } elseif (!empty($profile?->education)) {
+            } elseif (!empty($profile->education)) {
                 $educationStr = $profile->education;
             }
 
-            // Real Skills
-            $skills = is_array($profile?->skills) ? $profile->skills : [];
-            $firstTwoSkills = array_slice($skills, 0, 2);
-            $moreSkillsCount = max(0, count($skills) - 2);
+            $skills = is_array($profile->skills) ? array_values(array_filter($profile->skills, 'is_string')) : [];
+            $firstThreeSkills = array_slice($skills, 0, 3);
+            $moreSkillsCount = max(0, count($skills) - 3);
 
-            // Real Accessibility Profile
             $disabilityList = is_array($acc?->disability_types) ? $acc->disability_types : [];
             $disabilityLabels = array_map(function ($d) {
                 return match (strtolower($d)) {
@@ -192,119 +305,100 @@ class CandidateController extends Controller
             }, $disabilityList);
             $disabilityType = count($disabilityLabels) > 0 ? implode(', ', $disabilityLabels) : 'Non-Disabilitas';
 
-            // Real Status Styling
-            $statusKey = match ($app->status) {
-                'submitted' => 'seleksi_admin',
-                'reviewed', 'interview' => 'dalam_proses',
-                'hired', 'accepted' => 'lulus_seleksi',
-                'rejected', 'withdrawn' => 'ditolak',
-                default => 'dalam_proses',
-            };
+            $applicationsHistory = [];
+            $bestMeta = null;
+            foreach ($companyApps as $appItem) {
+                $meta = $mapStatusMeta((string) $appItem->status);
+                if (!$bestMeta || $meta['priority'] > $bestMeta['priority']) {
+                    $bestMeta = $meta;
+                }
+                $applicationsHistory[] = [
+                    'id' => $appItem->id,
+                    'vacancy_title' => $appItem->vacancy?->title ?? 'Posisi Umum',
+                    'status_label' => match ($appItem->status) {
+                        'submitted' => 'Seleksi Administrasi',
+                        'reviewed' => 'Ditinjau',
+                        'interview' => 'Wawancara',
+                        'hired', 'accepted' => 'Lulus Seleksi',
+                        'rejected', 'withdrawn' => 'Ditolak',
+                        default => 'Dalam Proses',
+                    },
+                    'status_color' => $meta['color'],
+                    'applied_at' => $appItem->applied_at ? $appItem->applied_at->format('d M Y') : $appItem->created_at->format('d M Y'),
+                ];
+            }
 
-            $statusColor = match ($statusKey) {
-                'lulus_seleksi' => 'bg-emerald-50 text-emerald-600 border border-emerald-200',
-                'dalam_proses' => 'bg-blue-50 text-blue-600 border border-blue-200',
-                'seleksi_admin' => 'bg-amber-50 text-amber-700 border border-amber-200',
-                'ditolak' => 'bg-rose-50 text-rose-600 border border-rose-200',
-                default => 'bg-slate-50 text-slate-600 border border-slate-200',
-            };
-
-            $statusLabel = match ($statusKey) {
-                'lulus_seleksi' => 'Lulus Seleksi',
-                'dalam_proses' => 'Dalam Proses',
-                'seleksi_admin' => 'Seleksi Administrasi',
-                'ditolak' => 'Ditolak',
-                default => 'Dalam Proses',
-            };
-
-            // Avatar Color based on name hash
-            $bgColors = [
-                'bg-blue-100 text-[#1769E0]',
-                'bg-purple-100 text-purple-600',
-                'bg-emerald-100 text-emerald-600',
-                'bg-amber-100 text-amber-700',
-                'bg-rose-100 text-rose-600',
-            ];
+            $bestMeta ??= $mapStatusMeta('submitted');
             $color = $bgColors[abs(crc32($name)) % count($bgColors)];
 
-            $cvPath = $app->cv_path ?: ($profile?->cv_path ?? null);
-            if ($cvPath && !\Illuminate\Support\Facades\Storage::disk('public')->exists($cvPath) && $profile?->cv_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($profile->cv_path)) {
-                $cvPath = $profile->cv_path;
+            $cvPath = $profile->cv_path ?: ($latestApp?->cv_path ?? null);
+            if ($cvPath && !\Illuminate\Support\Facades\Storage::disk('public')->exists($cvPath) && $latestApp?->cv_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($latestApp->cv_path)) {
+                $cvPath = $latestApp->cv_path;
             }
             $cvUrl = $cvPath ? asset('storage/' . $cvPath) : null;
 
             $displayCandidates[] = [
-                'id' => $app->id,
+                'id' => $latestApp?->id ?? $profile->id,
+                'profile_id' => $profile->id,
                 'name' => $name,
                 'email' => $user?->email ?? '-',
-                'phone' => $profile?->phone ?: '-',
-                'domicile' => $profile?->domicile ?: '-',
-                'bio' => $profile?->bio ?: '',
+                'phone' => $profile->phone ?: '-',
+                'domicile' => $profile->domicile ?: '-',
+                'current_job_title' => $profile->current_job_title ?: ($latestApp?->vacancy?->title ?? 'Talenta Profabel'),
+                'bio' => $profile->bio ?: '',
+                'linkedin_url' => $profile->linkedin_url,
+                'portfolio_url' => $profile->portfolio_url,
                 'avatar' => $avatarUrl,
                 'initials' => $initials,
                 'color' => $color,
                 'education' => $educationStr,
-                'applied_position' => $app->vacancy?->title ?? 'Posisi Umum',
-                'skills' => $firstTwoSkills,
-                'all_skills' => is_array($skills) ? $skills : [],
+                'applied_position' => $latestApp?->vacancy?->title ?? 'Posisi Umum',
+                'applications_count' => $companyApps->count(),
+                'applications_history' => $applicationsHistory,
+                'skills' => $firstThreeSkills,
+                'all_skills' => $skills,
                 'skills_more_count' => $moreSkillsCount,
                 'disability_type' => $disabilityType,
-                'status' => $statusKey,
-                'status_label' => $statusLabel,
-                'status_color' => $statusColor,
+                'is_disabled' => count($disabilityLabels) > 0,
+                'status' => $bestMeta['key'],
+                'status_label' => $bestMeta['label'],
+                'status_color' => $bestMeta['color'],
                 'cv_url' => $cvUrl,
-                'applied_at' => $app->applied_at ? $app->applied_at->format('d M Y') : $app->created_at->format('d M Y'),
-                'notes' => $app->status_notes ?? '',
+                'applied_at' => $latestApp?->applied_at ? $latestApp->applied_at->format('d M Y') : ($latestApp?->created_at?->format('d M Y') ?? '-'),
+                'notes' => $latestApp?->status_notes ?? '',
             ];
         }
 
-        // 4. Realtime Recent Activities (from real applications of this company)
-        $recentRaw = Application::whereHas('vacancy', fn($q) => $q->where('company_profile_id', $company->id))
-            ->with(['jobSeekerProfile.user', 'vacancy'])
-            ->latest('updated_at')
-            ->take(5)
-            ->get();
-
-        $recentActivities = [];
-        foreach ($recentRaw as $act) {
-            $uName = $act->jobSeekerProfile?->user?->name ?? 'Kandidat';
-            $vTitle = $act->vacancy?->title ?? 'Lowongan';
-
-            $text = match ($act->status) {
-                'submitted' => "{$uName} melamar posisi {$vTitle}",
-                'reviewed' => "CV {$uName} telah ditinjau",
-                'interview' => "{$uName} diundang wawancara untuk {$vTitle}",
-                'hired', 'accepted' => "{$uName} lolos seleksi {$vTitle}",
-                'rejected' => "Lamaran {$uName} ditolak",
-                default => "{$uName} melamar posisi {$vTitle}",
-            };
-
-            $recentActivities[] = [
-                'id' => $act->id,
-                'text' => $text,
-                'time' => $act->updated_at ? $act->updated_at->diffForHumans() : 'Baru saja',
-                'type' => $act->status,
-            ];
-        }
+        // 4. Latest unique talents joined
+        $recentTalents = collect($displayCandidates)->take(5)->map(fn ($c) => [
+            'id' => $c['id'],
+            'name' => $c['name'],
+            'role' => $c['current_job_title'],
+            'applications_count' => $c['applications_count'],
+            'time' => $c['applied_at'],
+            'disability_type' => $c['disability_type'],
+        ])->values()->all();
 
         return Inertia::render('company/candidates/index', [
             'candidates' => $displayCandidates,
             'stats' => $stats,
             'vacancies' => $vacancies,
-            'recentActivities' => $recentActivities,
+            'availableSkills' => $availableSkills,
+            'recentTalents' => $recentTalents,
             'filters' => [
                 'search' => $search,
                 'vacancy' => $vacancyFilter,
+                'skill' => $skillFilter,
                 'status' => $statusFilter,
                 'disability' => $disabilityFilter,
             ],
             'pagination' => [
-                'current_page' => $paginatedApplications->currentPage(),
-                'last_page' => $paginatedApplications->lastPage(),
-                'total' => $paginatedApplications->total(),
-                'from' => $paginatedApplications->firstItem() ?? 0,
-                'to' => $paginatedApplications->lastItem() ?? 0,
-                'links' => $paginatedApplications->linkCollection()->toArray(),
+                'current_page' => $paginatedSeekers->currentPage(),
+                'last_page' => $paginatedSeekers->lastPage(),
+                'total' => $paginatedSeekers->total(),
+                'from' => $paginatedSeekers->firstItem() ?? 0,
+                'to' => $paginatedSeekers->lastItem() ?? 0,
+                'links' => $paginatedSeekers->linkCollection()->toArray(),
             ],
         ]);
     }
@@ -561,6 +655,16 @@ class CandidateController extends Controller
             'status' => $validated['status'],
         ]);
 
+        // Auto-close vacancy if hiring quota is now full
+        $vacancyAutoClosed = false;
+        if ($validated['status'] === 'hired' && $application->vacancy) {
+            $vacancy = $application->vacancy;
+            if ($vacancy->status === 'active' && $vacancy->isQuotaFull()) {
+                $vacancy->update(['status' => 'closed']);
+                $vacancyAutoClosed = true;
+            }
+        }
+
         // Notify job seeker
         $applicantUser = $application->jobSeekerProfile?->user;
         if ($applicantUser) {
@@ -588,7 +692,11 @@ class CandidateController extends Controller
 
         $msg = $validated['status'] === 'rejected'
             ? 'Kandidat telah ditolak.'
-            : ($validated['status'] === 'hired' ? 'Kandidat dinyatakan Lulus Seleksi.' : 'Status kandidat berhasil diperbarui.');
+            : ($validated['status'] === 'hired'
+                ? ($vacancyAutoClosed
+                    ? 'Kandidat dinyatakan Lulus Seleksi. Kuota kebutuhan lowongan telah terpenuhi sehingga lowongan otomatis ditutup.'
+                    : 'Kandidat dinyatakan Lulus Seleksi.')
+                : 'Status kandidat berhasil diperbarui.');
 
         return back()->with('status', $msg);
     }

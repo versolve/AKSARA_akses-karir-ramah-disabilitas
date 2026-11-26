@@ -21,7 +21,11 @@ class NewChatMessageReceived extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        $channels = ['database'];
+        if (\App\Models\EmailAutomation::isActive('new_message')) {
+            $channels[] = 'mail';
+        }
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -29,8 +33,17 @@ class NewChatMessageReceived extends Notification
         $senderName = $this->sender->name ?? 'Pengguna Profabel';
         $vacancyTitle = $this->application->vacancy?->title ?? 'Lamaran Pekerjaan';
 
+        $subject = \App\Models\EmailAutomation::getSubject('new_message', [
+            'user_name' => $notifiable->name ?? 'Pengguna',
+            'sender_name' => $senderName,
+            'context_title' => $vacancyTitle,
+            'app_name' => config('app.name', 'Profabel'),
+        ], "Pesan Baru dari {$senderName} - Profabel");
+
+        \App\Models\EmailLog::log($notifiable->email, $subject, 'new_message', $notifiable->name ?? null);
+
         return (new MailMessage)
-            ->subject("Pesan Baru dari {$senderName} - Profabel")
+            ->subject($subject)
             ->view('emails.new-message', [
                 'recipient' => $notifiable,
                 'sender' => $this->sender,

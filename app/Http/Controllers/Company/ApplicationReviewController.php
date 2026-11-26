@@ -112,18 +112,38 @@ class ApplicationReviewController extends Controller
             });
         }
 
-        // Filter by Stage (in Tab 'in_process')
-        if ($tab === 'in_process' && $stageFilter !== 'all') {
-            if ($stageFilter === 'admin') {
+        // Filter by Unified Stage (works across all tabs)
+        if ($stageFilter !== 'all') {
+            if ($stageFilter === 'submitted') {
+                $query->where('status', 'submitted');
+            } elseif ($stageFilter === 'admin') {
                 $query->where('status', 'reviewed')->where(function ($sq) {
-                    $sq->whereNull('status_notes')->orWhere('status_notes', 'not like', '%asesmen%');
+                    $sq->whereNull('status_notes')->orWhere(function ($nq) {
+                        $nq->where('status_notes', 'not like', '%asesmen%')
+                           ->where('status_notes', 'not like', '%tes%');
+                    });
                 });
             } elseif ($stageFilter === 'assessment') {
-                $query->where('status', 'reviewed')->where('status_notes', 'like', '%asesmen%');
+                $query->where('status', 'reviewed')->where(function ($sq) {
+                    $sq->where('status_notes', 'like', '%asesmen%')
+                       ->orWhere('status_notes', 'like', '%tes%');
+                });
             } elseif ($stageFilter === 'interview') {
-                $query->where('status', 'interview');
+                $query->where('status', 'interview')->where(function ($sq) {
+                    $sq->whereNull('status_notes')->orWhere(function ($nq) {
+                        $nq->where('status_notes', 'not like', '%penawaran%')
+                           ->where('status_notes', 'not like', '%offering%');
+                    });
+                });
             } elseif ($stageFilter === 'offering') {
-                $query->where('status_notes', 'like', '%penawaran%');
+                $query->where('status', 'interview')->where(function ($sq) {
+                    $sq->where('status_notes', 'like', '%penawaran%')
+                       ->orWhere('status_notes', 'like', '%offering%');
+                });
+            } elseif ($stageFilter === 'hired') {
+                $query->where('status', 'hired');
+            } elseif ($stageFilter === 'rejected') {
+                $query->whereIn('status', ['rejected', 'withdrawn']);
             }
         }
 
@@ -212,6 +232,7 @@ class ApplicationReviewController extends Controller
             $notesLower = strtolower($app->status_notes ?? '');
 
             if ($statusKey === 'submitted') {
+                $stageKey = 'submitted';
                 $statusLabel = 'Perlu Ditinjau';
                 $stageLabel = 'Menunggu review HR';
                 $statusColor = 'bg-amber-50 text-amber-600 border border-amber-200/60';
@@ -220,10 +241,12 @@ class ApplicationReviewController extends Controller
             } elseif ($statusKey === 'reviewed') {
                 $statusLabel = 'Dalam Proses';
                 if (str_contains($notesLower, 'asesmen') || str_contains($notesLower, 'tes')) {
+                    $stageKey = 'assessment';
                     $stageLabel = 'Tes Kemampuan';
                     $stageBadge = 'Tes Kemampuan';
                     $stageStep = 2;
                 } else {
+                    $stageKey = 'screening';
                     $stageLabel = 'Seleksi Administrasi';
                     $stageBadge = 'Seleksi Administrasi';
                     $stageStep = 1;
@@ -232,28 +255,33 @@ class ApplicationReviewController extends Controller
             } elseif ($statusKey === 'interview') {
                 $statusLabel = 'Dalam Proses';
                 if (str_contains($notesLower, 'penawaran') || str_contains($notesLower, 'offering')) {
+                    $stageKey = 'offering';
                     $stageLabel = 'Penawaran Kerja';
                     $stageBadge = 'Penawaran Kerja';
                     $stageStep = 4;
                 } else {
+                    $stageKey = 'interview';
                     $stageLabel = 'Wawancara';
                     $stageBadge = 'Wawancara';
                     $stageStep = 3;
                 }
                 $statusColor = 'bg-blue-50 text-[#1769E0] border border-blue-200/60';
             } elseif ($statusKey === 'hired') {
+                $stageKey = 'hired';
                 $statusLabel = 'Diterima';
                 $stageLabel = 'Lolos seluruh tahapan';
                 $stageBadge = 'Diterima';
                 $statusColor = 'bg-emerald-50 text-emerald-600 border border-emerald-200/60';
                 $stageStep = 4;
             } elseif ($statusKey === 'rejected') {
+                $stageKey = 'rejected';
                 $statusLabel = 'Ditolak';
                 $stageLabel = 'Tidak lolos seleksi';
                 $stageBadge = 'Ditolak';
                 $statusColor = 'bg-rose-50 text-rose-600 border border-rose-200/60';
                 $stageStep = 1;
             } else {
+                $stageKey = 'screening';
                 $statusLabel = 'Dalam Proses';
                 $stageLabel = 'Dalam Proses';
                 $stageBadge = 'Dalam Proses';
@@ -309,6 +337,7 @@ class ApplicationReviewController extends Controller
             $mappedApplications[] = [
                 'id' => $app->id,
                 'status' => $statusKey,
+                'stage_key' => $stageKey,
                 'status_label' => $statusLabel,
                 'status_color' => $statusColor,
                 'stage_label' => $stageLabel,
@@ -339,6 +368,15 @@ class ApplicationReviewController extends Controller
                     'accommodations' => $accommodations,
                     'bio' => $profile?->bio ?: 'Talenta inklusif profesional.',
                     'skills' => is_array($profile?->skills) ? $profile->skills : [],
+                    'current_job_title' => $profile?->current_job_title ?: null,
+                    'experience' => $profile?->experience ?: null,
+                    'work_experiences' => is_array($profile?->work_experiences) ? $profile->work_experiences : [],
+                    'educations' => is_array($profile?->educations) ? $profile->educations : [],
+                    'projects' => is_array($profile?->projects) ? $profile->projects : [],
+                    'certifications' => is_array($profile?->certifications) ? $profile->certifications : [],
+                    'linkedin_url' => $profile?->linkedin_url ?: null,
+                    'portfolio_url' => $profile?->portfolio_url ?: null,
+                    'profile_completed_percentage' => $profile?->profile_completed_percentage ?? null,
                 ],
                 'vacancy' => [
                     'id' => $app->vacancy_id,
@@ -385,13 +423,30 @@ class ApplicationReviewController extends Controller
         $validated = $request->validate([
             'status' => ['required', 'in:submitted,reviewed,interview,rejected,hired,withdrawn'],
             'status_notes' => ['nullable', 'string', 'max:1000'],
+            'send_email' => ['nullable', 'boolean'],
+            'email_note' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        $sendEmail = $request->has('send_email') ? $request->boolean('send_email') : true;
+        $emailNote = isset($validated['email_note']) && trim($validated['email_note']) !== ''
+            ? trim($validated['email_note'])
+            : null;
 
         $application->update([
             'status' => $validated['status'],
             'status_notes' => $validated['status_notes'] ?? $application->status_notes,
             'updated_at' => now(),
         ]);
+
+        // Auto-close vacancy if hiring quota is now full
+        $vacancyAutoClosed = false;
+        if ($validated['status'] === 'hired' && $application->vacancy) {
+            $vacancy = $application->vacancy;
+            if ($vacancy->status === 'active' && $vacancy->isQuotaFull()) {
+                $vacancy->update(['status' => 'closed']);
+                $vacancyAutoClosed = true;
+            }
+        }
 
         // Notify job seeker if user account exists
         $applicantUser = $application->jobSeekerProfile?->user;
@@ -401,7 +456,9 @@ class ApplicationReviewController extends Controller
                     $applicantUser->notify(
                         new \App\Notifications\InterviewInvitationNotification(
                             $application,
-                            $validated['status_notes'] ?? null
+                            $validated['status_notes'] ?? null,
+                            $emailNote,
+                            $sendEmail
                         )
                     );
                 } else {
@@ -409,7 +466,9 @@ class ApplicationReviewController extends Controller
                         new \App\Notifications\ApplicationStatusChanged(
                             $application,
                             $validated['status'],
-                            $validated['status_notes'] ?? null
+                            $validated['status_notes'] ?? null,
+                            $emailNote,
+                            $sendEmail
                         )
                     );
                 }
@@ -418,7 +477,13 @@ class ApplicationReviewController extends Controller
             }
         }
 
-        return back()->with('status', 'Status lamaran berhasil diperbarui.');
+        $msg = $vacancyAutoClosed
+            ? 'Kandidat dinyatakan diterima. Kuota kebutuhan lowongan telah terpenuhi sehingga lowongan otomatis ditutup.'
+            : ($sendEmail
+                ? 'Tahap lamaran diperbarui & notifikasi email dikirim ke pelamar.'
+                : 'Tahap lamaran berhasil diperbarui (tanpa pengiriman email).');
+
+        return back()->with('status', $msg);
     }
 
     public function sendNotification(Request $request, Application $application): RedirectResponse

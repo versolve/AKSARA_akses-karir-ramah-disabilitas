@@ -41,6 +41,19 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'appearance' => $request->cookie('appearance', 'light'),
+            'branding' => function () {
+                $settings = \App\Http\Controllers\Admin\SettingController::readSystemSettings();
+
+                return [
+                    'app_name' => $settings['app_name'] ?? 'Profabel',
+                    'logo_light_url' => $settings['logo_light_url'] ?? ($settings['logo_url'] ?? '/images/logos/logo_biru.svg'),
+                    'logo_dark_url' => $settings['logo_dark_url'] ?? '/images/logos/logo_putih.svg',
+                    'favicon_url' => $settings['favicon_url'] ?? '/images/logos/logo_profabel.svg',
+                ];
+            },
+            'authBanner' => fn () => $request->is('login', 'register', 'forgot-password', 'reset-password*', 'two-factor-challenge', 'email/verify*')
+                ? \App\Models\Banner::activeBackgroundFor(\App\Models\Banner::PLACEMENT_AUTH_PANEL)
+                : null,
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

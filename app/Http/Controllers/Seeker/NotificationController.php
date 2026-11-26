@@ -10,11 +10,48 @@ use Inertia\Response;
 
 class NotificationController extends Controller
 {
+    /**
+     * Map company names to their logo URLs.
+     *
+     * @return array<string, string>
+     */
+    private static function getCompanyLogoMap(): array
+    {
+        try {
+            $companyProfiles = \App\Models\CompanyProfile::all(['id', 'company_name', 'logo_path']);
+            $map = [];
+            foreach ($companyProfiles as $cp) {
+                if ($cp->company_name && $cp->logo_url) {
+                    $map[$cp->company_name] = $cp->logo_url;
+                }
+            }
+            return $map;
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
     public function index(Request $request): Response
     {
+        $companyLogoMap = self::getCompanyLogoMap();
+
         $notifications = $request->user()
             ->notifications()
             ->paginate(15);
+
+        $notifications->through(function ($notif) use ($companyLogoMap) {
+            $data = is_array($notif->data) ? $notif->data : json_decode($notif->data ?? '[]', true);
+            $companyName = $data['company_name'] ?? null;
+            if (empty($data['company_logo'])) {
+                if ($companyName && isset($companyLogoMap[$companyName])) {
+                    $data['company_logo'] = $companyLogoMap[$companyName];
+                } elseif (!empty($data['sender_name']) && isset($companyLogoMap[$data['sender_name']])) {
+                    $data['company_logo'] = $companyLogoMap[$data['sender_name']];
+                }
+            }
+            $notif->data = $data;
+            return $notif;
+        });
 
         return Inertia::render('app/notifications/index', [
             'notifications' => $notifications,
@@ -52,10 +89,15 @@ class NotificationController extends Controller
     public static function collectSeekerNotifications(\App\Models\User $user): array
     {
         try {
+            $companyLogoMap = self::getCompanyLogoMap();
+
             $notifications = [];
             foreach ($user->notifications()->latest()->take(10)->get() as $dbNotif) {
                 $data = is_array($dbNotif->data) ? $dbNotif->data : json_decode($dbNotif->data ?? '[]', true);
                 $status = $data['status'] ?? null;
+                $companyName = $data['company_name'] ?? 'Profabel';
+                $companyLogo = $data['company_logo'] ?? ($companyLogoMap[$companyName] ?? ($companyLogoMap[$data['sender_name'] ?? ''] ?? null));
+
                 $title = $data['title'] ?? match ($status) {
                     'interview' => 'Undangan Wawancara',
                     'hired' => 'Lamaran Diterima',
@@ -67,7 +109,8 @@ class NotificationController extends Controller
                 $notifications[] = [
                     'id' => (string) $dbNotif->id,
                     'title' => $title,
-                    'company_name' => $data['company_name'] ?? 'Profabel',
+                    'company_name' => $companyName,
+                    'company_logo' => $companyLogo,
                     'message' => $data['message'] ?? $data['notes'] ?? ($data['vacancy_title'] ? "Untuk posisi {$data['vacancy_title']}..." : 'Ada pembaruan status lamaran Anda.'),
                     'status' => $status,
                     'link' => $data['link'] ?? "/app/notifications?id={$dbNotif->id}",

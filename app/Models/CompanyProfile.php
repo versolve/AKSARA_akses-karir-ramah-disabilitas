@@ -24,10 +24,17 @@ class CompanyProfile extends Model
         'founded_year',
         'company_type',
         'is_approved',
+        'verification_status',
+        'badge_legal_verified',
+        'badge_accessible_workplace',
+        'badge_inclusive_remote',
     ];
 
     protected $casts = [
         'is_approved' => 'boolean',
+        'badge_legal_verified' => 'boolean',
+        'badge_accessible_workplace' => 'boolean',
+        'badge_inclusive_remote' => 'boolean',
     ];
 
     protected $appends = [
@@ -67,5 +74,35 @@ class CompanyProfile extends Model
     public function reports(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(CompanyReport::class);
+    }
+
+    public function verifications(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CompanyVerification::class);
+    }
+
+    public function latestVerification(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(CompanyVerification::class)->latestOfMany();
+    }
+
+    public function isVerified(): bool
+    {
+        return (bool) $this->is_approved || $this->verification_status === 'verified';
+    }
+
+    public function hasLegalBadge(): bool
+    {
+        return (bool) $this->badge_legal_verified;
+    }
+
+    public function hasAccessibleBadge(): bool
+    {
+        return (bool) $this->badge_accessible_workplace;
+    }
+
+    public function hasRemoteBadge(): bool
+    {
+        return (bool) $this->badge_inclusive_remote;
     }
 }

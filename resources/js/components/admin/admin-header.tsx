@@ -1,4 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
+import { AccessibilityToolbar } from '@/components/accessibility/AccessibilityToolbar';
+import { BrandLogo } from '@/components/BrandLogo';
 import {
     Bell,
     Briefcase,
@@ -48,20 +50,19 @@ export function AdminHeader({
         adminNotifications.filter((n) => !n.is_read).length) as number;
 
     return (
-        <header className="sticky top-0 z-50 flex h-[72px] w-full items-center justify-between border-b border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] px-4 sm:px-7">
+        <header className="fixed inset-x-0 top-0 z-40 flex h-[72px] w-full items-center justify-between border-b border-white/15 bg-[#023D87] text-white dark:bg-[#071336] px-4 sm:px-7 shadow-xs">
             <div className="flex items-center gap-2 sm:gap-4">
                 <button
                     type="button"
                     onClick={onMenuClick}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg text-[#101B4D] dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0] lg:hidden"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg text-blue-100 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BFD1] lg:hidden"
                     aria-label={menuExpanded ? 'Tutup menu admin' : 'Buka menu admin'}
                     aria-expanded={menuExpanded}
                 >
                     <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
                 <Link href="/admin/dashboard" className="flex items-center gap-3">
-                    <img src="/images/logos/logo_biru.svg" alt="Profabel" className="h-8 w-auto sm:h-9 logo-light" />
-                    <img src="/images/logos/logo_putih.svg" alt="Profabel" className="h-8 w-auto sm:h-9 logo-dark" />
+                    <BrandLogo surface="dark" className="h-8 w-auto sm:h-9 object-contain" />
                 </Link>
             </div>
 
@@ -71,12 +72,12 @@ export function AdminHeader({
                     <DropdownMenuTrigger asChild>
                         <button
                             type="button"
-                            className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#101B4D] dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0]"
+                            className="relative flex h-10 w-10 items-center justify-center rounded-full text-blue-100 transition hover:bg-white/10 hover:text-[#00BFD1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BFD1]"
                             aria-label="Buka notifikasi admin"
                         >
                             <Bell className="h-5 w-5" aria-hidden="true" />
                             {unreadCount > 0 && (
-                                <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />
+                                <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-[#023D87] bg-[#00BFD1]" />
                             )}
                         </button>
                     </DropdownMenuTrigger>
@@ -188,19 +189,21 @@ export function AdminHeader({
                     </DropdownMenuContent>
                 </DropdownMenu>
 
-                <Link href="/admin/messages" className="flex h-10 w-10 items-center justify-center rounded-full text-[#101B4D] dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Buka pesan dan pengumuman">
+                <Link href="/admin/messages" className="flex h-10 w-10 items-center justify-center rounded-full text-blue-100 transition hover:bg-white/10 hover:text-[#00BFD1]" aria-label="Buka pesan dan pengumuman">
                     <Mail className="h-5 w-5" aria-hidden="true" />
                 </Link>
 
+                <AccessibilityToolbar variant="header" />
+
                 <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
-                        <button type="button" className="ml-1 flex min-h-11 items-center gap-2 rounded-full px-1.5 py-1 transition hover:bg-slate-50 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0] sm:pr-3">
-                            <Avatar className="h-9 w-9 border border-slate-200 dark:border-white/20">
+                        <button type="button" className="ml-1 flex min-h-11 items-center gap-2 rounded-full px-1.5 py-1 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BFD1] sm:pr-3">
+                            <Avatar className="h-9 w-9 border border-white/25">
                                 {user.avatar ? <AvatarImage src={user.avatar} alt={user.name} /> : null}
-                                <AvatarFallback className="bg-[#101B4D] dark:bg-[#1D64EC] text-xs font-bold text-white">{getInitials(user.name)}</AvatarFallback>
+                                <AvatarFallback className="bg-[#00BFD1] text-xs font-extrabold text-white">{getInitials(user.name)}</AvatarFallback>
                             </Avatar>
-                            <span className="hidden text-sm font-semibold text-[#101B4D] dark:text-white sm:inline">ADMIN</span>
-                            <ChevronDown className="hidden h-4 w-4 text-slate-400 sm:block" aria-hidden="true" />
+                            <span className="hidden text-sm font-semibold text-white sm:inline">ADMIN</span>
+                            <ChevronDown className="hidden h-4 w-4 text-blue-200 sm:block" aria-hidden="true" />
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" sideOffset={8} className="w-60 rounded-xl z-50 bg-white dark:bg-[#071336] dark:border dark:border-white/10"><UserMenuContent user={user} /></DropdownMenuContent>

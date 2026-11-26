@@ -67,6 +67,8 @@ class ConfiguredAiProvider implements AiProviderInterface
         callable $fallbackFn
     ): array {
         $routing = AiRoutingManager::getSettings();
+        $mode = $routing['mode'] ?? AiRoutingManager::MODE_SINGLE_API_ROTATION;
+        $allowMock = (bool) ($routing['allow_mock_fallback'] ?? true);
         $candidates = $this->resolveCandidates($routing);
 
         // Jika tidak ada kandidat aktif sama sekali
@@ -79,8 +81,6 @@ class ConfiguredAiProvider implements AiProviderInterface
             throw new \RuntimeException('Tidak ada API Key atau model AI aktif yang dikonfigurasi oleh Admin di panel Admin.');
         }
 
-        $mode = $routing['mode'] ?? AiRoutingManager::MODE_SINGLE_API_ROTATION;
-        $allowMock = (bool) ($routing['allow_mock_fallback'] ?? true);
         $lastException = null;
 
         foreach ($candidates as $index => $candidate) {

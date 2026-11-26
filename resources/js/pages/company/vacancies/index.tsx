@@ -1,4 +1,13 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -7,10 +16,12 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import CompanyLayout from '@/layouts/company-layout';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
+    AlertCircle,
     Briefcase,
     Calendar,
+    CheckCircle2,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
@@ -30,6 +41,7 @@ import {
     Search,
     Trash2,
     User,
+    Users,
 } from 'lucide-react';
 import type { ReactElement } from 'react';
 
@@ -46,8 +58,15 @@ interface VacancyItem {
     category_bg?: string;
     category_icon?: string;
     formatted_created_at?: string;
+    formatted_deadline?: string | null;
+    deadline?: string | null;
+    quota?: number | null;
+    hired_count?: number;
+    is_expired?: boolean;
+    is_quota_full?: boolean;
     applications_count?: number;
     is_featured?: boolean;
+    is_for_disability?: boolean;
     is_scheduled?: boolean;
     scheduled_at?: string;
     created_at: string;
@@ -93,7 +112,15 @@ export default function VacanciesIndex({
     filters,
     locations = [],
 }: Props): ReactElement {
+    const { flash } = usePage().props as { flash?: { status?: string; error?: string } };
     const [searchVal, setSearchVal] = useState(filters.search ?? '');
+    const [reactivatingVacancy, setReactivatingVacancy] = useState<VacancyItem | null>(null);
+    const [reactivateDeadlineMode, setReactivateDeadlineMode] = useState<'keep' | 'limited' | 'unlimited'>('unlimited');
+    const [reactivateDeadline, setReactivateDeadline] = useState('');
+    const [reactivateQuota, setReactivateQuota] = useState('');
+    const [isReactivating, setIsReactivating] = useState(false);
+
+    const todayString = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
     const handleSearchSubmit = (e: React.FormEvent): void => {
         e.preventDefault();
@@ -112,8 +139,42 @@ export default function VacanciesIndex({
         );
     };
 
-    const handleStatusChange = (id: number, newStatus: 'draft' | 'active' | 'closed'): void => {
-        router.patch(`/company/vacancies/${id}/status`, { status: newStatus });
+    const handleStatusChange = (vacancy: VacancyItem, newStatus: 'draft' | 'active' | 'closed'): void => {
+        if (newStatus === 'active' && (vacancy.is_expired || vacancy.is_quota_full)) {
+            setReactivatingVacancy(vacancy);
+            setReactivateDeadlineMode(vacancy.is_expired ? 'unlimited' : 'keep');
+            setReactivateDeadline(todayString);
+            const minQuota = (vacancy.hired_count ?? 0) + 1;
+            setReactivateQuota(String(Math.max(vacancy.quota ?? minQuota, vacancy.is_quota_full ? minQuota : 1)));
+            return;
+        }
+        router.patch(`/company/vacancies/${vacancy.id}/status`, { status: newStatus }, { preserveScroll: true });
+    };
+
+    const handleSubmitReactivate = (e: FormEvent): void => {
+        e.preventDefault();
+        if (!reactivatingVacancy) return;
+
+        setIsReactivating(true);
+        router.patch(
+            `/company/vacancies/${reactivatingVacancy.id}/status`,
+            {
+                status: 'active',
+                deadline_mode: reactivatingVacancy.is_expired ? reactivateDeadlineMode : 'keep',
+                deadline: reactivateDeadlineMode === 'limited' ? reactivateDeadline : null,
+                quota: reactivatingVacancy.is_quota_full ? parseInt(reactivateQuota, 10) : undefined,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setIsReactivating(false);
+                    setReactivatingVacancy(null);
+                },
+                onError: () => {
+                    setIsReactivating(false);
+                },
+            }
+        );
     };
 
     const handleDelete = (id: number, title: string): void => {
@@ -175,9 +236,21 @@ export default function VacanciesIndex({
                 );
             case 'closed':
                 return (
-                    <span className="inline-flex items-center rounded-full bg-[#F1F5F9] dark:bg-slate-800 px-3 py-1 text-xs font-bold text-[#64748B] dark:text-slate-300">
-                        Ditutup
-                    </span>
+                    <div className="flex flex-col items-start gap-1">
+                        <span className="inline-flex items-center rounded-full bg-[#F1F5F9] dark:bg-slate-800 px-3 py-1 text-xs font-bold text-[#64748B] dark:text-slate-300">
+                            Ditutup
+                        </span>
+                        {vacancy.is_expired && (
+                            <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                Waktu habis
+                            </span>
+                        )}
+                        {vacancy.is_quota_full && (
+                            <span className="text-[10px] font-semibold text-blue-600 dark:text-sky-400">
+                                Kuota terpenuhi ({vacancy.hired_count}/{vacancy.quota})
+                            </span>
+                        )}
+                    </div>
                 );
             case 'draft':
             default:
@@ -217,6 +290,20 @@ export default function VacanciesIndex({
             <Head title="Lowongan Perusahaan - Profabel" />
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+                {/* Flash Messages */}
+                {flash?.status && (
+                    <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300 shadow-xs">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                        <span>{flash.status}</span>
+                    </div>
+                )}
+                {flash?.error && (
+                    <div className="flex items-center gap-2.5 rounded-2xl border border-rose-200 dark:border-rose-800/40 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-800 dark:text-rose-300 shadow-xs">
+                        <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                        <span>{flash.error}</span>
+                    </div>
+                )}
+
                 {/* Header */}
                 <div>
                     <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#102B4B] dark:text-white">
@@ -490,6 +577,15 @@ export default function VacanciesIndex({
                                                         >
                                                             {vacancy.title}
                                                         </Link>
+                                                        {vacancy.is_for_disability !== false ? (
+                                                            <span className="inline-flex items-center rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                                                                Ramah Disabilitas
+                                                            </span>
+                                                        ) : (
+                                                            <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                                                                Terbuka Umum
+                                                            </span>
+                                                        )}
                                                         {vacancy.is_featured && (
                                                             <span className="inline-flex items-center rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-400">
                                                                 ⭐ Unggulan
@@ -552,7 +648,7 @@ export default function VacanciesIndex({
                                                                 </div>
                                                                 {vacancy.status !== 'active' && (
                                                                     <DropdownMenuItem
-                                                                        onClick={() => handleStatusChange(vacancy.id, 'active')}
+                                                                        onClick={() => handleStatusChange(vacancy, 'active')}
                                                                         className="cursor-pointer rounded-lg px-2.5 py-1.5 font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
                                                                     >
                                                                         Jadikan Aktif
@@ -560,7 +656,7 @@ export default function VacanciesIndex({
                                                                 )}
                                                                 {vacancy.status !== 'closed' && (
                                                                     <DropdownMenuItem
-                                                                        onClick={() => handleStatusChange(vacancy.id, 'closed')}
+                                                                        onClick={() => handleStatusChange(vacancy, 'closed')}
                                                                         className="cursor-pointer rounded-lg px-2.5 py-1.5 font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"
                                                                     >
                                                                         Tutup Lowongan
@@ -568,7 +664,7 @@ export default function VacanciesIndex({
                                                                 )}
                                                                 {vacancy.status !== 'draft' && (
                                                                     <DropdownMenuItem
-                                                                        onClick={() => handleStatusChange(vacancy.id, 'draft')}
+                                                                        onClick={() => handleStatusChange(vacancy, 'draft')}
                                                                         className="cursor-pointer rounded-lg px-2.5 py-1.5 font-semibold text-amber-600 hover:bg-amber-50"
                                                                     >
                                                                         Kembalikan ke Draft
@@ -673,6 +769,127 @@ export default function VacanciesIndex({
                     )}
                 </div>
             </div>
+
+            {/* Modal Aktifkan Kembali Lowongan (Expired / Kuota Penuh) */}
+            <Dialog open={Boolean(reactivatingVacancy)} onOpenChange={(open) => !open && setReactivatingVacancy(null)}>
+                <DialogContent className="max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="text-base font-extrabold text-[#102B4B] dark:text-white">
+                            Aktifkan Kembali Lowongan
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-slate-500">
+                            Sesuaikan batas waktu atau kuota untuk membuka kembali lowongan{' '}
+                            <strong className="text-slate-700 dark:text-slate-200">{reactivatingVacancy?.title}</strong>.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    {reactivatingVacancy && (
+                        <form onSubmit={handleSubmitReactivate} className="space-y-4 py-1">
+                            {reactivatingVacancy.is_expired && (
+                                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 space-y-3">
+                                    <div className="flex items-start gap-2 text-xs text-amber-800">
+                                        <Calendar className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold">Batas Akhir Lamaran Telah Berakhir</p>
+                                            <p className="text-[11px] text-amber-700 mt-0.5">
+                                                Tenggat sebelumnya ({reactivatingVacancy.formatted_deadline ?? reactivatingVacancy.deadline}) sudah lewat. Pilih opsi baru agar lowongan tetap tayang:
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setReactivateDeadlineMode('unlimited')}
+                                            className={`h-9 rounded-lg border px-3 text-xs font-bold transition cursor-pointer ${
+                                                reactivateDeadlineMode === 'unlimited'
+                                                    ? 'border-[#1769E0] bg-white text-[#1769E0] ring-1 ring-[#1769E0]'
+                                                    : 'border-amber-200/80 bg-white/70 text-slate-600 hover:bg-white'
+                                            }`}
+                                        >
+                                            Tak Terbatas
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setReactivateDeadlineMode('limited')}
+                                            className={`h-9 rounded-lg border px-3 text-xs font-bold transition cursor-pointer ${
+                                                reactivateDeadlineMode === 'limited'
+                                                    ? 'border-[#1769E0] bg-white text-[#1769E0] ring-1 ring-[#1769E0]'
+                                                    : 'border-amber-200/80 bg-white/70 text-slate-600 hover:bg-white'
+                                            }`}
+                                        >
+                                            Perpanjang Tanggal
+                                        </button>
+                                    </div>
+
+                                    {reactivateDeadlineMode === 'limited' && (
+                                        <div>
+                                            <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                                Tanggal Batas Akhir Baru <span className="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                type="date"
+                                                min={todayString}
+                                                value={reactivateDeadline}
+                                                onChange={(e) => setReactivateDeadline(e.target.value)}
+                                                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 focus:border-[#1769E0] focus:outline-none"
+                                                required
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {reactivatingVacancy.is_quota_full && (
+                                <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 space-y-2.5">
+                                    <div className="flex items-start gap-2 text-xs text-blue-900">
+                                        <Users className="h-4 w-4 shrink-0 text-[#1769E0] mt-0.5" />
+                                        <div>
+                                            <p className="font-bold">Kuota Kebutuhan Sudah Terpenuhi</p>
+                                            <p className="text-[11px] text-blue-800 mt-0.5">
+                                                Saat ini sudah ada <strong>{reactivatingVacancy.hired_count}</strong> kandidat diterima dari kuota{' '}
+                                                <strong>{reactivatingVacancy.quota}</strong> orang. Tambah kuota baru agar lowongan dapat dibuka kembali.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                            Kuota Kebutuhan Baru (Min. {(reactivatingVacancy.hired_count ?? 0) + 1} orang)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min={(reactivatingVacancy.hired_count ?? 0) + 1}
+                                            value={reactivateQuota}
+                                            onChange={(e) => setReactivateQuota(e.target.value)}
+                                            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 focus:border-[#1769E0] focus:outline-none"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            <DialogFooter className="pt-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setReactivatingVacancy(null)}
+                                    className="h-9 text-xs font-semibold"
+                                >
+                                    Batal
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={isReactivating}
+                                    className="h-9 bg-[#1769E0] hover:bg-[#1258c2] text-white text-xs font-bold"
+                                >
+                                    {isReactivating ? 'Mengaktifkan...' : 'Simpan & Aktifkan Lowongan'}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    )}
+                </DialogContent>
+            </Dialog>
         </CompanyLayout>
     );
 }

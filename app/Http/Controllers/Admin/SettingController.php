@@ -15,7 +15,7 @@ class SettingController extends Controller
     /**
      * Path to the persisted settings JSON file.
      */
-    protected function getSettingsFilePath(): string
+    protected static function settingsFilePath(): string
     {
         return storage_path('app/system_settings.json');
     }
@@ -23,7 +23,7 @@ class SettingController extends Controller
     /**
      * Default system settings matching Reference UI.
      */
-    protected function getDefaultSettings(): array
+    public static function defaultSystemSettings(): array
     {
         return [
             'app_name' => 'Profabel',
@@ -33,7 +33,9 @@ class SettingController extends Controller
             'official_email' => 'info@profabel.id',
             'contact_phone' => '+62 21 1234 5678',
             'logo_url' => '/images/logos/logo_biru.svg',
-            'favicon_url' => '/favicon.ico',
+            'logo_light_url' => '/images/logos/logo_biru.svg',
+            'logo_dark_url' => '/images/logos/logo_putih.svg',
+            'favicon_url' => '/images/logos/logo_profabel.svg',
             'theme_color' => '#1769E0',
             'maintenance_mode' => false,
             'user_registration' => true,
@@ -56,7 +58,54 @@ class SettingController extends Controller
     }
 
     /**
-     * Retrieve all current system settings.
+     * Read persisted system settings statically for shared middleware and Blade views.
+     */
+    public static function readSystemSettings(): array
+    {
+        $path = static::settingsFilePath();
+        $defaults = static::defaultSystemSettings();
+
+        if (! File::exists($path)) {
+            return $defaults;
+        }
+
+        try {
+            $content = File::get($path);
+            $saved = json_decode($content, true);
+            if (! is_array($saved)) {
+                return $defaults;
+            }
+
+            $merged = array_replace_recursive($defaults, $saved);
+
+            // Backward compatibility: if only legacy logo_url was saved, mirror to logo_light_url
+            if (empty($saved['logo_light_url']) && ! empty($saved['logo_url'])) {
+                $merged['logo_light_url'] = $saved['logo_url'];
+            }
+
+            // Normalize legacy /favicon.ico default when no favicon file was uploaded
+            if (($merged['favicon_url'] ?? '') === '/favicon.ico' && ! File::exists(public_path('favicon.ico'))) {
+                $merged['favicon_url'] = $defaults['favicon_url'];
+            }
+
+            return $merged;
+        } catch (\Throwable $e) {
+            return $defaults;
+        }
+    }
+
+    protected function getSettingsFilePath(): string
+    {
+        return static::settingsFilePath();
+    }
+
+    protected function getDefaultSettings(): array
+    {
+        return static::defaultSystemSettings();
+    }
+
+    /**
+     * Retrieve all current system settings (initializing storage file if absent).
      */
     protected function getSettings(): array
     {
@@ -72,16 +121,7 @@ class SettingController extends Controller
             return $defaults;
         }
 
-        try {
-            $content = File::get($path);
-            $saved = json_decode($content, true);
-            if (! is_array($saved)) {
-                return $defaults;
-            }
-            return array_replace_recursive($defaults, $saved);
-        } catch (\Throwable $e) {
-            return $defaults;
-        }
+        return static::readSystemSettings();
     }
 
     /**
@@ -144,34 +184,78 @@ class SettingController extends Controller
             'support_email' => ['nullable', 'email', 'max:150'],
             'support_whatsapp' => ['nullable', 'string', 'max:50'],
             'support_operational_hours' => ['nullable', 'string', 'max:100'],
-            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,svg', 'max:2048'],
-            'favicon' => ['nullable', 'image', 'mimes:png,jpg,jpeg,ico,svg', 'max:1024'],
+            'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'logo_light' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'logo_dark' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,ico,svg', 'max:1024'],
+            'reset_logo_light' => ['nullable', 'boolean'],
+            'reset_logo_dark' => ['nullable', 'boolean'],
+            'reset_favicon' => ['nullable', 'boolean'],
         ]);
 
+        $excludedKeys = ['logo', 'logo_light', 'logo_dark', 'favicon', 'reset_logo_light', 'reset_logo_dark', 'reset_favicon'];
         $payload = [];
         foreach ($validated as $key => $value) {
-            if ($key !== 'logo' && $key !== 'favicon') {
+            if (! in_array($key, $excludedKeys, true)) {
                 $payload[$key] = $value;
             }
         }
 
-        // Handle uploaded logo
-        if ($request->hasFile('logo')) {
-            $logo = $request->file('logo');
-            $logoPath = $logo->store('branding', 'public');
-            $payload['logo_url'] = Storage::url($logoPath);
+        $current = $this->getSettings();
+        $defaults = $this->getDefaultSettings();
+
+        // Reset atau upload Logo Mode Terang
+        if ($request->boolean('reset_logo_light')) {
+            $this->deleteOldBrandingFile($current['logo_light_url'] ?? null);
+            $payload['logo_light_url'] = $defaults['logo_light_url'];
+            $payload['logo_url'] = $defaults['logo_url'];
+        } elseif ($request->hasFile('logo_light') || $request->hasFile('logo')) {
+            $this->deleteOldBrandingFile($current['logo_light_url'] ?? null);
+            $file = $request->file('logo_light') ?? $request->file('logo');
+            $logoPath = $file->store('branding', 'public');
+            $logoUrl = Storage::url($logoPath);
+            $payload['logo_light_url'] = $logoUrl;
+            $payload['logo_url'] = $logoUrl;
         }
 
-        // Handle uploaded favicon
-        if ($request->hasFile('favicon')) {
-            $favicon = $request->file('favicon');
-            $faviconPath = $favicon->store('branding', 'public');
+        // Reset atau upload Logo Mode Gelap
+        if ($request->boolean('reset_logo_dark')) {
+            $this->deleteOldBrandingFile($current['logo_dark_url'] ?? null);
+            $payload['logo_dark_url'] = $defaults['logo_dark_url'];
+        } elseif ($request->hasFile('logo_dark')) {
+            $this->deleteOldBrandingFile($current['logo_dark_url'] ?? null);
+            $logoDarkPath = $request->file('logo_dark')->store('branding', 'public');
+            $payload['logo_dark_url'] = Storage::url($logoDarkPath);
+        }
+
+        // Reset atau upload Favicon tab browser
+        if ($request->boolean('reset_favicon')) {
+            $this->deleteOldBrandingFile($current['favicon_url'] ?? null);
+            $payload['favicon_url'] = $defaults['favicon_url'];
+        } elseif ($request->hasFile('favicon')) {
+            $this->deleteOldBrandingFile($current['favicon_url'] ?? null);
+            $faviconPath = $request->file('favicon')->store('branding', 'public');
             $payload['favicon_url'] = Storage::url($faviconPath);
         }
 
         $this->saveSettings($payload);
 
         return back()->with('success', 'Pengaturan sistem berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus file branding lama dari storage public jika sebelumnya hasil upload admin.
+     */
+    protected function deleteOldBrandingFile(?string $url): void
+    {
+        if (! $url || ! str_starts_with($url, '/storage/branding/')) {
+            return;
+        }
+
+        $relativePath = ltrim(substr($url, strlen('/storage/')), '/');
+        if ($relativePath && Storage::disk('public')->exists($relativePath)) {
+            Storage::disk('public')->delete($relativePath);
+        }
     }
 
     /**

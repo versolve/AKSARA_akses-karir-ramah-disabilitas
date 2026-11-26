@@ -17,6 +17,7 @@ import {
     Users,
 } from 'lucide-react';
 import { useMemo, useState, type ReactElement } from 'react';
+import { MotionCard } from '@/components/motion/MotionPrimitives';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import {
@@ -149,6 +150,7 @@ function formatDateIndo(dateStr: string): string {
 }
 
 function KpiCard({
+    index = 0,
     title,
     value,
     growth,
@@ -160,6 +162,7 @@ function KpiCard({
     rightLabel,
     rightValue,
 }: {
+    index?: number;
     title: string;
     value: string | number;
     growth: string;
@@ -172,7 +175,11 @@ function KpiCard({
     rightValue: string | number;
 }): ReactElement {
     return (
-        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)] transition-shadow hover:shadow-md">
+        <MotionCard
+            index={index}
+            immediate
+            className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)] transition-shadow hover:shadow-md"
+        >
             <div className="flex items-start gap-4">
                 <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${iconBg}`}>
                     <Icon className="h-7 w-7" aria-hidden="true" />
@@ -205,7 +212,7 @@ function KpiCard({
                     </p>
                 </div>
             </div>
-        </article>
+        </MotionCard>
     );
 }
 
@@ -806,6 +813,7 @@ export default function AdminDashboard({
                     {/* Top 4 KPI Cards (Realtime Database Stats) */}
                     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan platform">
                         <KpiCard
+                            index={0}
                             title="Total Pengguna"
                             value={stats.total_users}
                             growth={stats.growth_rates?.users ?? '12%'}
@@ -817,6 +825,7 @@ export default function AdminDashboard({
                             rightValue={stats.total_companies}
                         />
                         <KpiCard
+                            index={1}
                             title="Lowongan Aktif"
                             value={stats.active_vacancies}
                             growth={stats.growth_rates?.vacancies ?? '20%'}
@@ -828,6 +837,7 @@ export default function AdminDashboard({
                             rightValue={stats.active_vacancies}
                         />
                         <KpiCard
+                            index={2}
                             title="Lamaran Masuk"
                             value={stats.total_applications}
                             growth={stats.growth_rates?.applications ?? '18%'}
@@ -839,6 +849,7 @@ export default function AdminDashboard({
                             rightValue={stats.accepted_applications ?? 0}
                         />
                         <KpiCard
+                            index={3}
                             title="Perusahaan Terdaftar"
                             value={stats.total_companies}
                             growth={stats.growth_rates?.companies ?? '15%'}

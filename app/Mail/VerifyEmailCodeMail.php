@@ -23,8 +23,14 @@ class VerifyEmailCodeMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $subject = \App\Models\EmailAutomation::getSubject('verify_email', [
+            'code' => $this->code,
+            'user_name' => $this->user->name,
+            'app_name' => config('app.name', 'Profabel'),
+        ], 'Kode Verifikasi Akun Profabel: ' . $this->code);
+
         return new Envelope(
-            subject: 'Kode Verifikasi Akun Profabel: ' . $this->code,
+            subject: $subject,
         );
     }
 

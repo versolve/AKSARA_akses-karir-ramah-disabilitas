@@ -38,8 +38,22 @@
             }
         </style>
 
-        <link rel="icon" href="/images/logos/logo_profabel.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @php
+            $branding = \App\Http\Controllers\Admin\SettingController::readSystemSettings();
+            $faviconHref = $branding['favicon_url'] ?? '/images/logos/logo_profabel.svg';
+            $faviconExt = strtolower(pathinfo(parse_url($faviconHref, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
+            $faviconMime = match ($faviconExt) {
+                'svg' => 'image/svg+xml',
+                'png' => 'image/png',
+                'jpg', 'jpeg' => 'image/jpeg',
+                'webp' => 'image/webp',
+                'ico' => 'image/x-icon',
+                default => null,
+            };
+        @endphp
+        <link id="dynamic-favicon" rel="icon" href="{{ $faviconHref }}"@if($faviconMime) type="{{ $faviconMime }}"@endif>
+        <link id="dynamic-shortcut-icon" rel="shortcut icon" href="{{ $faviconHref }}">
+        <link id="dynamic-apple-icon" rel="apple-touch-icon" href="{{ $faviconHref }}">
 
         @fonts
 

@@ -70,6 +70,7 @@ interface VacancyDetail {
     time_ago?: string;
     company_profile?: CompanyItem | null;
     accessibilities: AccessibilityItem[];
+    is_for_disability?: boolean;
 }
 
 function parseRequirementsList(reqs: unknown): string[] {
@@ -395,10 +396,17 @@ export default function JobShow({
                                         <h1 className="text-2xl font-extrabold tracking-tight text-[#102B4B] dark:text-white sm:text-3xl">
                                             {vacancy.title}
                                         </h1>
-                                        <span className="inline-flex items-center gap-1 rounded-md bg-[#DCFCE7] dark:bg-emerald-950/50 dark:border dark:border-emerald-700/40 px-2.5 py-0.5 text-xs font-bold text-[#15803D] dark:text-emerald-300">
-                                            <CheckCircle2 className="h-3.5 w-3.5" />
-                                            Ramah Disabilitas
-                                        </span>
+                                        {vacancy.is_for_disability !== false ? (
+                                            <span className="inline-flex items-center gap-1 rounded-md bg-[#DCFCE7] dark:bg-emerald-950/50 dark:border dark:border-emerald-700/40 px-2.5 py-0.5 text-xs font-bold text-[#15803D] dark:text-emerald-300">
+                                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                                Ramah Disabilitas
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-700 px-2.5 py-0.5 text-xs font-bold text-slate-700 dark:text-slate-300">
+                                                <Users className="h-3.5 w-3.5" />
+                                                Terbuka Umum
+                                            </span>
+                                        )}
                                         {isFeatured && (
                                             <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200/90 dark:border-amber-700/50 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-300 shadow-2xs">
                                                 ⭐ Lowongan Unggulan
@@ -1008,7 +1016,7 @@ export default function JobShow({
                                             <strong className="text-slate-800 dark:text-slate-200">
                                                 {vacancy.deadline
                                                     ? new Date(vacancy.deadline).toLocaleDateString('id-ID')
-                                                    : '30 Desember 2026'}
+                                                    : 'Tak Terbatas'}
                                             </strong>
                                         </div>
                                     </div>
@@ -1127,7 +1135,7 @@ export default function JobShow({
                                             <strong className="text-slate-800 dark:text-slate-200">
                                                 {vacancy.deadline
                                                     ? new Date(vacancy.deadline).toLocaleDateString('id-ID')
-                                                    : '30 Desember 2026'}
+                                                    : 'Tak Terbatas'}
                                             </strong>
                                         </div>
                                     </div>
@@ -1279,7 +1287,7 @@ export default function JobShow({
                                                     ? new Date(
                                                           vacancy.deadline,
                                                       ).toLocaleDateString('id-ID')
-                                                    : '30 Desember 2026'}
+                                                    : 'Tak Terbatas'}
                                             </strong>
                                         </div>
                                     </div>

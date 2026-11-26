@@ -298,6 +298,8 @@ export default function AdminNotificationsIndex({
               return (
                 <article
                   key={item.id}
+                  data-tts-card="notification"
+                  data-tts-text={`Notifikasi ${details.badgeText}: ${item.title}. ${item.message}. ${item.time_ago || ''}.`}
                   onClick={() => {
                     setSelectedNotif(item);
                     if (!item.is_read) {

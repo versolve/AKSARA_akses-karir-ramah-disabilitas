@@ -21,6 +21,8 @@ import {
     MapPin,
     Monitor,
     Plus,
+    ShieldAlert,
+    ShieldCheck,
     Sparkles,
     Trash2,
     User,
@@ -32,6 +34,9 @@ interface CompanyData {
     id: number;
     company_name: string;
     address: string;
+    is_verified?: boolean;
+    is_approved?: boolean;
+    verification_status?: string;
 }
 
 interface AccessibilityItem {
@@ -54,6 +59,7 @@ interface VacancyData {
     is_salary_public: boolean;
     requirements: string[] | null;
     skills_required: any;
+    is_for_disability?: boolean;
     status: 'draft' | 'active' | 'closed';
     deadline: string | null;
     accessibilities: AccessibilityItem[];
@@ -288,7 +294,9 @@ export default function VacancyEdit({ vacancy, company }: Props): ReactElement {
         salary_max: vacancy.salary_max ? String(vacancy.salary_max) : '',
         is_salary_public: vacancy.is_salary_public ?? true,
         quota: skillsData?.quota ? String(skillsData.quota) : '',
+        deadline_mode: (vacancy.deadline ? 'limited' : 'unlimited') as 'unlimited' | 'limited',
         deadline: vacancy.deadline ? vacancy.deadline.substring(0, 10) : '',
+        is_for_disability: vacancy.is_for_disability ?? skillsData?.is_for_disability ?? true,
 
         // Step 2: Deskripsi & Persyaratan
         description: vacancy.description ?? '',
@@ -372,7 +380,7 @@ export default function VacancyEdit({ vacancy, company }: Props): ReactElement {
         const locationOk = data.work_model === 'remote' || Boolean(data.location && data.location.trim().length > 0);
         const expOk = Boolean(data.experience_level && data.experience_level.trim().length > 0);
         const quotaOk = Boolean(data.quota && parseInt(String(data.quota), 10) >= 1);
-        const deadlineOk = Boolean(data.deadline && data.deadline.trim().length > 0);
+        const deadlineOk = data.deadline_mode === 'unlimited' || Boolean(data.deadline && data.deadline.trim().length > 0);
 
         return Boolean(titleOk && categoryOk && jobTypeOk && workModelOk && locationOk && expOk && quotaOk && deadlineOk);
     };
@@ -523,6 +531,7 @@ export default function VacancyEdit({ vacancy, company }: Props): ReactElement {
 
         const payload = {
             ...data,
+            deadline: data.deadline_mode === 'unlimited' ? null : (data.deadline || null),
             category: effectiveCategory,
             status: targetStatus,
             accessibilities: accessibilitiesPayload,
@@ -563,6 +572,24 @@ export default function VacancyEdit({ vacancy, company }: Props): ReactElement {
                         </div>
                     </div>
                 </div>
+
+                {/* Banner Peringatan Verifikasi Perusahaan */}
+                {!company.is_verified && (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border-2 border-rose-400 dark:border-rose-700 bg-rose-50/80 dark:bg-rose-950/40 p-4 shadow-sm">
+                        <div className="flex items-start sm:items-center gap-3">
+                            <ShieldAlert className="h-5 w-5 text-rose-600 shrink-0 mt-0.5 sm:mt-0 animate-pulse" />
+                            <p className="text-xs text-rose-900 dark:text-rose-200">
+                                <strong className="font-black text-rose-700 dark:text-rose-400 uppercase tracking-wide">⚠️ Akun Belum Terverifikasi:</strong> Anda dapat memperbarui draft lowongan ini. Publikasi lowongan ke status aktif dapat dilakukan setelah akun perusahaan Anda diverifikasi oleh tim Profabel.
+                            </p>
+                        </div>
+                        <Link
+                            href="/company/verification"
+                            className="shrink-0 text-xs font-black text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-xl whitespace-nowrap self-end sm:self-auto shadow-xs"
+                        >
+                            Verifikasi Sekarang →
+                        </Link>
+                    </div>
+                )}
 
                 {/* Banner Peringatan jika belum lengkap saat submit */}
                 {bannerError && (
@@ -961,28 +988,105 @@ export default function VacancyEdit({ vacancy, company }: Props): ReactElement {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700">
-                                        Batas Akhir Lamaran <span className="text-rose-500">*</span>
+                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+                                        Batas Akhir Lamaran <span className="text-[11px] font-medium text-slate-400">(Opsional)</span>
                                     </label>
-                                    <div className="relative mt-1.5">
-                                        <Calendar className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                                        <input
-                                            type="date"
-                                            value={data.deadline}
-                                            onChange={(e) => setData('deadline', e.target.value)}
-                                            className={`h-11 w-full rounded-xl border pl-10 pr-4 text-xs font-medium text-slate-800 focus:outline-none ${
-                                                attemptedSubmit && !data.deadline.trim()
-                                                    ? 'border-rose-400 bg-rose-50/20 ring-1 ring-rose-400'
-                                                    : 'border-slate-200 focus:border-[#1769E0] focus:ring-1 focus:ring-[#1769E0]'
+                                    <div className="mt-1.5 grid grid-cols-2 gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setData((prev) => ({
+                                                    ...prev,
+                                                    deadline_mode: 'unlimited',
+                                                    deadline: '',
+                                                }))
+                                            }
+                                            className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition cursor-pointer ${
+                                                data.deadline_mode === 'unlimited'
+                                                    ? 'border-[#1769E0] bg-blue-50/70 dark:bg-sky-950/40 text-[#1769E0] dark:text-sky-300 ring-1 ring-[#1769E0]'
+                                                    : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#050E2E] text-slate-600 dark:text-slate-300 hover:bg-slate-50'
                                             }`}
-                                            required
-                                        />
+                                        >
+                                            <span>Tak Terbatas</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setData('deadline_mode', 'limited')}
+                                            className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition cursor-pointer ${
+                                                data.deadline_mode === 'limited'
+                                                    ? 'border-[#1769E0] bg-blue-50/70 dark:bg-sky-950/40 text-[#1769E0] dark:text-sky-300 ring-1 ring-[#1769E0]'
+                                                    : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#050E2E] text-slate-600 dark:text-slate-300 hover:bg-slate-50'
+                                            }`}
+                                        >
+                                            <Calendar className="h-3.5 w-3.5" />
+                                            <span>Terbatas (Tanggal)</span>
+                                        </button>
                                     </div>
-                                    {attemptedSubmit && !data.deadline.trim() && (
-                                        <p className="mt-1 text-[11px] font-semibold text-rose-500">
-                                            Batas akhir lamaran wajib ditentukan.
+
+                                    {data.deadline_mode === 'unlimited' ? (
+                                        <p className="mt-2 rounded-xl border border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/50 dark:bg-emerald-950/20 px-3 py-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                                            Lowongan tetap terbuka tanpa tenggat tanggal hingga Anda menutupnya secara manual atau kuota terpenuhi.
                                         </p>
+                                    ) : (
+                                        <>
+                                            <div className="relative mt-2">
+                                                <Calendar className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                                <input
+                                                    type="date"
+                                                    value={data.deadline}
+                                                    onChange={(e) => setData('deadline', e.target.value)}
+                                                    className={`h-11 w-full rounded-xl border pl-10 pr-4 text-xs font-medium text-slate-800 dark:text-white dark:bg-[#050E2E] focus:outline-none ${
+                                                        attemptedSubmit && data.deadline_mode === 'limited' && !data.deadline.trim()
+                                                            ? 'border-rose-400 bg-rose-50/20 ring-1 ring-rose-400'
+                                                            : 'border-slate-200 dark:border-white/10 focus:border-[#1769E0] focus:ring-1 focus:ring-[#1769E0]'
+                                                    }`}
+                                                />
+                                            </div>
+                                            {attemptedSubmit && data.deadline_mode === 'limited' && !data.deadline.trim() && (
+                                                <p className="mt-1 text-[11px] font-semibold text-rose-500">
+                                                    Pilih tanggal batas akhir atau ubah ke opsi Tak Terbatas.
+                                                </p>
+                                            )}
+                                        </>
                                     )}
+                                </div>
+                            </div>
+
+                            {/* Target Pelamar Disabilitas vs Umum Toggle */}
+                            <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 p-4 transition hover:border-blue-200">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <label className="text-xs font-bold text-slate-800 dark:text-white">
+                                                Target Pelamar Disabilitas
+                                            </label>
+                                            {data.is_for_disability ? (
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                                                    <Check className="h-3 w-3 stroke-[3]" />
+                                                    Ramah Disabilitas
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                                                    <Users className="h-3 w-3" />
+                                                    Terbuka Umum
+                                                </span>
+                                            )}
+                                        </div>
+                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                                            {data.is_for_disability
+                                                ? 'Centang aktif: Lowongan ini dirancang ramah bagi penyandang disabilitas dan akan ditandai dengan badge "Ramah Disabilitas" di beranda serta pencarian kerja.'
+                                                : 'Tidak dicentang: Lowongan ini terbuka untuk pelamar umum dan ditandai dengan label "Terbuka Umum".'}
+                                        </p>
+                                    </div>
+                                    <label className="relative inline-flex cursor-pointer items-center shrink-0 mt-0.5">
+                                        <input
+                                            type="checkbox"
+                                            checked={data.is_for_disability}
+                                            onChange={(e) => setData('is_for_disability', e.target.checked)}
+                                            className="peer sr-only"
+                                        />
+                                        <div className="peer h-6 w-11 rounded-full bg-slate-300 dark:bg-slate-700 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-[#1769E0] peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none"></div>
+                                    </label>
                                 </div>
                             </div>
                         </div>
@@ -1517,6 +1621,17 @@ export default function VacancyEdit({ vacancy, company }: Props): ReactElement {
                                                 <h3 className="text-lg font-extrabold text-[#102B4B]">
                                                     {data.title || 'Nama Lowongan'}
                                                 </h3>
+                                                {data.is_for_disability ? (
+                                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                                                        <Check className="h-3 w-3 stroke-[3]" />
+                                                        Ramah Disabilitas
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-300 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                                                        <Users className="h-3 w-3" />
+                                                        Terbuka Umum
+                                                    </span>
+                                                )}
                                                 {data.is_featured && (
                                                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/80 px-2 py-0.5 text-[11px] font-bold text-amber-700 shadow-2xs">
                                                         ⭐ Lowongan Unggulan
@@ -1577,6 +1692,13 @@ export default function VacancyEdit({ vacancy, company }: Props): ReactElement {
                                                     {formatRupiah(data.salary_min)} – {formatRupiah(data.salary_max)}
                                                 </span>
                                             )}
+                                            <span className="rounded-lg bg-white border border-slate-200 px-2.5 py-1 flex items-center gap-1">
+                                                <Calendar className="h-3 w-3 text-slate-400" />
+                                                Batas:{' '}
+                                                {data.deadline_mode === 'limited' && data.deadline
+                                                    ? new Date(data.deadline).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+                                                    : 'Tak Terbatas'}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>

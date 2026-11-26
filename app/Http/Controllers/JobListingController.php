@@ -12,6 +12,8 @@ class JobListingController extends Controller
 {
     public function index(Request $request): Response
     {
+        Vacancy::syncPublicationStatuses();
+
         $query = Vacancy::active()->with(['companyProfile', 'accessibilities']);
 
         $user = $request->user();
@@ -297,6 +299,8 @@ class JobListingController extends Controller
     public function show(Request $request, string $slug): Response
     {
         $user = $request->user();
+
+        Vacancy::syncPublicationStatuses();
 
         $vacancy = Vacancy::with(['companyProfile', 'accessibilities'])
             ->where('slug', $slug)

@@ -286,6 +286,8 @@ export default function CompanyNotificationsIndex({
                             return (
                                 <div
                                     key={notif.id}
+                                    data-tts-card="notification"
+                                    data-tts-text={`Notifikasi ${details.badgeText}: ${notif.title}. ${notif.message}. ${notif.time_ago || ''}.`}
                                     onClick={() => {
                                         setSelectedNotif(notif);
                                         if (!notif.is_read) {

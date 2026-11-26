@@ -1,9 +1,48 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import TeamInvitationAlert from '@/components/team-invitation-alert';
-import { ArrowRight, Building2, Eye, EyeOff, Lock, Mail, User, UserPlus } from 'lucide-react';
+import { Accessibility, ArrowRight, Building2, Eye, EyeOff, Lock, Mail, User, UserPlus } from 'lucide-react';
 import { useState, type FormEvent, type ReactElement } from 'react';
 import type { TeamInvitationContext } from '@/types';
+
+interface DisabilityOption {
+    id: string;
+    label: string;
+    description: string;
+}
+
+const DISABILITY_OPTIONS: DisabilityOption[] = [
+    {
+        id: 'fisik',
+        label: 'Disabilitas Fisik / Daksa',
+        description: 'Pengguna kursi roda, kruk, atau kendala mobilitas fisik.',
+    },
+    {
+        id: 'netra',
+        label: 'Disabilitas Netra / Penglihatan',
+        description: 'Low vision atau total blind (pembaca layar / teks kontras tinggi).',
+    },
+    {
+        id: 'rungu',
+        label: 'Disabilitas Rungu / Pendengaran',
+        description: 'Tuli atau hard of hearing (komunikasi visual / teks tertulis).',
+    },
+    {
+        id: 'wicara',
+        label: 'Disabilitas Wicara',
+        description: 'Keterbatasan bicara (komunikasi tertulis, gestur, bahasa isyarat).',
+    },
+    {
+        id: 'intelektual',
+        label: 'Disabilitas Intelektual / Mental',
+        description: 'Instruksi kerja terstruktur atau lingkungan ramah sensorik / neurodivergen.',
+    },
+    {
+        id: 'sensorik',
+        label: 'Disabilitas Sensorik / Ragam Lainnya',
+        description: 'Sensitivitas sensorik atau ragam disabilitas lainnya yang butuh akomodasi.',
+    },
+];
 
 type Props = {
     passwordRules?: string;
@@ -45,6 +84,8 @@ export default function Register({ teamInvitation }: Props): ReactElement {
         password: '',
         password_confirmation: '',
         role: 'pelamar' as 'pelamar' | 'perusahaan',
+        has_disability: false,
+        disability_types: [] as string[],
     });
 
     const handleSubmit = (e: FormEvent): void => {
@@ -202,6 +243,79 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                     )}
                     <InputError message={errors.email} className="mt-1" />
                 </div>
+
+                {/* Pilihan Disabilitas & Aksesibilitas (Khusus Pelamar) */}
+                {data.role === 'pelamar' && (
+                    <div className="rounded-2xl border border-[#D5E4EE] bg-[#F7FAFD] p-4 sm:p-5 space-y-3.5 transition-all">
+                        <div className="flex items-start gap-3">
+                            <input
+                                id="has_disability"
+                                type="checkbox"
+                                checked={data.has_disability}
+                                onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setData('has_disability', checked);
+                                    if (!checked) {
+                                        setData('disability_types', []);
+                                    }
+                                }}
+                                className="mt-1 h-4 w-4 rounded border-[#CBD5E1] text-[#123B5D] focus:ring-[#007F96] cursor-pointer"
+                            />
+                            <label htmlFor="has_disability" className="cursor-pointer select-none">
+                                <span className="block text-sm font-bold text-[#102B4B] leading-tight flex items-center gap-1.5">
+                                    <Accessibility className="h-4 w-4 text-[#007F96]" />
+                                    <span>Saya memiliki ragam disabilitas / kebutuhan aksesibilitas</span>
+                                </span>
+                                <span className="block text-xs text-[#64748B] mt-0.5 leading-relaxed">
+                                    Centang untuk mencocokkan fasilitas ramah disabilitas perusahaan dan rekomendasi lowongan yang sesuai.
+                                </span>
+                            </label>
+                        </div>
+
+                        {data.has_disability && (
+                            <div className="pt-2 border-t border-[#E2E8F0] space-y-2.5">
+                                <p className="text-xs font-bold text-[#102B4B]">
+                                    Pilih Ragam Disabilitas <span className="font-normal text-[#64748B]">(Bisa pilih lebih dari satu)</span>:
+                                </p>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    {DISABILITY_OPTIONS.map((opt) => {
+                                        const isChecked = data.disability_types.includes(opt.id);
+                                        return (
+                                            <label
+                                                key={opt.id}
+                                                className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition select-none ${
+                                                    isChecked
+                                                        ? 'border-[#007F96] bg-[#EBF5FA] ring-1 ring-[#007F96]'
+                                                        : 'border-[#E2E8F0] bg-white hover:bg-slate-50'
+                                                }`}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={isChecked}
+                                                    onChange={() => {
+                                                        const next = isChecked
+                                                            ? data.disability_types.filter((id) => id !== opt.id)
+                                                            : [...data.disability_types, opt.id];
+                                                        setData('disability_types', next);
+                                                    }}
+                                                    className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#007F96] focus:ring-[#007F96]"
+                                                />
+                                                <div className="min-w-0">
+                                                    <div className="text-xs font-bold text-[#102B4B] leading-tight">
+                                                        {opt.label}
+                                                    </div>
+                                                    <div className="text-[11px] text-[#64748B] leading-snug mt-0.5">
+                                                        {opt.description}
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {/* Password Field */}
                 <div>

@@ -15,6 +15,7 @@ import {
   MessageSquare,
   Trash2,
   Video,
+  Volume2,
   X,
   XCircle,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ interface NotificationData {
   application_id?: number;
   vacancy_title?: string;
   company_name?: string;
+  company_logo?: string;
   status?: string;
   notes?: string;
   link?: string;
@@ -96,14 +98,6 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
     }
   };
 
-  const handleSelectNotif = (item: NotificationItem): void => {
-    setSelectedNotif(item);
-    if (!item.read_at) {
-      markAsRead(item.id);
-    }
-    setMobileView('detail');
-  };
-
   const getNotifTitle = (item: NotificationItem): string => {
     const status = item.data.status;
     if (status === 'interview') return 'Undangan Wawancara';
@@ -113,9 +107,116 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
     return item.data.vacancy_title || 'Pembaruan Lamaran';
   };
 
+  const buildNotificationSpeech = (item: NotificationItem): string => {
+    const title = getNotifTitle(item);
+    const company = item.data.company_name || 'Perusahaan';
+    const vacancy = item.data.vacancy_title ? `posisi ${item.data.vacancy_title}` : '';
+    const dateFormatted = new Date(item.created_at).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+
+    const interviewDate = item.data.interview_date || 'Senin, 20 Oktober 2026';
+    const rawTime = item.data.interview_time || '10.00 - 10.45 WIB';
+    const interviewTime = rawTime.replace('-', 'sampai');
+    const interviewPlatform = item.data.interview_platform || 'Google Meet';
+
+    let bodyText = '';
+    if (item.data.status === 'interview' || item.data.interview_date) {
+      bodyText = `Kami mengundang Anda untuk mengikuti tahap wawancara untuk ${vacancy} di ${company}. ` +
+        `Hari dan tanggal: ${interviewDate}. ` +
+        `Waktu: ${interviewTime}. ` +
+        `Platform: ${interviewPlatform}. ` +
+        `Silahkan konfirmasi kehadiran Anda melalui tombol di bawah ini. Jika ada kendala, mohon konfirmasi kepada kami.`;
+    } else if (item.data.status === 'hired') {
+      bodyText = `Selamat! Lamaran Anda untuk ${vacancy} di ${company} telah diterima.`;
+    } else if (item.data.status === 'rejected') {
+      bodyText = `Terima kasih atas minat Anda melamar di ${company}. Saat ini kualifikasi Anda belum sesuai dengan posisi ini.`;
+    } else {
+      bodyText = `Terdapat pembaruan status pada lamaran Anda untuk ${vacancy}: ${item.data.notes || 'Berkas Anda sedang diproses.'}`;
+    }
+
+    return `Detail Notifikasi: ${title} dari ${company}. Diterima pada ${dateFormatted}. Halo ${userName}, ${bodyText}`;
+  };
+
+  const speakNotification = (item: NotificationItem): void => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const isTtsEnabled = localStorage.getItem('profabel-tts-enabled') === 'true';
+    if (!isTtsEnabled) return;
+
+    const speechText = buildNotificationSpeech(item);
+
+    // Prefer global profabelSpeak for consistent voice, rate, and visual highlight
+    if (typeof (window as any).profabelSpeak === 'function') {
+      const detailEl = document.querySelector('[data-tts-card="notification-detail"]') as HTMLElement | null;
+      (window as any).profabelSpeak(speechText, detailEl);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(speechText);
+
+    const savedRate = localStorage.getItem('profabel-tts-rate');
+    utterance.rate = savedRate ? parseFloat(savedRate) : 1.0;
+    utterance.volume = 1.0;
+
+    const savedVoiceURI = localStorage.getItem('profabel-tts-voice');
+    const voices = window.speechSynthesis.getVoices();
+    if (savedVoiceURI && savedVoiceURI !== 'auto') {
+      const found = voices.find((v) => v.voiceURI === savedVoiceURI || v.name === savedVoiceURI);
+      if (found) {
+        utterance.voice = found;
+        utterance.lang = found.lang;
+      }
+    }
+    if (!utterance.voice) {
+      const idVoice = voices.find((v) => v.lang.toLowerCase().startsWith('id') || v.name.toLowerCase().includes('indonesia'));
+      if (idVoice) {
+        utterance.voice = idVoice;
+        utterance.lang = 'id-ID';
+      } else {
+        utterance.lang = 'id-ID';
+      }
+    }
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const handleSelectNotif = (item: NotificationItem): void => {
+    setSelectedNotif(item);
+    if (!item.read_at) {
+      markAsRead(item.id);
+    }
+    setMobileView('detail');
+    // Read the detail of the notification aloud
+    speakNotification(item);
+  };
+
   const getNotifIcon = (item: NotificationItem) => {
     const status = item.data.status;
     const companyInitials = (item.data.company_name || 'MB').substring(0, 2).toUpperCase();
+    const companyLogo = item.data.company_logo;
+
+    if (companyLogo) {
+      return (
+        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl overflow-hidden border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#0B1E48] shadow-xs">
+          <img
+            src={companyLogo}
+            alt={item.data.company_name || 'Perusahaan'}
+            className="h-full w-full object-cover object-center"
+            onError={(e) => {
+              (e.currentTarget as HTMLElement).style.display = 'none';
+              (e.currentTarget.nextElementSibling as HTMLElement)?.classList.remove('hidden');
+            }}
+          />
+          <span className="hidden flex h-full w-full items-center justify-center font-extrabold text-xs text-[#16A36B] dark:text-emerald-400">
+            {companyInitials}
+          </span>
+        </div>
+      );
+    }
 
     if (status === 'interview') {
       return (
@@ -209,6 +310,7 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* ===================== LEFT COLUMN: NOTIFIKASI (5 COLS) ===================== */}
           <div
+            data-no-tts="true"
             className={`lg:col-span-5 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-4 sm:p-6 shadow-xs space-y-4 ${
               mobileView === 'list' ? 'block' : 'hidden lg:block'
             }`}
@@ -274,7 +376,7 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
                             {item.data.company_name}
                           </p>
                           <p className="text-[10px] text-[#64748B] dark:text-slate-400 line-clamp-1 mt-0.5">
-                            {item.data.notes || `Untuk posisi ${item.data.vacancy_title}...`}
+                            {item.data.notes || (item.data.vacancy_title ? `Untuk posisi ${item.data.vacancy_title}...` : 'Pembaruan status lamaran')}
                           </p>
                         </div>
                       </div>
@@ -307,20 +409,35 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
               </button>
             </div>
 
-            <div className="rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-5 sm:p-8 shadow-xs">
+            <div
+              data-tts-card="notification-detail"
+              data-tts-text={selectedNotif ? buildNotificationSpeech(selectedNotif) : 'Belum ada notifikasi yang dipilih. Pilih salah satu notifikasi di sebelah kiri untuk melihat rincian pesannya.'}
+              className="rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-5 sm:p-8 shadow-xs"
+            >
               {/* Header di dalam kotak putih */}
               <div className="flex items-center justify-between border-b border-[#F1F5F9] dark:border-white/10 pb-4 mb-5">
                 <h2 className="font-bold text-sm text-[#102B4B] dark:text-white">Detail Notifikasi</h2>
                 {selectedNotif && (
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteNotif(selectedNotif.id)}
-                    className="flex items-center gap-1 text-xs font-semibold text-rose-500 hover:text-rose-700 transition cursor-pointer"
-                    title="Hapus notifikasi ini"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Hapus</span>
-                  </button>
+                  <div className="flex items-center gap-3" data-no-tts="true">
+                    <button
+                      type="button"
+                      onClick={() => speakNotification(selectedNotif)}
+                      className="flex items-center gap-1 text-xs font-semibold text-[#1674D1] dark:text-[#38BDF8] hover:underline transition cursor-pointer"
+                      title="Dengarkan rincian notifikasi ini"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                      <span>Bacakan</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteNotif(selectedNotif.id)}
+                      className="flex items-center gap-1 text-xs font-semibold text-rose-500 hover:text-rose-700 transition cursor-pointer"
+                      title="Hapus notifikasi ini"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Hapus</span>
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -329,8 +446,25 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
                   {/* Header Row: Company Logo, Info & Action */}
                   <div className="flex items-center justify-between border-b border-[#F1F5F9] dark:border-white/10 pb-5">
                     <div className="flex items-center gap-3.5">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0FDF4] dark:bg-emerald-950/40 border border-[#DCFCE7] dark:border-emerald-900/40 text-[#16A36B] dark:text-emerald-400 font-extrabold text-base shrink-0">
-                        {(selectedNotif.data.company_name || 'MB').substring(0, 2).toUpperCase()}
+                      <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl overflow-hidden border border-[#DCFCE7] dark:border-emerald-900/40 bg-[#F0FDF4] dark:bg-emerald-950/40 shadow-xs">
+                        {selectedNotif.data.company_logo ? (
+                          <img
+                            src={selectedNotif.data.company_logo}
+                            alt={selectedNotif.data.company_name || 'Perusahaan'}
+                            className="h-full w-full object-cover object-center"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLElement).style.display = 'none';
+                              (e.currentTarget.nextElementSibling as HTMLElement)?.classList.remove('hidden');
+                            }}
+                          />
+                        ) : null}
+                        <span
+                          className={`flex h-full w-full items-center justify-center font-extrabold text-base text-[#16A36B] dark:text-emerald-400 ${
+                            selectedNotif.data.company_logo ? 'hidden' : ''
+                          }`}
+                        >
+                          {(selectedNotif.data.company_name || 'MB').substring(0, 2).toUpperCase()}
+                        </span>
                       </div>
                       <div>
                         <h3 className="font-extrabold text-base text-[#102B4B] dark:text-white">
@@ -387,41 +521,45 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
                     </p>
 
                     {/* Schedule Details Box */}
-                    <div className="rounded-2xl bg-[#F8FAFC] dark:bg-[#050E2E] border border-[#F1F5F9] dark:border-white/10 p-4 sm:p-5 space-y-3 text-xs">
-                      <div className="flex flex-col sm:grid sm:grid-cols-12 gap-1 sm:gap-2">
-                        <span className="sm:col-span-4 font-semibold text-[#102B4B] dark:text-white flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 text-[#1674D1] dark:text-[#38BDF8] shrink-0" />
-                          Hari, tanggal
-                        </span>
-                        <span className="sm:col-span-8 text-[#475569] dark:text-slate-300 pl-5 sm:pl-0">
-                          : {selectedNotif.data.interview_date || 'Senin, 20 Oktober 2026'}
-                        </span>
-                      </div>
+                    {(selectedNotif.data.status === 'interview' || selectedNotif.data.interview_date) && (
+                      <>
+                        <div className="rounded-2xl bg-[#F8FAFC] dark:bg-[#050E2E] border border-[#F1F5F9] dark:border-white/10 p-4 sm:p-5 space-y-3 text-xs">
+                          <div className="flex flex-col sm:grid sm:grid-cols-12 gap-1 sm:gap-2">
+                            <span className="sm:col-span-4 font-semibold text-[#102B4B] dark:text-white flex items-center gap-1.5">
+                              <Calendar className="h-3.5 w-3.5 text-[#1674D1] dark:text-[#38BDF8] shrink-0" />
+                              Hari, tanggal
+                            </span>
+                            <span className="sm:col-span-8 text-[#475569] dark:text-slate-300 pl-5 sm:pl-0">
+                              : {selectedNotif.data.interview_date || 'Senin, 20 Oktober 2026'}
+                            </span>
+                          </div>
 
-                      <div className="flex flex-col sm:grid sm:grid-cols-12 gap-1 sm:gap-2">
-                        <span className="sm:col-span-4 font-semibold text-[#102B4B] dark:text-white flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5 text-[#1674D1] dark:text-[#38BDF8] shrink-0" />
-                          Waktu
-                        </span>
-                        <span className="sm:col-span-8 text-[#475569] dark:text-slate-300 pl-5 sm:pl-0">
-                          : {selectedNotif.data.interview_time || '10.00 - 10.45 WIB'}
-                        </span>
-                      </div>
+                          <div className="flex flex-col sm:grid sm:grid-cols-12 gap-1 sm:gap-2">
+                            <span className="sm:col-span-4 font-semibold text-[#102B4B] dark:text-white flex items-center gap-1.5">
+                              <Clock className="h-3.5 w-3.5 text-[#1674D1] dark:text-[#38BDF8] shrink-0" />
+                              Waktu
+                            </span>
+                            <span className="sm:col-span-8 text-[#475569] dark:text-slate-300 pl-5 sm:pl-0">
+                              : {selectedNotif.data.interview_time || '10.00 - 10.45 WIB'}
+                            </span>
+                          </div>
 
-                      <div className="flex flex-col sm:grid sm:grid-cols-12 gap-1 sm:gap-2">
-                        <span className="sm:col-span-4 font-semibold text-[#102B4B] dark:text-white flex items-center gap-1.5">
-                          <Video className="h-3.5 w-3.5 text-[#1674D1] dark:text-[#38BDF8] shrink-0" />
-                          Platform
-                        </span>
-                        <span className="sm:col-span-8 text-[#475569] dark:text-slate-300 pl-5 sm:pl-0">
-                          : {selectedNotif.data.interview_platform || 'Google Meet'}
-                        </span>
-                      </div>
-                    </div>
+                          <div className="flex flex-col sm:grid sm:grid-cols-12 gap-1 sm:gap-2">
+                            <span className="sm:col-span-4 font-semibold text-[#102B4B] dark:text-white flex items-center gap-1.5">
+                              <Video className="h-3.5 w-3.5 text-[#1674D1] dark:text-[#38BDF8] shrink-0" />
+                              Platform
+                            </span>
+                            <span className="sm:col-span-8 text-[#475569] dark:text-slate-300 pl-5 sm:pl-0">
+                              : {selectedNotif.data.interview_platform || 'Google Meet'}
+                            </span>
+                          </div>
+                        </div>
 
-                    <p className="text-xs text-[#64748B] dark:text-slate-400">
-                      Silahkan konfirmasi kehadiran Anda melalui tombol di bawah ini. Jika ada kendala, mohon konfirmasi kepada kami.
-                    </p>
+                        <p className="text-xs text-[#64748B] dark:text-slate-400">
+                          Silahkan konfirmasi kehadiran Anda melalui tombol di bawah ini. Jika ada kendala, mohon konfirmasi kepada kami.
+                        </p>
+                      </>
+                    )}
                   </div>
 
                   {/* Bottom Action Buttons */}

@@ -5,7 +5,12 @@ use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', function () {
+    return \Inertia\Inertia::render('welcome', [
+        'heroBanner' => \App\Models\Banner::activeBackgroundFor(\App\Models\Banner::PLACEMENT_WELCOME_HERO),
+        'showcaseBanner' => \App\Models\Banner::activeBackgroundFor(\App\Models\Banner::PLACEMENT_WELCOME_SHOWCASE),
+    ]);
+})->name('home');
 
 Route::get('/jobs', [\App\Http\Controllers\JobListingController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{slug}', [\App\Http\Controllers\JobListingController::class, 'show'])->name('jobs.show');
@@ -56,6 +61,8 @@ Route::prefix('company')
         Route::get('/dashboard', \App\Http\Controllers\Company\DashboardController::class)->name('company.dashboard');
         Route::get('/profile', [App\Http\Controllers\Company\ProfileController::class, 'edit'])->name('company.profile.edit');
         Route::post('/profile', [App\Http\Controllers\Company\ProfileController::class, 'update'])->name('company.profile.update');
+        Route::get('/verification', [\App\Http\Controllers\Company\VerificationController::class, 'show'])->name('company.verification.show');
+        Route::post('/verification', [\App\Http\Controllers\Company\VerificationController::class, 'submit'])->name('company.verification.submit');
         Route::resource('vacancies', \App\Http\Controllers\Company\VacancyController::class, [
             'as' => 'company'
         ]);
@@ -88,6 +95,7 @@ Route::prefix('admin')
         Route::post('/users/{user}/activate', [\App\Http\Controllers\Admin\UserController::class, 'activate'])->name('admin.users.activate');
         Route::delete('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('admin.users.destroy');
         Route::post('/companies/{company}/verify', [\App\Http\Controllers\Admin\UserController::class, 'toggleCompanyVerification'])->name('admin.companies.verify');
+        Route::post('/companies/verification/{verification}/review', [\App\Http\Controllers\Admin\CompanyVerificationReviewController::class, 'review'])->name('admin.companies.verification.review');
         Route::get('/vacancies', [\App\Http\Controllers\Admin\VacancyModerationController::class, 'index'])->name('admin.vacancies.index');
         Route::patch('/vacancies/{vacancy}/status', [\App\Http\Controllers\Admin\VacancyModerationController::class, 'updateStatus'])->name('admin.vacancies.updateStatus');
         Route::delete('/vacancies/{vacancy}', [\App\Http\Controllers\Admin\VacancyModerationController::class, 'destroy'])->name('admin.vacancies.destroy');
@@ -132,6 +140,15 @@ Route::prefix('admin')
         Route::post('/banners/{banner}/toggle', [\App\Http\Controllers\Admin\BannerController::class, 'toggle'])->name('admin.banners.toggle');
         Route::post('/banners/reorder', [\App\Http\Controllers\Admin\BannerController::class, 'reorder'])->name('admin.banners.reorder');
         Route::delete('/banners/{banner}', [\App\Http\Controllers\Admin\BannerController::class, 'destroy'])->name('admin.banners.destroy');
+
+        // Email Automations & Layout Settings
+        Route::get('/email-automations', [\App\Http\Controllers\Admin\EmailAutomationController::class, 'index'])->name('admin.emailAutomations.index');
+        Route::post('/email-automations/{automation}/toggle', [\App\Http\Controllers\Admin\EmailAutomationController::class, 'toggle'])->name('admin.emailAutomations.toggle');
+        Route::put('/email-automations/{automation}', [\App\Http\Controllers\Admin\EmailAutomationController::class, 'update'])->name('admin.emailAutomations.update');
+        Route::post('/email-automations/{automation}/preview', [\App\Http\Controllers\Admin\EmailAutomationController::class, 'preview'])->name('admin.emailAutomations.preview');
+        Route::post('/email-automations/{automation}/test', [\App\Http\Controllers\Admin\EmailAutomationController::class, 'sendTest'])->name('admin.emailAutomations.test');
+        Route::post('/email-automations/settings/header-footer', [\App\Http\Controllers\Admin\EmailAutomationController::class, 'updateHeaderFooter'])->name('admin.emailAutomations.updateHeaderFooter');
+        Route::post('/email-automations/settings/reset', [\App\Http\Controllers\Admin\EmailAutomationController::class, 'resetHeaderFooter'])->name('admin.emailAutomations.reset');
     });
 
 Route::prefix('{current_team}')
@@ -152,6 +169,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/applications/{application}/messages', [\App\Http\Controllers\ApplicationMessageController::class, 'store'])->name('applications.messages.store');
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
+    Route::get('/company/verification/document/{verification}/{field}', [\App\Http\Controllers\Company\VerificationDocumentController::class, 'viewDocument'])->name('verification.document.view');
 });
 
 Route::post('/two-factor-challenge/resend', function (\Illuminate\Http\Request $request) {

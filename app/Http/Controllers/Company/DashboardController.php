@@ -27,6 +27,8 @@ class DashboardController extends Controller
             ]);
         }
 
+        Vacancy::syncPublicationStatuses();
+
         // 1. Parse centralized period filter (identical to Admin)
         $period = $request->query('period', 'all');
         $startDate = $request->query('start_date');

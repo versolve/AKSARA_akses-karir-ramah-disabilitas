@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MotionCard } from '@/components/motion/MotionPrimitives';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -18,12 +19,14 @@ import { Input } from '@/components/ui/input';
 import CompanyLayout from '@/layouts/company-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import {
+    ArrowRight,
     Briefcase,
     Calendar,
     CalendarDays,
     Check,
     CheckCircle2,
     ChevronDown,
+    Clock,
     Code2,
     FileText,
     GitFork,
@@ -31,6 +34,8 @@ import {
     Megaphone,
     Monitor,
     MoreHorizontal,
+    ShieldAlert,
+    ShieldCheck,
     User,
     Users,
 } from 'lucide-react';
@@ -55,6 +60,7 @@ interface CompanyData {
     company_name: string;
     address: string;
     is_approved?: boolean;
+    verification_status?: string;
 }
 
 interface StatsData {
@@ -166,6 +172,21 @@ export default function CompanyDashboard({
 
     // Hover state for interactive SVG trend chart
     const [hoveredTrendIndex, setHoveredTrendIndex] = useState<number | null>(null);
+
+    // Urgent verification warning popup state
+    const [verificationPopupOpen, setVerificationPopupOpen] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        const isUnverified = !company.is_approved && company.verification_status !== 'verified';
+        if (!isUnverified) return false;
+        return sessionStorage.getItem('company_verification_popup_dismissed') !== 'true';
+    });
+
+    const dismissVerificationPopup = () => {
+        setVerificationPopupOpen(false);
+        if (typeof window !== 'undefined') {
+            sessionStorage.setItem('company_verification_popup_dismissed', 'true');
+        }
+    };
 
     // Preset period choices identical to Admin
     const presetOptions: Array<{ id: string; label: string }> = [
@@ -436,6 +457,136 @@ export default function CompanyDashboard({
                     </div>
                 </header>
 
+                {/* Eye-Catching Red Warning Banner for Unverified Company */}
+                {(!company.is_approved && company.verification_status !== 'verified') && (
+                    <div className="rounded-2xl border-2 border-rose-500/90 dark:border-rose-600 bg-gradient-to-r from-rose-50 via-red-50 to-rose-100/60 dark:from-rose-950/70 dark:via-[#1c060d] dark:to-[#071336] p-5 shadow-lg shadow-rose-500/10">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                            <div className="flex items-start gap-4">
+                                <div className="rounded-2xl bg-rose-600 p-3 text-white shrink-0 shadow-md shadow-rose-600/30 animate-pulse mt-0.5">
+                                    <ShieldAlert className="h-6 w-6" />
+                                </div>
+                                <div className="space-y-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-xs">
+                                            ⚠️ Peringatan Wajib Verifikasi
+                                        </span>
+                                        {company.verification_status === 'pending' ? (
+                                            <span className="text-[11px] font-extrabold text-amber-700 dark:text-amber-400">
+                                                (Sedang Ditinjau Admin)
+                                            </span>
+                                        ) : company.verification_status === 'needs_revision' ? (
+                                            <span className="text-[11px] font-extrabold text-rose-700 dark:text-rose-400">
+                                                (Perlu Perbaikan Dokumen)
+                                            </span>
+                                        ) : (
+                                            <span className="text-[11px] font-extrabold text-rose-700 dark:text-rose-400">
+                                                (Publikasi Lowongan Dibatasi)
+                                            </span>
+                                        )}
+                                    </div>
+                                    <h2 className="text-base sm:text-lg font-black text-rose-950 dark:text-rose-100">
+                                        {company.verification_status === 'pending'
+                                            ? 'Dokumen Verifikasi Perusahaan Anda Sedang Ditinjau'
+                                            : company.verification_status === 'needs_revision'
+                                            ? 'Dokumen Verifikasi Anda Memerlukan Revisi Penting'
+                                            : 'Akun Belum Terverifikasi: Fitur Publikasi Lowongan Dibatasi!'}
+                                    </h2>
+                                    <p className="text-xs text-rose-900/90 dark:text-rose-200 leading-relaxed max-w-3xl">
+                                        {company.verification_status === 'pending'
+                                            ? 'Pengajuan berkas legalitas dan fasilitas kerja inklusif sedang ditinjau tim Profabel (estimasi 1x24 jam kerja). Anda tetap dapat membuat draft lowongan.'
+                                            : company.verification_status === 'needs_revision'
+                                            ? 'Tim verifikator memberikan catatan revisi pada berkas Anda. Segera perbaiki dokumen agar akun dapat disetujui dan lowongan bisa aktif.'
+                                            : 'Sebelum akun diverifikasi resmi, lowongan kerja yang Anda buat hanya akan berstatus DRAFT dan tersembunyi dari para pencari kerja. Lengkapi berkas legalitas dan fasilitas sekarang juga (bisa disimpan bertahap sebagai Draft).'}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="shrink-0 flex items-center md:self-center">
+                                <Link
+                                    href="/company/verification"
+                                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-700 hover:to-red-800 px-6 py-3 text-xs sm:text-sm font-black text-white shadow-lg shadow-rose-600/30 transition transform hover:-translate-y-0.5 whitespace-nowrap cursor-pointer"
+                                >
+                                    <span>
+                                        {company.verification_status === 'pending'
+                                            ? 'Pantau Status Verifikasi'
+                                            : company.verification_status === 'needs_revision'
+                                            ? 'Perbaiki Berkas Sekarang'
+                                            : 'Verifikasi Akun Sekarang'}
+                                    </span>
+                                    <ArrowRight className="h-4 w-4" />
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Urgent Verification Warning Popup Modal on Mount */}
+                <Dialog open={verificationPopupOpen} onOpenChange={(open) => {
+                    if (!open) dismissVerificationPopup();
+                    else setVerificationPopupOpen(true);
+                }}>
+                    <DialogContent className="max-w-lg rounded-3xl bg-white dark:bg-[#071336] p-0 border-2 border-rose-500/80 shadow-2xl overflow-hidden">
+                        {/* Urgent Red Top Banner */}
+                        <div className="bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 p-6 text-white text-center relative overflow-hidden">
+                            <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none" />
+                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner mb-3">
+                                <ShieldAlert className="h-9 w-9 text-white animate-pulse" />
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-rose-100 mb-2">
+                                ⚠️ Peringatan Wajib Verifikasi
+                            </span>
+                            <h2 className="text-xl font-black tracking-tight text-white">
+                                {company.verification_status === 'needs_revision'
+                                    ? 'Perbaikan Berkas Verifikasi Diperlukan!'
+                                    : 'Akun Perusahaan Belum Terverifikasi!'}
+                            </h2>
+                            <p className="mt-1 text-xs text-rose-100/90 max-w-sm mx-auto leading-relaxed">
+                                Demi perlindungan pencari kerja disabilitas dan kepatuhan hukum, fitur publikasi lowongan kerja Anda saat ini <strong>DIBATASI</strong>.
+                            </p>
+                        </div>
+
+                        {/* Content Body */}
+                        <div className="p-6 space-y-4 text-xs">
+                            <div className="rounded-2xl border border-rose-100 dark:border-rose-900/40 bg-rose-50/70 dark:bg-rose-950/30 p-4 space-y-2.5">
+                                <p className="font-extrabold text-rose-950 dark:text-rose-200">
+                                    Ketentuan Akun Perusahaan:
+                                </p>
+                                <ul className="space-y-2 text-rose-900 dark:text-rose-300">
+                                    <li className="flex items-start gap-2">
+                                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-rose-200 dark:bg-rose-900 text-rose-800 text-[10px] font-black">✕</span>
+                                        <span>Lowongan kerja yang Anda buat <strong>TIDAK AKAN TAYANG</strong> ke publik (otomatis berstatus draft).</span>
+                                    </li>
+                                    <li className="flex items-start gap-2">
+                                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-rose-200 dark:bg-rose-900 text-rose-800 text-[10px] font-black">✕</span>
+                                        <span>Profil perusahaan belum memiliki <strong>Lencana Resmi (*Verified Badge*)</strong>.</span>
+                                    </li>
+                                    <li className="flex items-start gap-2">
+                                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-200 dark:bg-emerald-900 text-emerald-800 text-[10px] font-black">✓</span>
+                                        <span className="text-slate-700 dark:text-slate-300">Anda dapat menyimpan dokumen bertahap sebagai <strong>Draft</strong> jika berkas belum lengkap.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={dismissVerificationPopup}
+                                    className="w-full sm:w-auto flex-1 rounded-xl border border-slate-200 dark:border-white/10 px-4 py-3 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition text-center cursor-pointer"
+                                >
+                                    Nanti Saja (Draft Mode)
+                                </button>
+                                <Link
+                                    href="/company/verification"
+                                    onClick={dismissVerificationPopup}
+                                    className="w-full sm:w-auto flex-1 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-700 hover:to-red-800 text-white font-extrabold px-5 py-3 text-xs text-center shadow-lg shadow-rose-600/30 transition flex items-center justify-center gap-2 cursor-pointer"
+                                >
+                                    <ShieldCheck className="h-4 w-4" />
+                                    <span>Lengkapi Berkas Sekarang</span>
+                                </Link>
+                            </div>
+                        </div>
+                    </DialogContent>
+                </Dialog>
+
                 {/* Calendar Range Filter Dialog */}
                 <Dialog open={calendarDialogOpen} onOpenChange={setCalendarDialogOpen}>
                     <DialogContent className="max-w-md rounded-2xl bg-white p-6 shadow-2xl">
@@ -499,7 +650,7 @@ export default function CompanyDashboard({
                 {/* Row 1: 4 Metric Cards */}
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {/* Card 1: Lowongan Aktif */}
-                    <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
+                    <MotionCard index={0} immediate className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
                         <div className="flex items-start gap-4">
                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E8F8F0] dark:bg-emerald-950/60 text-[#10B981] dark:text-emerald-400">
                                 <Briefcase className="h-6 w-6" />
@@ -530,10 +681,10 @@ export default function CompanyDashboard({
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </MotionCard>
 
                     {/* Card 2: Kandidat Masuk */}
-                    <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
+                    <MotionCard index={1} immediate className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
                         <div className="flex items-start gap-4">
                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EBF3FE] dark:bg-blue-950/60 text-[#1769E0] dark:text-[#38BDF8]">
                                 <Users className="h-6 w-6" />
@@ -568,10 +719,10 @@ export default function CompanyDashboard({
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </MotionCard>
 
                     {/* Card 3: Lamaran Baru */}
-                    <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
+                    <MotionCard index={2} immediate className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
                         <div className="flex items-start gap-4">
                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F3EFFE] dark:bg-purple-950/60 text-[#7C3AED] dark:text-purple-400">
                                 <FileText className="h-6 w-6" />
@@ -602,10 +753,10 @@ export default function CompanyDashboard({
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </MotionCard>
 
                     {/* Card 4: Proses Rekrutmen */}
-                    <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
+                    <MotionCard index={3} immediate className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
                         <div className="flex items-start gap-4">
                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEF7EC] dark:bg-amber-950/60 text-[#F59E0B] dark:text-amber-400">
                                 <GitFork className="h-6 w-6" />
@@ -636,7 +787,7 @@ export default function CompanyDashboard({
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </MotionCard>
                 </div>
 
                 {/* Row 2: Charts (Tren Lamaran Masuk & Distribusi Status Lamaran) */}

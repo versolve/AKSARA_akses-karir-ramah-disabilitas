@@ -25,6 +25,7 @@ import {
     TrendingDown,
     TrendingUp,
     Upload,
+    Users,
     X,
     Zap,
 } from 'lucide-react';
@@ -47,23 +48,58 @@ interface VacancyItem {
     work_model: string;
     location: string;
     skills_required?: any;
+    skills_list?: string[];
+    is_for_disability?: boolean;
     company_profile: VacancyCompanyProfile;
 }
 
 function parseSkillList(skills: unknown): string[] {
     if (!skills) return [];
     if (Array.isArray(skills)) {
-        return skills.filter((s): s is string => typeof s === 'string' && s.trim().length > 0);
+        return skills
+            .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+            .map((s) => (s.length > 28 ? s.substring(0, 26) + '...' : s));
     }
     if (typeof skills === 'object') {
         const obj = skills as Record<string, unknown>;
+
+        // 1. If explicit skills array exists, prioritize it
+        if (Array.isArray(obj.skills) && obj.skills.length > 0) {
+            return obj.skills
+                .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+                .map((s) => (s.length > 28 ? s.substring(0, 26) + '...' : s));
+        }
+
+        const list: string[] = [];
+
+        // 2. If responsibilities exist, extract clean concise phrases
         if (Array.isArray(obj.responsibilities)) {
-            return obj.responsibilities.filter((s): s is string => typeof s === 'string' && s.trim().length > 0);
+            for (const r of obj.responsibilities) {
+                if (typeof r === 'string' && r.trim().length > 0) {
+                    const trimmed = r.trim();
+                    if (trimmed.length <= 28) {
+                        list.push(trimmed);
+                    } else {
+                        const firstComma = trimmed.indexOf(',');
+                        if (firstComma > 3 && firstComma <= 26) {
+                            list.push(trimmed.substring(0, firstComma).trim());
+                        } else {
+                            list.push(trimmed.substring(0, 24) + '...');
+                        }
+                    }
+                }
+            }
+            if (list.length > 0) return list;
         }
-        if (Array.isArray(obj.skills)) {
-            return obj.skills.filter((s): s is string => typeof s === 'string' && s.trim().length > 0);
+
+        // 3. If category exists, use category
+        if (typeof obj.category === 'string' && obj.category.trim()) {
+            list.push(obj.category.trim());
         }
-        return Object.values(obj).filter((s): s is string => typeof s === 'string' && s.trim().length > 0 && s.length < 50);
+
+        return Object.values(obj)
+            .filter((s): s is string => typeof s === 'string' && s.trim().length > 0 && s.length < 40)
+            .map((s) => (s.length > 28 ? s.substring(0, 26) + '...' : s));
     }
     if (typeof skills === 'string') {
         try {
@@ -230,10 +266,10 @@ function ScoreRing({
                 )}
             </svg>
             <div className="absolute text-center">
-                <strong className="block text-2xl font-extrabold text-[#102B4B]">
+                <strong className="block text-2xl font-extrabold text-[#102B4B] dark:text-white">
                     {value === null ? '—' : `${score}%`}
                 </strong>
-                <span className="text-[10px] font-semibold text-slate-500">
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                     {label}
                 </span>
             </div>
@@ -254,13 +290,13 @@ function MetricBar({
     if (score === null) return null;
 
     return (
-        <div className="rounded-xl border border-[#E2EDF3] bg-white p-3">
+        <div className="rounded-xl border border-[#E2EDF3] dark:border-white/10 bg-white dark:bg-[#071336] p-3">
             <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#102B4B]">{label}</span>
-                <strong className="text-[#102B4B]">{score}%</strong>
+                <span className="font-semibold text-[#102B4B] dark:text-white">{label}</span>
+                <strong className="text-[#102B4B] dark:text-white">{score}%</strong>
             </div>
             <div
-                className="h-2 overflow-hidden rounded-full bg-[#E7EEF3]"
+                className="h-2 overflow-hidden rounded-full bg-[#E7EEF3] dark:bg-white/10"
                 aria-hidden="true"
             >
                 <div
@@ -281,7 +317,7 @@ function BulletList({
 }): ReactElement {
     const safeItems = Array.isArray(items) ? items.filter(Boolean) : [];
     return safeItems.length > 0 ? (
-        <ul className="space-y-2 text-sm leading-relaxed text-slate-600">
+        <ul className="space-y-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {safeItems.map((item, index) => (
                 <li key={`${item}-${index}`} className="flex gap-2">
                     <CheckCircle2
@@ -293,7 +329,7 @@ function BulletList({
             ))}
         </ul>
     ) : (
-        <p className="text-sm text-slate-500">{emptyText}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{emptyText}</p>
     );
 }
 
@@ -320,11 +356,11 @@ function CvInsightList({
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#EF4444]" />
                     )}
                     <div className="min-w-0 flex-1">
-                        <p className="font-bold text-[#102B4B]">
+                        <p className="font-bold text-[#102B4B] dark:text-white">
                             {item.title || (isStrength ? 'Kekuatan CV' : 'Area perbaikan')}
                         </p>
                         {item.description && (
-                            <p className="mt-0.5 leading-relaxed text-slate-600">
+                            <p className="mt-0.5 leading-relaxed text-slate-600 dark:text-slate-300">
                                 {item.description}
                             </p>
                         )}
@@ -333,7 +369,7 @@ function CvInsightList({
             ))}
         </ul>
     ) : (
-        <p className="mt-3 text-sm text-slate-500">{emptyText}</p>
+        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{emptyText}</p>
     );
 }
 
@@ -357,19 +393,19 @@ function SkillGapCard({
     const recommendations = skillGap.learning_recommendations ?? [];
 
     return (
-        <section className="mt-6 rounded-2xl border border-[#CFE6F7] bg-white p-5 shadow-sm sm:p-6 space-y-6">
+        <section className="mt-6 rounded-2xl border border-[#CFE6F7] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6 space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCEFFB] px-3 py-1 text-xs font-bold text-[#15527E]">
-                        <Zap className="h-3.5 w-3.5 text-[#1674D1]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCEFFB] dark:bg-sky-950/40 px-3 py-1 text-xs font-bold text-[#15527E] dark:text-sky-300">
+                        <Zap className="h-3.5 w-3.5 text-[#1674D1] dark:text-sky-400" />
                         Pemetaan Keterampilan Teknis (Hard Skills)
                     </span>
-                    <h2 className="mt-2 text-2xl font-extrabold text-[#102B4B]">
+                    <h2 className="mt-2 text-2xl font-extrabold text-[#102B4B] dark:text-white">
                         Analisis Skill Gap
                     </h2>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                         Perbandingan langsung antara keahlian yang tercantum di profilmu dengan kebutuhan lowongan{' '}
-                        <strong className="text-[#102B4B]">{vacancyTitle || 'ini'}</strong>.
+                        <strong className="text-[#102B4B] dark:text-white">{vacancyTitle || 'ini'}</strong>.
                     </p>
                 </div>
                 <div className="flex flex-col items-center shrink-0">
@@ -384,37 +420,37 @@ function SkillGapCard({
             </div>
 
             {/* Kotak Penjelasan Kriteria Penilaian */}
-            <div className="rounded-xl border border-[#CFE6F7] bg-[#F3FAFF] p-4 text-xs sm:text-sm">
+            <div className="rounded-xl border border-[#CFE6F7] dark:border-white/10 bg-[#F3FAFF] dark:bg-[#050E2E] p-4 text-xs sm:text-sm">
                 <div className="flex items-start gap-3">
-                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#1674D1]" />
+                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#1674D1] dark:text-sky-400" />
                     <div className="space-y-2 flex-1">
-                        <p className="font-bold text-[#15527E] text-sm">
+                        <p className="font-bold text-[#15527E] dark:text-sky-300 text-sm">
                             Panduan Kriteria Penilaian:
                         </p>
-                        <div className="grid gap-3 sm:grid-cols-2 text-slate-600">
-                            <div className="rounded-lg bg-white p-3 border border-[#DCEAF2] shadow-xs">
-                                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5 mb-1.5">
-                                    <span className="font-bold text-[#15527E] text-xs">
+                        <div className="grid gap-3 sm:grid-cols-2 text-slate-600 dark:text-slate-300">
+                            <div className="rounded-lg bg-white dark:bg-[#071336] p-3 border border-[#DCEAF2] dark:border-white/10 shadow-xs">
+                                <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-white/10 pb-1.5 mb-1.5">
+                                    <span className="font-bold text-[#15527E] dark:text-sky-300 text-xs">
                                         Skor Job Matching
                                     </span>
-                                    <span className="rounded-full bg-[#DCEFFB] px-2 py-0.5 text-xs font-extrabold text-[#15527E]">
+                                    <span className="rounded-full bg-[#DCEFFB] dark:bg-sky-950/50 px-2 py-0.5 text-xs font-extrabold text-[#15527E] dark:text-sky-300">
                                         {overallMatchScore}%
                                     </span>
                                 </div>
-                                <p className="text-xs text-slate-600 leading-relaxed">
+                                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                                     <strong>Evaluasi Menyeluruh (Holistik):</strong> Menggabungkan latar belakang umum pelamar (pendidikan S1 IT & pengalaman: {competencyScore}%) dengan kesesuaian fasilitas aksesibilitas ramah disabilitas ({accessibilityScore}%).
                                 </p>
                             </div>
-                            <div className="rounded-lg bg-white p-3 border border-[#DCEAF2] shadow-xs">
-                                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5 mb-1.5">
-                                    <span className="font-bold text-[#15527E] text-xs">
+                            <div className="rounded-lg bg-white dark:bg-[#071336] p-3 border border-[#DCEAF2] dark:border-white/10 shadow-xs">
+                                <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-white/10 pb-1.5 mb-1.5">
+                                    <span className="font-bold text-[#15527E] dark:text-sky-300 text-xs">
                                         Skor Skill Gap
                                     </span>
-                                    <span className="rounded-full bg-[#F3FAFF] border border-[#CFE6F7] px-2 py-0.5 text-xs font-extrabold text-[#1674D1]">
+                                    <span className="rounded-full bg-[#F3FAFF] dark:bg-sky-950/50 border border-[#CFE6F7] dark:border-sky-800/40 px-2 py-0.5 text-xs font-extrabold text-[#1674D1] dark:text-sky-300">
                                         {matchScore}%
                                     </span>
                                 </div>
-                                <p className="text-xs text-slate-600 leading-relaxed">
+                                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                                     <strong>Evaluasi Keterampilan Spesifik (Hard Skills):</strong> Mengukur berapa banyak skill wajib lowongan yang sudah ada di profil pelamar (<strong>{matched.length} dari {totalRequired > 0 ? totalRequired : 1} skill terpenuhi</strong>).
                                 </p>
                             </div>
@@ -426,52 +462,52 @@ function SkillGapCard({
             {/* Matched vs Missing Skills */}
             <div className="grid gap-5 md:grid-cols-2">
                 {/* 1. Skill yang Cocok */}
-                <div className="rounded-xl border border-[#BDEAD9] bg-[#F4FFFA] p-4">
-                    <h3 className="flex items-center gap-2 text-sm font-bold text-[#087A5E]">
+                <div className="rounded-xl border border-[#BDEAD9] dark:border-emerald-900/40 bg-[#F4FFFA] dark:bg-emerald-950/20 p-4">
+                    <h3 className="flex items-center gap-2 text-sm font-bold text-[#087A5E] dark:text-emerald-400">
                         <CheckCircle2 className="h-4 w-4" />
                         Skill yang Cocok ({matched.length})
                     </h3>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Keahlian di profilmu yang sesuai dengan kriteria lowongan ini.
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                         {matched.map((skill) => (
                             <span
                                 key={skill}
-                                className="rounded-full bg-[#DDF7EA] px-3 py-1.5 text-xs font-semibold text-[#087A5E]"
+                                className="rounded-full bg-[#DDF7EA] dark:bg-emerald-950/50 px-3 py-1.5 text-xs font-semibold text-[#087A5E] dark:text-emerald-400"
                             >
                                 {skill}
                             </span>
                         ))}
                     </div>
                     {matched.length === 0 && (
-                        <p className="mt-3 text-xs text-slate-500 italic">
+                        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 italic">
                             Belum ada skill teknis lowongan ini yang tercantum di profilmu.
                         </p>
                     )}
                 </div>
 
                 {/* 2. Skill yang Perlu Ditingkatkan */}
-                <div className="rounded-xl border border-[#F3D8D8] bg-[#FFF8F8] p-4">
-                    <h3 className="flex items-center gap-2 text-sm font-bold text-[#D53939]">
+                <div className="rounded-xl border border-[#F3D8D8] dark:border-rose-900/40 bg-[#FFF8F8] dark:bg-rose-950/20 p-4">
+                    <h3 className="flex items-center gap-2 text-sm font-bold text-[#D53939] dark:text-rose-400">
                         <AlertCircle className="h-4 w-4" />
                         Skill yang Perlu Ditingkatkan ({missing.length})
                     </h3>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Keahlian wajib lowongan yang belum terdata di profilmu.
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                         {missing.map((skill) => (
                             <span
                                 key={skill}
-                                className="rounded-full bg-[#FFF0F0] px-3 py-1.5 text-xs font-semibold text-[#D53939]"
+                                className="rounded-full bg-[#FFF0F0] dark:bg-rose-950/50 px-3 py-1.5 text-xs font-semibold text-[#D53939] dark:text-rose-400"
                             >
                                 {skill}
                             </span>
                         ))}
                     </div>
                     {missing.length === 0 && (
-                        <p className="mt-3 text-xs text-slate-500 italic">
+                        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 italic">
                             Hebat! Semua skill yang dibutuhkan lowongan ini telah kamu miliki.
                         </p>
                     )}
@@ -479,19 +515,19 @@ function SkillGapCard({
             </div>
 
             {/* 3. Rekomendasi Pengembangan Belajar */}
-            <div className="rounded-xl border border-[#DCEAF2] bg-[#FAFDFE] p-4 sm:p-5">
-                <h3 className="flex items-center gap-2 text-base font-extrabold text-[#102B4B]">
+            <div className="rounded-xl border border-[#DCEAF2] dark:border-white/10 bg-[#FAFDFE] dark:bg-[#050E2E] p-4 sm:p-5">
+                <h3 className="flex items-center gap-2 text-base font-extrabold text-[#102B4B] dark:text-white">
                     <Lightbulb className="h-5 w-5 text-[#F59E0B]" />
                     Rekomendasi Pengembangan Keterampilan
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     Langkah terarah untuk mengisi kesenjangan skill agar lebih siap melamar posisi ini:
                 </p>
                 <ol className="mt-3 space-y-2.5">
                     {recommendations.map((recommendation, index) => (
                         <li
                             key={`${recommendation}-${index}`}
-                            className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-600"
+                            className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
                         >
                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#15527E] text-xs font-bold text-white mt-0.5">
                                 {index + 1}
@@ -501,7 +537,7 @@ function SkillGapCard({
                     ))}
                 </ol>
                 {recommendations.length === 0 && (
-                    <p className="mt-3 text-xs text-slate-500 italic">
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 italic">
                         Tidak ada rekomendasi tambahan.
                     </p>
                 )}
@@ -557,32 +593,32 @@ function FeatureCard({
 }): ReactElement {
     return (
         <article
-            className="flex min-h-[330px] flex-col justify-between rounded-2xl border border-[#CFE6F7] bg-[#F3FAFF] p-6 shadow-xs"
+            className="flex min-h-[330px] flex-col justify-between rounded-2xl border border-[#CFE6F7] dark:border-white/10 bg-[#F3FAFF] dark:bg-[#071336] p-6 shadow-xs"
         >
             <div>
                 <div className="mb-5 flex items-start justify-between gap-4">
                     <div
-                        className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#DCEFFB] text-[#1674D1]"
+                        className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#DCEFFB] dark:bg-white/10 text-[#1674D1] dark:text-sky-400"
                     >
                         {icon}
                     </div>
                     <span
-                        className="rounded-full bg-[#DCEFFB] px-3 py-1.5 text-[11px] font-bold text-[#15527E]"
+                        className="rounded-full bg-[#DCEFFB] dark:bg-white/10 px-3 py-1.5 text-[11px] font-bold text-[#15527E] dark:text-sky-300"
                     >
                         {eyebrow}
                     </span>
                 </div>
-                <h2 className="text-xl font-extrabold text-[#102B4B]">
+                <h2 className="text-xl font-extrabold text-[#102B4B] dark:text-white">
                     {title}
                 </h2>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                     {description}
                 </p>
-                <ul className="mt-5 space-y-2 text-sm text-slate-700">
+                <ul className="mt-5 space-y-2 text-sm text-slate-700 dark:text-slate-200">
                     {bullets.map((bullet) => (
                         <li key={bullet} className="flex items-start gap-2">
                             <Check
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#1674D1]"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#1674D1] dark:text-sky-400"
                             />
                             {bullet}
                         </li>
@@ -592,7 +628,7 @@ function FeatureCard({
             <button
                 type="button"
                 onClick={onClick}
-                className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#15527E] px-5 text-sm font-bold text-white transition hover:bg-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1]"
+                className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#15527E] dark:bg-[#1674D1] px-5 text-sm font-bold text-white transition hover:bg-[#123B5D] dark:hover:bg-[#125ba7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1]"
             >
                 {title.includes('CV') ? 'Mulai Analisis CV' : 'Mulai Job Matching'}{' '}
                 <ArrowRight className="h-4 w-4" />
@@ -663,14 +699,29 @@ export default function AiAssistantIndex({
                     'X-CSRF-TOKEN': csrfToken(),
                 },
             });
-            if (!response.ok) throw new Error('match request failed');
+            if (!response.ok) {
+                let errMessage = 'Analisis belum berhasil dimuat. Coba lagi dalam beberapa saat.';
+                if (response.status === 422) {
+                    const errBody = (await response.json().catch(() => null)) as {
+                        message?: string;
+                        errors?: Record<string, string[]>;
+                    } | null;
+                    const firstValidationError = errBody?.errors
+                        ? Object.values(errBody.errors).flat()[0]
+                        : undefined;
+                    errMessage = firstValidationError || errBody?.message || errMessage;
+                }
+                throw new Error(errMessage);
+            }
             const match = (await response.json()) as MatchResult;
             setCurrentMatch(match);
             setGapResult(match.skill_gap ?? null);
             void refreshHistory();
-        } catch {
+        } catch (err) {
             setRequestError(
-                'Analisis belum berhasil dimuat. Coba lagi dalam beberapa saat.',
+                err instanceof Error && err.message
+                    ? err.message
+                    : 'Analisis belum berhasil dimuat. Coba lagi dalam beberapa saat.',
             );
         } finally {
             setIsMatching(false);
@@ -905,21 +956,21 @@ export default function AiAssistantIndex({
     return (
         <AppLayout>
             <Head title="AI Career Assistant - Profabel" />
-            <div className="min-h-screen bg-[#F5FAFD]">
+            <div className="min-h-screen bg-[#F5FAFD] dark:bg-[#020B3C]">
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                     {activeTab === 'home' && (
                         <section>
                             <div className="max-w-3xl">
-                                <p className="text-sm font-semibold text-[#1674D1]">
+                                <p className="text-sm font-semibold text-[#1674D1] dark:text-sky-400">
                                     Perjalanan kariermu, lebih terarah
                                 </p>
-                                <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#102B4B] sm:text-5xl">
+                                <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#102B4B] dark:text-white sm:text-5xl">
                                     AI Career Assistant
                                 </h1>
-                                <p className="mt-3 text-lg text-slate-600">
+                                <p className="mt-3 text-lg text-slate-600 dark:text-slate-300">
                                     Teman cerdas untuk perjalanan kariermu.
                                 </p>
-                                <p className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-600">
+                                <p className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                                     Gunakan bantuan yang kamu perlukan: rapikan
                                     CV, temukan lowongan yang paling sesuai,
                                     lalu tahu langkah berikutnya untuk
@@ -927,11 +978,11 @@ export default function AiAssistantIndex({
                                 </p>
                             </div>
 
-                            <div className="mt-10 rounded-3xl border border-white bg-white p-4 shadow-sm sm:p-6">
-                                <h2 className="text-2xl font-extrabold text-[#102B4B]">
+                            <div className="mt-10 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#050E2E] p-4 shadow-sm sm:p-6">
+                                <h2 className="text-2xl font-extrabold text-[#102B4B] dark:text-white">
                                     Pilih fitur AI
                                 </h2>
-                                <p className="mt-1 text-sm text-slate-600">
+                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                                     Mulai dari kebutuhanmu saat ini. Hasil
                                     analisis tetap bisa kamu tinjau ulang.
                                 </p>
@@ -968,24 +1019,24 @@ export default function AiAssistantIndex({
                                 <button
                                     type="button"
                                     onClick={() => openTab('history')}
-                                    className="mt-5 flex w-full items-center justify-between rounded-2xl border border-[#CFE6F7] bg-[#F3FAFF] px-5 py-4 text-left transition hover:border-[#1674D1] hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1]"
+                                    className="mt-5 flex w-full items-center justify-between rounded-2xl border border-[#CFE6F7] dark:border-white/10 bg-[#F3FAFF] dark:bg-[#071336] px-5 py-4 text-left transition hover:border-[#1674D1] hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1]"
                                 >
                                     <span className="flex items-center gap-3.5">
-                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DCEFFB] text-[#1674D1]">
+                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DCEFFB] dark:bg-white/10 text-[#1674D1] dark:text-sky-400">
                                             <History className="h-5 w-5" />
                                         </div>
                                         <span>
-                                            <strong className="block text-sm font-bold text-[#102B4B]">
+                                            <strong className="block text-sm font-bold text-[#102B4B] dark:text-white">
                                                 Riwayat Analisis
                                             </strong>
-                                            <span className="text-xs text-slate-500">
+                                            <span className="text-xs text-slate-500 dark:text-slate-400">
                                                 {historyList.length} hasil
                                                 tersimpan · maksimal 20 per
                                                 jenis
                                             </span>
                                         </span>
                                     </span>
-                                    <ArrowRight className="h-4 w-4 text-[#1674D1]" />
+                                    <ArrowRight className="h-4 w-4 text-[#1674D1] dark:text-sky-400" />
                                 </button>
                             </div>
                         </section>
@@ -1099,16 +1150,16 @@ export default function AiAssistantIndex({
                                         </button>
                                         <div className="flex items-center gap-3">
                                             {activeTab === 'matches' ? (
-                                                <BriefcaseBusiness className="h-8 w-8 text-[#1674D1]" />
+                                                <BriefcaseBusiness className="h-8 w-8 text-[#1674D1] dark:text-sky-400" />
                                             ) : activeTab === 'cvReview' ? (
-                                                <FileSearch className="h-8 w-8 text-[#1674D1]" />
+                                                <FileSearch className="h-8 w-8 text-[#1674D1] dark:text-sky-400" />
                                             ) : activeTab === 'history' ? (
-                                                <History className="h-8 w-8 text-[#1674D1]" />
+                                                <History className="h-8 w-8 text-[#1674D1] dark:text-sky-400" />
                                             ) : (
-                                                <Zap className="h-8 w-8 text-[#12B981]" />
+                                                <Zap className="h-8 w-8 text-[#12B981] dark:text-emerald-400" />
                                             )}
                                             <div>
-                                                <h1 className="text-3xl font-extrabold text-[#102B4B]">
+                                                <h1 className="text-3xl font-extrabold text-[#102B4B] dark:text-white">
                                                     {activeTab === 'matches'
                                                         ? 'AI Job Matching'
                                                         : activeTab === 'cvReview'
@@ -1117,7 +1168,7 @@ export default function AiAssistantIndex({
                                                             ? 'Riwayat Analisis'
                                                             : 'Analisis Skill Gap'}
                                                 </h1>
-                                                <p className="mt-1 text-sm text-slate-600">
+                                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                                                     {activeTab === 'matches'
                                                         ? 'Temukan seberapa cocok profilmu dengan lowongan yang kamu inginkan.'
                                                         : activeTab === 'cvReview'
@@ -1136,21 +1187,21 @@ export default function AiAssistantIndex({
                                         <button
                                             type="button"
                                             onClick={() => openTab('cvReview')}
-                                            className={`rounded-full px-3 py-2 text-xs font-bold ${activeTab === 'cvReview' ? 'bg-[#15527E] text-white' : 'bg-white text-slate-600 ring-1 ring-[#DCEAF2]'}`}
+                                            className={`rounded-full px-3 py-2 text-xs font-bold transition ${activeTab === 'cvReview' ? 'bg-[#15527E] dark:bg-[#1674D1] text-white' : 'bg-white dark:bg-[#071336] text-slate-600 dark:text-slate-300 ring-1 ring-[#DCEAF2] dark:ring-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}
                                         >
                                             Analisis CV
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => openTab('matches')}
-                                            className={`rounded-full px-3 py-2 text-xs font-bold ${activeTab === 'matches' ? 'bg-[#15527E] text-white' : 'bg-white text-slate-600 ring-1 ring-[#DCEAF2]'}`}
+                                            className={`rounded-full px-3 py-2 text-xs font-bold transition ${activeTab === 'matches' ? 'bg-[#15527E] dark:bg-[#1674D1] text-white' : 'bg-white dark:bg-[#071336] text-slate-600 dark:text-slate-300 ring-1 ring-[#DCEAF2] dark:ring-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}
                                         >
                                             Job Matching
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => openTab('history')}
-                                            className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs font-bold ${activeTab === 'history' ? 'bg-[#1674D1] text-white' : 'bg-white text-slate-600 ring-1 ring-[#DCEAF2]'}`}
+                                            className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs font-bold transition ${activeTab === 'history' ? 'bg-[#1674D1] text-white' : 'bg-white dark:bg-[#071336] text-slate-600 dark:text-slate-300 ring-1 ring-[#DCEAF2] dark:ring-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}
                                         >
                                             <History className="h-3.5 w-3.5" />{' '}
                                             Riwayat
@@ -1162,7 +1213,7 @@ export default function AiAssistantIndex({
                             {requestError && (
                                 <div
                                     role="alert"
-                                    className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
+                                    className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50 dark:bg-rose-950/40 p-3 text-sm text-rose-700 dark:text-rose-300"
                                 >
                                     <AlertCircle className="h-4 w-4 shrink-0" />
                                     {requestError}
@@ -1171,7 +1222,7 @@ export default function AiAssistantIndex({
 
                             {activeTab === 'matches' && (
                                 <div className="space-y-6">
-                                    <section className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm sm:p-6">
+                                    <section className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6">
                                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                             <div>
                                                 <h2 className="text-lg font-extrabold text-[#102B4B]">
@@ -1238,7 +1289,7 @@ export default function AiAssistantIndex({
                                                         ? 'Cari di antara lowongan favorit Anda...'
                                                         : 'Cari lowongan berdasarkan posisi, perusahaan, atau lokasi...'
                                                 }
-                                                className="w-full rounded-xl border border-[#E2EDF3] bg-white pl-10 pr-10 py-2.5 text-xs text-[#102B4B] placeholder:text-slate-400 focus:border-[#1674D1] focus:ring-2 focus:ring-[#1674D1]/20 outline-none transition"
+                                                className="w-full rounded-xl border border-[#E2EDF3] dark:border-white/10 bg-white dark:bg-[#050E2E] pl-10 pr-10 py-2.5 text-xs text-[#102B4B] dark:text-white placeholder:text-slate-400 focus:border-[#1674D1] focus:ring-2 focus:ring-[#1674D1]/20 outline-none transition"
                                             />
                                             {vacancySearch && (
                                                 <button
@@ -1247,7 +1298,7 @@ export default function AiAssistantIndex({
                                                         setVacancySearch('');
                                                         setVacancyPage(1);
                                                     }}
-                                                    className="absolute right-3 top-2.5 rounded-lg p-0.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
+                                                    className="absolute right-3 top-2.5 rounded-lg p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition"
                                                     aria-label="Hapus pencarian"
                                                 >
                                                     <X className="h-4 w-4" />
@@ -1268,10 +1319,10 @@ export default function AiAssistantIndex({
                                                     .toUpperCase();
                                                 const workModelBadge =
                                                     vacancy.work_model === 'remote'
-                                                        ? 'bg-purple-50 text-purple-700 border-purple-200'
+                                                        ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/40'
                                                         : vacancy.work_model === 'hybrid'
-                                                        ? 'bg-amber-50 text-amber-700 border-amber-200'
-                                                        : 'bg-slate-100 text-slate-700 border-slate-200';
+                                                        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/40'
+                                                        : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10';
 
                                                 return (
                                                     <div
@@ -1279,8 +1330,8 @@ export default function AiAssistantIndex({
                                                         onClick={() => setSelectedVacancyId(String(vacancy.id))}
                                                         className={`group flex cursor-pointer flex-col justify-between gap-3 rounded-2xl border p-4 sm:p-5 transition sm:flex-row sm:items-center ${
                                                             isSelected
-                                                                ? 'border-[#1674D1] bg-[#F0F8FD] ring-2 ring-[#B8D6E5] shadow-xs'
-                                                                : 'border-[#E2EDF3] bg-white hover:border-[#9CCAE2] hover:bg-[#F9FCFE]'
+                                                                ? 'border-[#1674D1] bg-[#F0F8FD] dark:bg-sky-950/40 ring-2 ring-[#B8D6E5] dark:ring-sky-800/40 shadow-xs'
+                                                                : 'border-[#E2EDF3] dark:border-white/10 bg-white dark:bg-[#071336] hover:border-[#9CCAE2] dark:hover:border-white/20 hover:bg-[#F9FCFE] dark:hover:bg-white/5'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3.5 min-w-0">
@@ -1288,14 +1339,14 @@ export default function AiAssistantIndex({
                                                                 <img
                                                                     src={companyLogo}
                                                                     alt={companyName}
-                                                                    className="h-12 w-12 shrink-0 rounded-2xl object-cover border border-[#E2EDF3] bg-white shadow-xs"
+                                                                    className="h-12 w-12 shrink-0 rounded-2xl object-cover border border-[#E2EDF3] dark:border-white/10 bg-white dark:bg-[#071336] shadow-xs"
                                                                 />
                                                             ) : (
                                                                 <div
                                                                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border font-black text-xs tracking-wider transition ${
                                                                         isSelected
-                                                                            ? 'bg-white text-[#1674D1] border-blue-200 shadow-xs'
-                                                                            : 'bg-[#EBF5FA] text-[#123B5D] border-blue-100/70'
+                                                                            ? 'bg-white dark:bg-[#071336] text-[#1674D1] dark:text-sky-300 border-blue-200 dark:border-sky-800/40 shadow-xs'
+                                                                            : 'bg-[#EBF5FA] dark:bg-[#0B1E48] text-[#123B5D] dark:text-[#38BDF8] border-blue-100/70 dark:border-white/10'
                                                                     }`}
                                                                 >
                                                                     {companyInitial}
@@ -1304,7 +1355,7 @@ export default function AiAssistantIndex({
 
                                                             <div className="min-w-0 flex-1">
                                                                 <div className="flex flex-wrap items-center gap-2">
-                                                                    <h3 className="font-bold text-sm sm:text-base text-[#102B4B] group-hover:text-[#1674D1] transition">
+                                                                    <h3 className="font-bold text-sm sm:text-base text-[#102B4B] dark:text-white group-hover:text-[#1674D1] dark:group-hover:text-[#38BDF8] transition">
                                                                         {vacancy.title}
                                                                     </h3>
                                                                     <span
@@ -1312,6 +1363,17 @@ export default function AiAssistantIndex({
                                                                     >
                                                                         {vacancy.work_model}
                                                                     </span>
+                                                                    {vacancy.is_for_disability !== false ? (
+                                                                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                                                                            <CheckCircle2 className="h-2.5 w-2.5" />
+                                                                            Ramah Disabilitas
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                                                                            <Users className="h-2.5 w-2.5" />
+                                                                            Terbuka Umum
+                                                                        </span>
+                                                                    )}
                                                                     {isFavorited && (
                                                                         <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-700">
                                                                             <Bookmark className="h-2.5 w-2.5 fill-amber-500 text-amber-500" />
@@ -1331,9 +1393,9 @@ export default function AiAssistantIndex({
                                                                     </span>
                                                                 </div>
 
-                                                                {parseSkillList(vacancy.skills_required).length > 0 && (
+                                                                {parseSkillList(vacancy.skills_list || vacancy.skills_required).length > 0 && (
                                                                     <div className="mt-2 flex flex-wrap gap-1.5">
-                                                                        {parseSkillList(vacancy.skills_required).slice(0, 4).map((skill) => (
+                                                                        {parseSkillList(vacancy.skills_list || vacancy.skills_required).slice(0, 4).map((skill) => (
                                                                             <span
                                                                                 key={skill}
                                                                                 className="rounded-lg bg-slate-100/80 px-2 py-0.5 text-[10px] font-medium text-slate-600"
@@ -1341,9 +1403,9 @@ export default function AiAssistantIndex({
                                                                                 {skill}
                                                                             </span>
                                                                         ))}
-                                                                        {parseSkillList(vacancy.skills_required).length > 4 && (
+                                                                        {parseSkillList(vacancy.skills_list || vacancy.skills_required).length > 4 && (
                                                                             <span className="text-[10px] text-slate-400 self-center">
-                                                                                +{parseSkillList(vacancy.skills_required).length - 4} lainnya
+                                                                                +{parseSkillList(vacancy.skills_list || vacancy.skills_required).length - 4} lainnya
                                                                             </span>
                                                                         )}
                                                                     </div>
@@ -1563,18 +1625,18 @@ export default function AiAssistantIndex({
                                     {currentMatch && (
                                         <>
                                             <section className="grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.8fr)]">
-                                            <div className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm sm:p-6">
-                                                <div className="flex flex-col gap-5 border-b border-[#EDF3F7] pb-5 sm:flex-row sm:items-center sm:justify-between">
+                                            <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6">
+                                                <div className="flex flex-col gap-5 border-b border-[#EDF3F7] dark:border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
                                                     <div>
-                                                        <p className="text-xs font-semibold text-[#1674D1]">
+                                                        <p className="text-xs font-semibold text-[#1674D1] dark:text-sky-400">
                                                             Hasil analisis
                                                             profil
                                                         </p>
-                                                        <h2 className="mt-1 text-2xl font-extrabold text-[#102B4B]">
+                                                        <h2 className="mt-1 text-2xl font-extrabold text-[#102B4B] dark:text-white">
                                                             {resultVacancy?.title ??
                                                                 'Lowongan terpilih'}
                                                         </h2>
-                                                        <p className="mt-1 text-sm text-slate-500">
+                                                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                                             {
                                                                 resultVacancy
                                                                     ?.company_profile
@@ -1672,11 +1734,11 @@ export default function AiAssistantIndex({
                                                     </Link>
                                                 )}
                                             </div>
-                                            <aside className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm">
-                                                <h2 className="text-lg font-extrabold text-[#102B4B]">
+                                            <aside className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm">
+                                                <h2 className="text-lg font-extrabold text-[#102B4B] dark:text-white">
                                                     Alasan kecocokan
                                                 </h2>
-                                                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                                                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                                                     Analisis mempertimbangkan
                                                     kompetensi dan kebutuhan
                                                     aksesibilitas yang tersedia
@@ -1727,13 +1789,13 @@ export default function AiAssistantIndex({
                                     </>
                                     )}
 
-                                    <section className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm sm:p-6">
+                                    <section className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6">
                                         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                                             <div>
-                                                <h2 className="text-lg font-extrabold text-[#102B4B]">
+                                                <h2 className="text-lg font-extrabold text-[#102B4B] dark:text-white">
                                                     Riwayat pencocokan
                                                 </h2>
-                                                <p className="mt-0.5 text-xs text-slate-500">
+                                                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                                     3 riwayat pencocokan terakhir (real-time).
                                                 </p>
                                             </div>
@@ -1853,13 +1915,13 @@ export default function AiAssistantIndex({
                             {activeTab === 'cvReview' && (
                                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.65fr)]">
                                     <section className="space-y-6">
-                                        <div className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm sm:p-6">
+                                        <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6">
                                             <div className="flex items-start justify-between gap-4">
                                                 <div>
-                                                    <h2 className="text-xl font-extrabold text-[#102B4B]">
+                                                    <h2 className="text-xl font-extrabold text-[#102B4B] dark:text-white">
                                                         Analisis CV
                                                     </h2>
-                                                    <p className="mt-1 text-sm text-slate-600">
+                                                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                                                         Pilih CV profil atau
                                                         unggah file baru untuk
                                                         analisis ATS sementara.
@@ -1872,12 +1934,12 @@ export default function AiAssistantIndex({
                                                 className="mt-6 space-y-4"
                                             >
                                                 <fieldset>
-                                                    <legend className="text-sm font-bold text-[#102B4B]">
+                                                    <legend className="text-sm font-bold text-[#102B4B] dark:text-white">
                                                         Sumber CV
                                                     </legend>
                                                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                                                         <label
-                                                            className={`cursor-pointer rounded-xl border p-4 ${cvSource === 'profile' ? 'border-[#15527E] bg-[#F3FAFF] ring-2 ring-[#CFE6F7]' : 'border-[#DCEAF2] bg-white'}`}
+                                                            className={`cursor-pointer rounded-xl border p-4 ${cvSource === 'profile' ? 'border-[#15527E] dark:border-sky-500 bg-[#F3FAFF] dark:bg-sky-950/40 ring-2 ring-[#CFE6F7] dark:ring-sky-800/40' : 'border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336]'}`}
                                                         >
                                                             <input
                                                                 type="radio"
@@ -1894,19 +1956,19 @@ export default function AiAssistantIndex({
                                                                 }
                                                                 className="sr-only"
                                                             />
-                                                            <span className="flex items-center gap-2 text-sm font-bold text-[#102B4B]">
-                                                                <FileText className="h-4 w-4 text-[#1674D1]" />
+                                                            <span className="flex items-center gap-2 text-sm font-bold text-[#102B4B] dark:text-white">
+                                                                <FileText className="h-4 w-4 text-[#1674D1] dark:text-sky-400" />
                                                                 Gunakan CV dari
                                                                 profil
                                                             </span>
-                                                            <span className="mt-1 block text-xs text-slate-500">
+                                                            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
                                                                 {profileCv.has_cv
                                                                     ? profileCv.name
                                                                     : 'Belum ada CV di profil'}
                                                             </span>
                                                         </label>
                                                         <label
-                                                            className={`cursor-pointer rounded-xl border p-4 ${cvSource === 'upload' ? 'border-[#15527E] bg-[#F3FAFF] ring-2 ring-[#CFE6F7]' : 'border-[#DCEAF2] bg-white'}`}
+                                                            className={`cursor-pointer rounded-xl border p-4 ${cvSource === 'upload' ? 'border-[#15527E] dark:border-sky-500 bg-[#F3FAFF] dark:bg-sky-950/40 ring-2 ring-[#CFE6F7] dark:ring-sky-800/40' : 'border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336]'}`}
                                                         >
                                                             <input
                                                                 type="radio"
@@ -2079,17 +2141,17 @@ export default function AiAssistantIndex({
                                                         : 'Baru saja dianalisis';
                                                 return (
                                                     <div className="space-y-4">
-                                                        <div className="flex items-center justify-between rounded-xl border border-[#DCEAF2] bg-white px-4 py-3 shadow-sm">
+                                                        <div className="flex items-center justify-between rounded-xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] px-4 py-3 shadow-sm">
                                                             <div className="flex min-w-0 items-center gap-3">
-                                                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#1674D1]">
+                                                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] dark:bg-white/10 text-[#1674D1] dark:text-sky-400">
                                                                     <FileText className="h-6 w-6" />
                                                                 </div>
                                                                 <div className="min-w-0">
-                                                                    <p className="truncate text-sm font-bold text-[#102B4B]">
+                                                                    <p className="truncate text-sm font-bold text-[#102B4B] dark:text-white">
                                                                         {fileName ||
                                                                             'CV yang dianalisis'}
                                                                     </p>
-                                                                    <p className="mt-1 text-xs text-slate-500">
+                                                                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                                                         Terakhir
                                                                         dianalisis{' '}
                                                                         {
@@ -2108,26 +2170,26 @@ export default function AiAssistantIndex({
                                                                         'upload',
                                                                     );
                                                                 }}
-                                                                className="hidden min-h-10 shrink-0 items-center gap-2 rounded-lg border border-[#1674D1] px-3 text-sm font-bold text-[#1674D1] hover:bg-[#F2F8FF] sm:inline-flex"
+                                                                className="hidden min-h-10 shrink-0 items-center gap-2 rounded-lg border border-[#1674D1] dark:border-sky-500/40 px-3 text-sm font-bold text-[#1674D1] dark:text-sky-300 hover:bg-[#F2F8FF] dark:hover:bg-white/10 sm:inline-flex"
                                                             >
                                                                 <Upload className="h-4 w-4" />
                                                                 Unggah CV baru
                                                             </button>
                                                         </div>
 
-                                                        <div className="rounded-xl border border-[#DCEAF2] bg-[#F1F8FF] p-4 sm:p-5">
+                                                        <div className="rounded-xl border border-[#DCEAF2] dark:border-white/10 bg-[#F1F8FF] dark:bg-[#050E2E] p-4 sm:p-5">
                                                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                                                                <FileText className="h-8 w-8 shrink-0 text-[#1674D1]" />
+                                                                <FileText className="h-8 w-8 shrink-0 text-[#1674D1] dark:text-sky-400" />
                                                                 <div className="min-w-0 flex-1">
                                                                     <div className="flex items-center gap-2">
-                                                                        <h3 className="text-base font-extrabold text-[#102B4B]">
+                                                                        <h3 className="text-base font-extrabold text-[#102B4B] dark:text-white">
                                                                             Gunakan Template CV ATS
                                                                         </h3>
-                                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E8F4FD] text-[#0F4C81]">
+                                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E8F4FD] dark:bg-sky-950/50 text-[#0F4C81] dark:text-sky-300">
                                                                             4 Pilihan Tema
                                                                         </span>
                                                                     </div>
-                                                                    <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
+                                                                    <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                                                                         Belum punya CV yang ATS-friendly? Gunakan 4 pilihan template teruji (Harvard, Minimalist, Executive, Compact) siap pakai dalam Word (.doc) atau cetak langsung ke PDF.
                                                                     </p>
                                                                 </div>
@@ -2142,8 +2204,8 @@ export default function AiAssistantIndex({
                                                             </div>
                                                         </div>
 
-                                                        <div className="overflow-x-auto rounded-xl border border-[#DCEAF2] bg-white shadow-sm">
-                                                            <div className="flex min-w-[600px] border-b border-[#EDF3F7] px-2 sm:px-4">
+                                                        <div className="overflow-x-auto rounded-xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] shadow-sm">
+                                                            <div className="flex min-w-[600px] border-b border-[#EDF3F7] dark:border-white/10 px-2 sm:px-4">
                                                                 {(
                                                                     [
                                                                         [
@@ -2182,7 +2244,7 @@ export default function AiAssistantIndex({
                                                                                     tab,
                                                                                 )
                                                                             }
-                                                                            className={`min-h-12 flex-1 border-b-2 px-2 text-xs font-bold transition sm:text-sm ${cvResultTab === tab ? 'border-[#1674D1] text-[#1674D1]' : 'border-transparent text-slate-600 hover:text-[#1674D1]'}`}
+                                                                            className={`min-h-12 flex-1 border-b-2 px-2 text-xs font-bold transition sm:text-sm ${cvResultTab === tab ? 'border-[#1674D1] text-[#1674D1] dark:text-sky-400' : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-[#1674D1] dark:hover:text-sky-300'}`}
                                                                         >
                                                                             {
                                                                                 label
@@ -2193,21 +2255,21 @@ export default function AiAssistantIndex({
                                                             </div>
                                                         </div>
 
-                                                        <div className="rounded-xl border border-[#DCEAF2] bg-white p-4 shadow-sm sm:p-5">
+                                                        <div className="rounded-xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-4 shadow-sm sm:p-5">
                                                             {cvResultTab ===
                                                                 'summary' && (
                                                                 <>
-                                                                    <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#102B4B]">
-                                                                        <FileText className="h-5 w-5 text-[#1674D1]" />
+                                                                    <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#102B4B] dark:text-white">
+                                                                        <FileText className="h-5 w-5 text-[#1674D1] dark:text-sky-400" />
                                                                         Ringkasan
                                                                         Analisis
                                                                     </h3>
-                                                                    <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                                                                    <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                                                                         {cvResult.summary ||
                                                                             'Ringkasan analisis belum tersedia.'}
                                                                     </p>
                                                                     <div className="mt-6">
-                                                                        <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#102B4B]">
+                                                                        <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#102B4B] dark:text-white">
                                                                             <CheckCircle2 className="h-5 w-5 text-[#12B981]" />
                                                                             Kekuatan
                                                                             Utama
@@ -2466,8 +2528,8 @@ export default function AiAssistantIndex({
                                     <aside className="h-fit space-y-4">
                                         {cvResult ? (
                                             <>
-                                                <div className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm">
-                                                    <h2 className="text-lg font-extrabold text-[#102B4B]">
+                                                <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm">
+                                                    <h2 className="text-lg font-extrabold text-[#102B4B] dark:text-white">
                                                         Skor CV kamu
                                                     </h2>
                                                     <div className="mt-4 flex items-center gap-4">
@@ -2478,7 +2540,7 @@ export default function AiAssistantIndex({
                                                             label="Skor"
                                                         />
                                                         <div className="min-w-0">
-                                                            <p className="text-sm font-bold text-[#079669]">
+                                                            <p className="text-sm font-bold text-[#079669] dark:text-emerald-400">
                                                                 {(() => {
                                                                     const score =
                                                                         clampScore(
@@ -2496,15 +2558,15 @@ export default function AiAssistantIndex({
                                                                             : 'CV perlu ditingkatkan';
                                                                 })()}
                                                             </p>
-                                                            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                                                            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                                                                 {cvResult.summary ||
                                                                     'Ringkasan analisis belum tersedia.'}
                                                             </p>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm">
-                                                    <h2 className="text-lg font-extrabold text-[#102B4B]">
+                                                <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm">
+                                                    <h2 className="text-lg font-extrabold text-[#102B4B] dark:text-white">
                                                         Penilaian per Kategori
                                                     </h2>
                                                     <div className="mt-4 space-y-3">
@@ -2558,8 +2620,8 @@ export default function AiAssistantIndex({
                                                         )}
                                                     </div>
                                                 </div>
-                                                <div className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm">
-                                                    <h2 className="text-lg font-extrabold text-[#102B4B]">
+                                                <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm">
+                                                    <h2 className="text-lg font-extrabold text-[#102B4B] dark:text-white">
                                                         Kata Kunci yang
                                                         Disarankan
                                                     </h2>
@@ -2586,8 +2648,8 @@ export default function AiAssistantIndex({
                                                         </p>
                                                     )}
                                                 </div>
-                                                <div className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm">
-                                                    <h2 className="text-lg font-extrabold text-[#102B4B]">
+                                                <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm">
+                                                    <h2 className="text-lg font-extrabold text-[#102B4B] dark:text-white">
                                                         Rekomendasi Tindak
                                                         Lanjut
                                                     </h2>
@@ -2598,7 +2660,7 @@ export default function AiAssistantIndex({
                                                         ).map((item, index) => (
                                                             <li
                                                                 key={`${item}-${index}`}
-                                                                className="flex items-start gap-2 text-sm leading-relaxed text-slate-600"
+                                                                className="flex items-start gap-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
                                                             >
                                                                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1674D1] text-xs font-bold text-white">
                                                                     {index + 1}
@@ -2615,11 +2677,11 @@ export default function AiAssistantIndex({
                                             </>
                                         ) : (
                                             <>
-                                                <div className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm">
-                                                    <h2 className="text-lg font-extrabold text-[#102B4B]">
+                                                <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm">
+                                                    <h2 className="text-lg font-extrabold text-[#102B4B] dark:text-white">
                                                         Sebelum mulai
                                                     </h2>
-                                                    <ul className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
+                                                    <ul className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                                                         <li className="flex gap-2">
                                                             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#12B981]" />
                                                             Gunakan teks CV terbaru.
@@ -2646,13 +2708,13 @@ export default function AiAssistantIndex({
                             )}
                             {activeTab === 'history' && (
                                 <section className="space-y-6">
-                                    <div className="rounded-2xl border border-[#DCEAF2] bg-white p-5 shadow-sm sm:p-6">
+                                    <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6">
                                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                             <div>
-                                                <h2 className="text-xl font-extrabold text-[#102B4B]">
+                                                <h2 className="text-xl font-extrabold text-[#102B4B] dark:text-white">
                                                     Riwayat Analisis AI
                                                 </h2>
-                                                <p className="mt-1 text-sm text-slate-500">
+                                                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                                     Snapshot tetap tersedia
                                                     untuk dibuka kembali atau
                                                     dibandingkan.

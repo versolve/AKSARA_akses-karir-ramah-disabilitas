@@ -109,10 +109,7 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1 class="logo-text">Profabel</h1>
-            <div class="logo-sub">Platform Karir & Rekrutmen Inklusif Ramah Disabilitas</div>
-        </div>
+        @include('emails.partials.header')
 
         <div class="content">
             <div>
@@ -140,10 +137,7 @@
             </div>
         </div>
 
-        <div class="footer">
-            <p style="margin: 0 0 6px 0;">Email pemberitahuan ini dikirimkan secara otomatis oleh sistem resmi <strong>Profabel</strong>.</p>
-            <p style="margin: 0;">&copy; {{ date('Y') }} Profabel. Hak cipta dilindungi.</p>
-        </div>
+        @include('emails.partials.footer')
     </div>
 </body>
 </html>

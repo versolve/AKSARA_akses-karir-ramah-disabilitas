@@ -2,8 +2,12 @@ import { useState, type ReactElement } from 'react';
 import CompanyLayout from '@/layouts/company-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import { ApplicationChatModal } from '@/components/chat/ApplicationChatModal';
+import { TableRowsSkeleton } from '@/components/ui/page-skeletons';
+import { useNavigationLoading } from '@/hooks/use-navigation-loading';
 import {
+    Accessibility,
     ArrowRight,
+    Award,
     Briefcase,
     Calendar,
     Check,
@@ -12,6 +16,7 @@ import {
     ChevronRight,
     Clock,
     Download,
+    ExternalLink,
     Eye,
     FileCheck,
     FileSearch,
@@ -19,19 +24,22 @@ import {
     Filter,
     GraduationCap,
     Handshake,
+    Kanban,
     Layers,
-    LayoutGrid,
+    LayoutList,
     Mail,
     MapPin,
     MessageSquare,
     MoreHorizontal,
     Phone,
     RefreshCw,
+    RotateCcw,
     Search,
     Send,
     User,
     UserCheck,
     Users,
+    Video,
     X,
     XCircle,
 } from 'lucide-react';
@@ -66,11 +74,21 @@ interface ApplicationCandidate {
     accommodations: string[];
     bio: string;
     skills: string[];
+    current_job_title?: string | null;
+    experience?: string | null;
+    work_experiences?: Array<Record<string, any>>;
+    educations?: Array<Record<string, any>>;
+    projects?: Array<Record<string, any>>;
+    certifications?: Array<Record<string, any>>;
+    linkedin_url?: string | null;
+    portfolio_url?: string | null;
+    profile_completed_percentage?: number | null;
 }
 
 interface ApplicationItem {
     id: number;
     status: 'submitted' | 'reviewed' | 'interview' | 'hired' | 'rejected' | 'withdrawn';
+    stage_key?: 'submitted' | 'screening' | 'assessment' | 'interview' | 'offering' | 'hired' | 'rejected';
     status_label: string;
     status_color: string;
     stage_label: string;
@@ -151,22 +169,39 @@ export default function CompanyApplicationsIndex({
     // Filters state
     const [search, setSearch] = useState<string>(filters?.search || '');
     const [vacancyFilter, setVacancyFilter] = useState<string>(filters?.vacancy || 'all');
-    const [statusFilter, setStatusFilter] = useState<string>(filters?.status || 'all');
     const [disabilityFilter, setDisabilityFilter] = useState<string>(filters?.disability || 'all');
     const [stageFilter, setStageFilter] = useState<string>(filters?.stage || 'all');
-    const [decisionFilter, setDecisionFilter] = useState<string>(filters?.decision || 'all');
     const [dateFilter, setDateFilter] = useState<string>(filters?.date_range || 'all');
 
-    // Selection & Drawer state
+    // View & Drawer state
+    const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
     const [selectedIds, setSelectedIds] = useState<number[]>([]);
     const [selectedApp, setSelectedApp] = useState<ApplicationItem | null>(null);
     const [drawerTab, setDrawerTab] = useState<'detail' | 'documents' | 'timeline'>('detail');
 
-    // Modals state
-    const [statusModalApp, setStatusModalApp] = useState<ApplicationItem | null>(null);
-    const [newStatus, setNewStatus] = useState<string>('reviewed');
-    const [newStatusNotes, setNewStatusNotes] = useState<string>('');
+    // Guided Flow Modals state (Action-Driven Pipeline)
+    type FlowActionType = 'screening' | 'assessment' | 'offering' | 'hire' | 'reopen';
+    const [flowModal, setFlowModal] = useState<{ app: ApplicationItem; action: FlowActionType } | null>(null);
+    const [flowNotes, setFlowNotes] = useState<string>('');
     const [isUpdatingStatus, setIsUpdatingStatus] = useState<boolean>(false);
+    const [sendEmailNotif, setSendEmailNotif] = useState<boolean>(true);
+    const [emailExtraNote, setEmailExtraNote] = useState<string>('');
+    const [showInlineCv, setShowInlineCv] = useState<boolean>(false);
+
+    // Structured Interview Schedule Modal
+    const [interviewModalApp, setInterviewModalApp] = useState<ApplicationItem | null>(null);
+    const [ivDate, setIvDate] = useState<string>('');
+    const [ivTime, setIvTime] = useState<string>('10:00');
+    const [ivMode, setIvMode] = useState<'online' | 'onsite'>('online');
+    const [ivLocation, setIvLocation] = useState<string>('');
+    const [ivNeedJbi, setIvNeedJbi] = useState<boolean>(false);
+    const [ivIncludeAssessment, setIvIncludeAssessment] = useState<boolean>(false);
+    const [ivAssessmentNote, setIvAssessmentNote] = useState<string>('');
+    const [ivExtraNotes, setIvExtraNotes] = useState<string>('');
+
+    // Reject Modal with Empathetic Presets
+    const [rejectModalApp, setRejectModalApp] = useState<ApplicationItem | null>(null);
+    const [rejectNotes, setRejectNotes] = useState<string>('');
 
     const [notifyModalApp, setNotifyModalApp] = useState<ApplicationItem | null>(null);
     const [notifyMessage, setNotifyMessage] = useState<string>('');
@@ -174,6 +209,8 @@ export default function CompanyApplicationsIndex({
 
     const [chatModal, setChatModal] = useState<{ id: number; name: string } | null>(null);
     const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+
+    const isFilteringApps = useNavigationLoading({ pathPrefix: '/company/applications' });
 
     // Avatar image error fallback tracking
     const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
@@ -188,10 +225,8 @@ export default function CompanyApplicationsIndex({
             tab: activeTab,
             search: search || undefined,
             vacancy: vacancyFilter !== 'all' ? vacancyFilter : undefined,
-            status: statusFilter !== 'all' ? statusFilter : undefined,
             disability: disabilityFilter !== 'all' ? disabilityFilter : undefined,
             stage: stageFilter !== 'all' ? stageFilter : undefined,
-            decision: decisionFilter !== 'all' ? decisionFilter : undefined,
             date_range: dateFilter !== 'all' ? dateFilter : undefined,
             ...overrides,
         };
@@ -202,21 +237,32 @@ export default function CompanyApplicationsIndex({
         });
     };
 
-    // Tab Change handler
+    // Interactive KPI Card filter handler (clicking an active card resets to 'all')
     const handleTabChange = (newTab: 'all' | 'need_review' | 'in_process' | 'decided'): void => {
-        applyFilters({ tab: newTab });
+        const nextTab = newTab !== 'all' && activeTab === newTab ? 'all' : newTab;
+        setStageFilter('all');
+        if (nextTab !== 'all' && viewMode === 'kanban') {
+            setViewMode('table');
+        }
+        applyFilters({ tab: nextTab, stage: undefined });
+    };
+
+    const handleViewModeChange = (mode: 'table' | 'kanban'): void => {
+        setViewMode(mode);
+        if (mode === 'kanban' && (activeTab !== 'all' || stageFilter !== 'all')) {
+            setStageFilter('all');
+            applyFilters({ tab: 'all', stage: undefined });
+        }
     };
 
     // Reset Filter Function
     const handleResetFilters = (): void => {
         setSearch('');
         setVacancyFilter('all');
-        setStatusFilter('all');
         setDisabilityFilter('all');
         setStageFilter('all');
-        setDecisionFilter('all');
         setDateFilter('all');
-        router.get('/company/applications', { tab: activeTab }, { preserveState: true, preserveScroll: true });
+        router.get('/company/applications', { tab: 'all' }, { preserveState: true, preserveScroll: true });
     };
 
     // Checkbox toggles
@@ -237,31 +283,220 @@ export default function CompanyApplicationsIndex({
         }
     };
 
-    // Handle Status Update
-    const submitStatusUpdate = (e: React.FormEvent): void => {
-        e.preventDefault();
-        if (!statusModalApp) return;
+    // Pipeline Stage Helpers (Action-Driven Flow)
+    const getStageKey = (app: ApplicationItem): NonNullable<ApplicationItem['stage_key']> => {
+        if (app.stage_key) return app.stage_key;
+        const notesLower = (app.status_notes || '').toLowerCase();
+        if (app.status === 'submitted') return 'submitted';
+        if (app.status === 'reviewed') {
+            return notesLower.includes('asesmen') || notesLower.includes('tes') ? 'assessment' : 'screening';
+        }
+        if (app.status === 'interview') {
+            return notesLower.includes('penawaran') || notesLower.includes('offering') ? 'offering' : 'interview';
+        }
+        if (app.status === 'hired') return 'hired';
+        return 'rejected';
+    };
 
+    const getPrimaryFlowConfig = (
+        app: ApplicationItem
+    ): {
+        label: string;
+        kind: 'flow' | 'interview';
+        action?: 'screening' | 'assessment' | 'offering' | 'hire' | 'reopen';
+        buttonClass: string;
+    } | null => {
+        const stage = getStageKey(app);
+        switch (stage) {
+            case 'submitted':
+                return {
+                    label: 'Lolos Screening',
+                    kind: 'flow',
+                    action: 'screening',
+                    buttonClass: 'bg-[#1769E0] hover:bg-[#1258c2] text-white',
+                };
+            case 'screening':
+            case 'assessment':
+                return {
+                    label: 'Jadwalkan Wawancara',
+                    kind: 'interview',
+                    buttonClass: 'bg-purple-600 hover:bg-purple-700 text-white',
+                };
+            case 'interview':
+            case 'offering':
+                return {
+                    label: 'Terima Kandidat',
+                    kind: 'flow',
+                    action: 'hire',
+                    buttonClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+                };
+            default:
+                return null;
+        }
+    };
+
+    const FLOW_META: Record<
+        'screening' | 'assessment' | 'offering' | 'hire' | 'reopen',
+        {
+            title: string;
+            fromLabel: string;
+            toLabel: string;
+            targetStatus: 'submitted' | 'reviewed' | 'interview' | 'hired';
+            defaultNote: string;
+            presets: string[];
+            confirmLabel: string;
+            btnClass: string;
+        }
+    > = {
+        screening: {
+            title: 'Loloskan ke Tahap Seleksi',
+            fromLabel: 'Baru Masuk',
+            toLabel: 'Seleksi Administrasi',
+            targetStatus: 'reviewed',
+            defaultNote: 'Berkas lamaran & CV memenuhi kualifikasi awal, lanjut ke peninjauan tim HR.',
+            presets: [
+                'Berkas lamaran & CV memenuhi kualifikasi awal, lanjut ke peninjauan tim HR.',
+                'Profil dan pengalaman relevan dengan kebutuhan posisi, masuk tahap screening.',
+            ],
+            confirmLabel: 'Loloskan Screening →',
+            btnClass: 'bg-[#1769E0] hover:bg-[#1258c2] text-white',
+        },
+        assessment: {
+            title: 'Kirim Tes Kemampuan / Asesmen',
+            fromLabel: 'Seleksi Administrasi',
+            toLabel: 'Tes Kemampuan (Asesmen)',
+            targetStatus: 'reviewed',
+            defaultNote: 'Kandidat diundang mengikuti tes kemampuan / asesmen teknis sesuai panduan terlampir.',
+            presets: [
+                'Kandidat diundang mengikuti tes kemampuan / asesmen teknis sesuai panduan terlampir.',
+                'Silakan selesaikan studi kasus asesmen dalam 3 hari kerja dan kirimkan melalui fitur Pesan.',
+            ],
+            confirmLabel: 'Kirim ke Tahap Tes →',
+            btnClass: 'bg-amber-600 hover:bg-amber-700 text-white',
+        },
+        offering: {
+            title: 'Kirim Penawaran Kerja (Offering)',
+            fromLabel: 'Wawancara',
+            toLabel: 'Penawaran Kerja (Offering)',
+            targetStatus: 'interview',
+            defaultNote: 'Selamat! Anda lolos wawancara dan kami mengirimkan surat penawaran kerja (offering) untuk posisi ini.',
+            presets: [
+                'Selamat! Anda lolos wawancara dan kami mengirimkan surat penawaran kerja (offering) untuk posisi ini.',
+                'Detail kompensasi dan jadwal mulai kerja penawaran telah dikirimkan melalui pesan/email.',
+            ],
+            confirmLabel: 'Kirim Penawaran →',
+            btnClass: 'bg-cyan-600 hover:bg-cyan-700 text-white',
+        },
+        hire: {
+            title: 'Terima Kandidat (Lulus Seleksi)',
+            fromLabel: 'Wawancara / Offering',
+            toLabel: 'Diterima (Lulus Seleksi)',
+            targetStatus: 'hired',
+            defaultNote: 'Selamat bergabung! Anda dinyatakan lulus seluruh tahapan seleksi. Tim HR akan segera menghubungi untuk onboarding.',
+            presets: [
+                'Selamat bergabung! Anda dinyatakan lulus seluruh tahapan seleksi. Tim HR akan segera menghubungi untuk onboarding.',
+                'Keputusan final: Diterima. Silakan pantau pesan masuk untuk proses tanda tangan kontrak dan persiapan kerja inklusif.',
+            ],
+            confirmLabel: 'Konfirmasi Terima Kandidat ✓',
+            btnClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+        },
+        reopen: {
+            title: 'Tinjau Ulang Lamaran',
+            fromLabel: 'Keputusan Final',
+            toLabel: 'Seleksi Administrasi',
+            targetStatus: 'reviewed',
+            defaultNote: 'Lamaran dibuka kembali untuk peninjauan ulang oleh tim HR.',
+            presets: ['Lamaran dibuka kembali untuk peninjauan ulang oleh tim HR.'],
+            confirmLabel: 'Buka Kembali ke Seleksi',
+            btnClass: 'bg-[#1769E0] hover:bg-[#1258c2] text-white',
+        },
+    };
+
+    const openFlowAction = (
+        app: ApplicationItem,
+        action: 'screening' | 'assessment' | 'offering' | 'hire' | 'reopen',
+        preserveEmailOptions = false
+    ): void => {
+        setInterviewModalApp(null);
+        setRejectModalApp(null);
+        setFlowModal({ app, action });
+        setFlowNotes(FLOW_META[action].defaultNote);
+        if (!preserveEmailOptions) {
+            setSendEmailNotif(true);
+            setEmailExtraNote('');
+            setShowInlineCv(false);
+        }
+    };
+
+    const openInterviewModal = (app: ApplicationItem, preserveEmailOptions = false): void => {
+        setFlowModal(null);
+        setRejectModalApp(null);
+        setInterviewModalApp(app);
+        const tomorrow = new Date(Date.now() + 86400000 - new Date().getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 10);
+        setIvDate(tomorrow);
+        setIvTime('10:00');
+        setIvMode('online');
+        setIvLocation('');
+        setIvNeedJbi(false);
+        setIvIncludeAssessment(false);
+        setIvAssessmentNote('');
+        setIvExtraNotes('');
+        if (!preserveEmailOptions) {
+            setSendEmailNotif(true);
+            setEmailExtraNote('');
+            setShowInlineCv(false);
+        }
+    };
+
+    const openRejectModal = (app: ApplicationItem, preserveEmailOptions = false): void => {
+        setFlowModal(null);
+        setInterviewModalApp(null);
+        setRejectModalApp(app);
+        setRejectNotes('Terima kasih telah melamar. Saat ini profil Anda belum dapat kami lanjutkan karena kebutuhan kualifikasi posisi yang lebih spesifik.');
+        if (!preserveEmailOptions) {
+            setSendEmailNotif(true);
+            setEmailExtraNote('');
+            setShowInlineCv(false);
+        }
+    };
+
+    const closeWorkflowModal = (): void => {
+        setFlowModal(null);
+        setInterviewModalApp(null);
+        setRejectModalApp(null);
+    };
+
+    const executeStatusTransition = (
+        app: ApplicationItem,
+        targetStatus: string,
+        notes: string,
+        successMsg: string,
+        onDone: () => void
+    ): void => {
         setIsUpdatingStatus(true);
         router.patch(
-            `/company/applications/${statusModalApp.id}/status`,
+            `/company/applications/${app.id}/status`,
             {
-                status: newStatus,
-                status_notes: newStatusNotes,
+                status: targetStatus,
+                status_notes: notes,
+                send_email: sendEmailNotif,
+                email_note: sendEmailNotif && emailExtraNote.trim() ? emailExtraNote.trim() : null,
             },
             {
                 preserveScroll: true,
                 onSuccess: () => {
                     setIsUpdatingStatus(false);
-                    setStatusModalApp(null);
-                    setFeedbackMessage('Status lamaran berhasil diperbarui.');
-                    setTimeout(() => setFeedbackMessage(null), 3500);
+                    onDone();
+                    setFeedbackMessage(successMsg);
+                    setTimeout(() => setFeedbackMessage(null), 4000);
 
-                    if (selectedApp && selectedApp.id === statusModalApp.id) {
+                    if (selectedApp && selectedApp.id === app.id) {
                         setSelectedApp({
                             ...selectedApp,
-                            status: newStatus as any,
-                            status_notes: newStatusNotes || selectedApp.status_notes,
+                            status: targetStatus as any,
+                            status_notes: notes || selectedApp.status_notes,
                         });
                     }
                 },
@@ -269,6 +504,63 @@ export default function CompanyApplicationsIndex({
                     setIsUpdatingStatus(false);
                 },
             }
+        );
+    };
+
+    const submitFlowUpdate = (e: React.FormEvent): void => {
+        e.preventDefault();
+        if (!flowModal) return;
+        const meta = FLOW_META[flowModal.action];
+        executeStatusTransition(
+            flowModal.app,
+            meta.targetStatus,
+            flowNotes,
+            `${flowModal.app.candidate?.name || 'Kandidat'} berhasil dialirkan ke tahap: ${meta.toLabel}.`,
+            () => setFlowModal(null)
+        );
+    };
+
+    const submitInterviewInvite = (e: React.FormEvent): void => {
+        e.preventDefault();
+        if (!interviewModalApp) return;
+
+        const formattedDate = ivDate
+            ? new Date(ivDate).toLocaleDateString('id-ID', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+              })
+            : ivDate;
+        const modeText = ivMode === 'online' ? 'Online (Video Call)' : 'Tatap Muka di Kantor';
+        const parts = [
+            `Undangan Wawancara (${modeText}) pada ${formattedDate} pukul ${ivTime} WIB.`,
+            ivLocation.trim() ? `Lokasi / Tautan: ${ivLocation.trim()}.` : null,
+            ivIncludeAssessment
+                ? `Tes Kemampuan / Asesmen: ${ivAssessmentNote.trim() || 'Disertakan bersama tahapan wawancara.'}`
+                : null,
+            ivNeedJbi ? 'Akomodasi Inklusif: Tersedia dukungan Juru Bahasa Isyarat (JBI) & teks tertulis.' : null,
+            ivExtraNotes.trim() ? `Catatan: ${ivExtraNotes.trim()}` : null,
+        ].filter(Boolean);
+
+        executeStatusTransition(
+            interviewModalApp,
+            'interview',
+            parts.join(' '),
+            `Undangan wawancara untuk ${interviewModalApp.candidate?.name || 'Kandidat'} berhasil dijadwalkan.`,
+            () => setInterviewModalApp(null)
+        );
+    };
+
+    const submitRejectDecision = (e: React.FormEvent): void => {
+        e.preventDefault();
+        if (!rejectModalApp) return;
+        executeStatusTransition(
+            rejectModalApp,
+            'rejected',
+            rejectNotes,
+            `Keputusan untuk ${rejectModalApp.candidate?.name || 'Kandidat'} telah disimpan.`,
+            () => setRejectModalApp(null)
         );
     };
 
@@ -443,13 +735,52 @@ export default function CompanyApplicationsIndex({
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
                 {/* Header Title */}
-                <div>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#102B4B]">
-                        Lamaran Masuk
-                    </h1>
-                    <p className="mt-1 text-xs sm:text-sm text-slate-500 font-medium">
-                        Kelola dan pantau seluruh proses lamaran kandidat di perusahaan Anda.
-                    </p>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#102B4B]">
+                            Lamaran Masuk
+                        </h1>
+                        <p className="mt-1 text-xs sm:text-sm text-slate-500 font-medium">
+                            Proses seleksi lamaran kerja aktif per lowongan: tinjau CV, jadwalkan wawancara, kirim pesan, dan tentukan kelulusan.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                            <button
+                                type="button"
+                                onClick={() => handleViewModeChange('table')}
+                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                                    viewMode === 'table'
+                                        ? 'bg-white text-[#1769E0] shadow-xs'
+                                        : 'text-slate-500 hover:text-slate-800'
+                                }`}
+                            >
+                                <LayoutList className="h-3.5 w-3.5" />
+                                <span>Tabel</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleViewModeChange('kanban')}
+                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                                    viewMode === 'kanban'
+                                        ? 'bg-white text-[#1769E0] shadow-xs'
+                                        : 'text-slate-500 hover:text-slate-800'
+                                }`}
+                            >
+                                <Kanban className="h-3.5 w-3.5" />
+                                <span>Papan Alur</span>
+                            </button>
+                        </div>
+
+                        <Link
+                            href="/company/candidates"
+                            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-[#102B4B] shadow-xs hover:bg-slate-50 transition"
+                        >
+                            <Users className="h-4 w-4 text-[#1769E0]" />
+                            <span>Lihat Database Kandidat</span>
+                            <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Feedback Alert */}
@@ -469,22 +800,31 @@ export default function CompanyApplicationsIndex({
                     </div>
                 )}
 
-                {/* 4 Metric KPI Cards (Top Row) */}
+                {/* 4 Interactive KPI Filter Cards */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {/* Card 1: Semua Lamaran */}
                     <button
                         type="button"
                         onClick={() => handleTabChange('all')}
-                        className={`text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
+                        className={`group text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
                             activeTab === 'all'
                                 ? 'border-[#1769E0] bg-blue-50/20 ring-2 ring-[#1769E0]/20'
                                 : 'border-slate-100 bg-white hover:border-slate-200'
                         }`}
                     >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#1769E0]">
                                 <Users className="h-6 w-6" />
                             </div>
+                            <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
+                                    activeTab === 'all'
+                                        ? 'bg-[#1769E0] text-white'
+                                        : 'bg-slate-100 text-slate-400 opacity-0 group-hover:opacity-100'
+                                }`}
+                            >
+                                {activeTab === 'all' ? 'Filter Aktif' : 'Tampilkan Semua'}
+                            </span>
                         </div>
                         <div className="mt-3">
                             <p className="text-xs font-bold text-slate-500">Semua Lamaran</p>
@@ -501,16 +841,25 @@ export default function CompanyApplicationsIndex({
                     <button
                         type="button"
                         onClick={() => handleTabChange('need_review')}
-                        className={`text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
+                        className={`group text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
                             activeTab === 'need_review'
                                 ? 'border-amber-400 bg-amber-50/20 ring-2 ring-amber-400/20'
                                 : 'border-slate-100 bg-white hover:border-slate-200'
                         }`}
                     >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
                                 <FileSearch className="h-6 w-6" />
                             </div>
+                            <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
+                                    activeTab === 'need_review'
+                                        ? 'bg-amber-500 text-white'
+                                        : 'bg-slate-100 text-slate-500 opacity-0 group-hover:opacity-100'
+                                }`}
+                            >
+                                {activeTab === 'need_review' ? 'Filter Aktif' : 'Klik Filter'}
+                            </span>
                         </div>
                         <div className="mt-3">
                             <p className="text-xs font-bold text-slate-500">Perlu Ditinjau</p>
@@ -527,16 +876,25 @@ export default function CompanyApplicationsIndex({
                     <button
                         type="button"
                         onClick={() => handleTabChange('in_process')}
-                        className={`text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
+                        className={`group text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
                             activeTab === 'in_process'
                                 ? 'border-purple-400 bg-purple-50/20 ring-2 ring-purple-400/20'
                                 : 'border-slate-100 bg-white hover:border-slate-200'
                         }`}
                     >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
                                 <Layers className="h-6 w-6" />
                             </div>
+                            <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
+                                    activeTab === 'in_process'
+                                        ? 'bg-purple-600 text-white'
+                                        : 'bg-slate-100 text-slate-500 opacity-0 group-hover:opacity-100'
+                                }`}
+                            >
+                                {activeTab === 'in_process' ? 'Filter Aktif' : 'Klik Filter'}
+                            </span>
                         </div>
                         <div className="mt-3">
                             <p className="text-xs font-bold text-slate-500">Proses Seleksi</p>
@@ -553,16 +911,25 @@ export default function CompanyApplicationsIndex({
                     <button
                         type="button"
                         onClick={() => handleTabChange('decided')}
-                        className={`text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
+                        className={`group text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
                             activeTab === 'decided'
                                 ? 'border-emerald-400 bg-emerald-50/20 ring-2 ring-emerald-400/20'
                                 : 'border-slate-100 bg-white hover:border-slate-200'
                         }`}
                     >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                                 <CheckCircle2 className="h-6 w-6" />
                             </div>
+                            <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
+                                    activeTab === 'decided'
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-slate-100 text-slate-500 opacity-0 group-hover:opacity-100'
+                                }`}
+                            >
+                                {activeTab === 'decided' ? 'Filter Aktif' : 'Klik Filter'}
+                            </span>
                         </div>
                         <div className="mt-3">
                             <p className="text-xs font-bold text-slate-500">Keputusan Lamaran</p>
@@ -576,41 +943,11 @@ export default function CompanyApplicationsIndex({
                     </button>
                 </div>
 
-                {/* 4 Main Tabs Navigation */}
-                <div className="border-b border-slate-200">
-                    <nav className="flex space-x-8 overflow-x-auto">
-                        {[
-                            { id: 'all', label: 'Semua Lamaran', icon: LayoutGrid },
-                            { id: 'need_review', label: 'Perlu Ditinjau', icon: Clock },
-                            { id: 'in_process', label: 'Proses Seleksi', icon: Layers },
-                            { id: 'decided', label: 'Keputusan Lamaran', icon: CheckCircle2 },
-                        ].map((tab) => {
-                            const Icon = tab.icon;
-                            const isActive = activeTab === tab.id;
-                            return (
-                                <button
-                                    key={tab.id}
-                                    type="button"
-                                    onClick={() => handleTabChange(tab.id as any)}
-                                    className={`flex items-center gap-2 border-b-2 py-3.5 text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
-                                        isActive
-                                            ? 'border-[#1769E0] text-[#1769E0]'
-                                            : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
-                                    }`}
-                                >
-                                    <Icon className="h-4 w-4 shrink-0" />
-                                    <span>{tab.label}</span>
-                                </button>
-                            );
-                        })}
-                    </nav>
-                </div>
-
-                {/* Filter Controls Bar */}
+                {/* Unified Filter Controls Bar */}
                 <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                         {/* Search Input */}
-                        <div className="relative flex-1 min-w-[280px]">
+                        <div className="relative flex-1 min-w-[200px]">
                             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                             <input
                                 type="text"
@@ -624,8 +961,8 @@ export default function CompanyApplicationsIndex({
                             />
                         </div>
 
-                        {/* Dropdown Filters depending on active tab */}
-                        <div className="flex flex-wrap items-center gap-2">
+                        {/* Consistent Dropdown Filters */}
+                        <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
                             {/* Lowongan Dropdown */}
                             <select
                                 value={vacancyFilter}
@@ -633,7 +970,7 @@ export default function CompanyApplicationsIndex({
                                     setVacancyFilter(e.target.value);
                                     applyFilters({ vacancy: e.target.value });
                                 }}
-                                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
+                                className="h-10 max-w-[165px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
                             >
                                 <option value="all">Semua Lowongan</option>
                                 {vacancies?.map((v) => (
@@ -643,100 +980,65 @@ export default function CompanyApplicationsIndex({
                                 ))}
                             </select>
 
-                            {/* Tab 1: Semua Status */}
-                            {activeTab === 'all' && (
-                                <select
-                                    value={statusFilter}
-                                    onChange={(e) => {
-                                        setStatusFilter(e.target.value);
-                                        applyFilters({ status: e.target.value });
-                                    }}
-                                    className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
-                                >
-                                    <option value="all">Semua Status</option>
-                                    <option value="submitted">Perlu Ditinjau</option>
-                                    <option value="reviewed">Seleksi Administrasi</option>
-                                    <option value="interview">Wawancara</option>
-                                    <option value="hired">Diterima</option>
-                                    <option value="rejected">Ditolak</option>
-                                </select>
-                            )}
+                            {/* Unified Pipeline Stage Filter */}
+                            <select
+                                value={stageFilter}
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    setStageFilter(val);
+                                    if (val !== 'all' && viewMode === 'kanban') {
+                                        setViewMode('table');
+                                    }
+                                    applyFilters({ stage: val === 'all' ? undefined : val });
+                                }}
+                                className="h-10 max-w-[175px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
+                            >
+                                <option value="all">Semua Tahap</option>
+                                <option value="submitted">Baru Masuk (Perlu Ditinjau)</option>
+                                <option value="admin">Screening Administrasi</option>
+                                <option value="interview">Wawancara</option>
+                                <option value="offering">Penawaran Kerja (Offering)</option>
+                                <option value="hired">Diterima (Lulus)</option>
+                                <option value="rejected">Tidak Lolos</option>
+                            </select>
 
-                            {/* Tab 2 & 3: Disabilitas Filter */}
-                            {(activeTab === 'need_review' || activeTab === 'in_process') && (
-                                <select
-                                    value={disabilityFilter}
-                                    onChange={(e) => {
-                                        setDisabilityFilter(e.target.value);
-                                        applyFilters({ disability: e.target.value });
-                                    }}
-                                    className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
-                                >
-                                    <option value="all">Semua Disabilitas</option>
-                                    <option value="fisik">Disabilitas Fisik (Kursi Roda)</option>
-                                    <option value="rungu">Disabilitas Rungu / Wicara</option>
-                                    <option value="netra">Disabilitas Netra</option>
-                                    <option value="intelektual">Neurodivergent / Autisme</option>
-                                </select>
-                            )}
+                            {/* Disabilitas Filter */}
+                            <select
+                                value={disabilityFilter}
+                                onChange={(e) => {
+                                    setDisabilityFilter(e.target.value);
+                                    applyFilters({ disability: e.target.value });
+                                }}
+                                className="h-10 max-w-[165px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
+                            >
+                                <option value="all">Semua Disabilitas</option>
+                                <option value="fisik">Disabilitas Fisik (Kursi Roda)</option>
+                                <option value="rungu">Disabilitas Rungu / Wicara</option>
+                                <option value="netra">Disabilitas Netra</option>
+                                <option value="intelektual">Neurodivergent / Autisme</option>
+                            </select>
 
-                            {/* Tab 3: Tahap Seleksi Filter */}
-                            {activeTab === 'in_process' && (
-                                <select
-                                    value={stageFilter}
-                                    onChange={(e) => {
-                                        setStageFilter(e.target.value);
-                                        applyFilters({ stage: e.target.value });
-                                    }}
-                                    className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
-                                >
-                                    <option value="all">Semua Tahap Seleksi</option>
-                                    <option value="admin">Seleksi Administrasi</option>
-                                    <option value="assessment">Tes Kemampuan</option>
-                                    <option value="interview">Wawancara</option>
-                                    <option value="offering">Penawaran Kerja</option>
-                                </select>
-                            )}
-
-                            {/* Tab 4: Keputusan Filter */}
-                            {activeTab === 'decided' && (
-                                <select
-                                    value={decisionFilter}
-                                    onChange={(e) => {
-                                        setDecisionFilter(e.target.value);
-                                        applyFilters({ decision: e.target.value });
-                                    }}
-                                    className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
-                                >
-                                    <option value="all">Semua Keputusan</option>
-                                    <option value="hired">Diterima</option>
-                                    <option value="rejected">Ditolak</option>
-                                </select>
-                            )}
-
-                            {/* Date Filter (Tabs 1, 2, 4) */}
-                            {activeTab !== 'in_process' && (
-                                <select
-                                    value={dateFilter}
-                                    onChange={(e) => {
-                                        setDateFilter(e.target.value);
-                                        applyFilters({ date_range: e.target.value });
-                                    }}
-                                    className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
-                                >
-                                    <option value="all">Semua Tanggal</option>
-                                    <option value="7_days">7 Hari Terakhir</option>
-                                    <option value="30_days">30 Hari Terakhir</option>
-                                    <option value="this_month">Bulan Ini</option>
-                                </select>
-                            )}
+                            {/* Date Filter */}
+                            <select
+                                value={dateFilter}
+                                onChange={(e) => {
+                                    setDateFilter(e.target.value);
+                                    applyFilters({ date_range: e.target.value });
+                                }}
+                                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none shrink-0"
+                            >
+                                <option value="all">Semua Tanggal</option>
+                                <option value="7_days">7 Hari Terakhir</option>
+                                <option value="30_days">30 Hari Terakhir</option>
+                                <option value="this_month">Bulan Ini</option>
+                            </select>
 
                             {/* Reset Filter Button */}
                             <button
                                 type="button"
                                 onClick={handleResetFilters}
-                                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
-                                title="Reset Filter"
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer"
+                                title="Reset Semua Filter"
                             >
                                 <Filter className="h-4 w-4" />
                             </button>
@@ -744,7 +1046,153 @@ export default function CompanyApplicationsIndex({
                     </div>
                 </div>
 
-                {/* Table Card */}
+                {/* Kanban Pipeline Board View */}
+                {viewMode === 'kanban' ? (
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                        {[
+                            {
+                                id: 'submitted',
+                                title: '1. Baru Masuk',
+                                subtitle: 'Menunggu screening awal HR',
+                                badgeColor: 'bg-amber-100 text-amber-800',
+                                borderTop: 'border-t-amber-400',
+                                items: appList.filter((a) => a.status === 'submitted'),
+                            },
+                            {
+                                id: 'reviewed',
+                                title: '2. Screening Admin',
+                                subtitle: 'Peninjauan awal berkas pelamar',
+                                badgeColor: 'bg-blue-100 text-[#1769E0]',
+                                borderTop: 'border-t-[#1769E0]',
+                                items: appList.filter((a) => a.status === 'reviewed'),
+                            },
+                            {
+                                id: 'interview',
+                                title: '3. Wawancara & Offering',
+                                subtitle: 'Sesi wawancara, tes opsional & penawaran',
+                                badgeColor: 'bg-purple-100 text-purple-700',
+                                borderTop: 'border-t-purple-500',
+                                items: appList.filter((a) => a.status === 'interview'),
+                            },
+                            {
+                                id: 'decided',
+                                title: '4. Keputusan Akhir',
+                                subtitle: 'Diterima atau tidak lolos',
+                                badgeColor: 'bg-emerald-100 text-emerald-700',
+                                borderTop: 'border-t-emerald-500',
+                                items: appList.filter((a) => ['hired', 'rejected', 'withdrawn'].includes(a.status)),
+                            },
+                        ].map((col) => (
+                            <div
+                                key={col.id}
+                                className={`flex flex-col rounded-2xl border border-slate-200/80 border-t-4 ${col.borderTop} bg-slate-50/60 p-3.5 space-y-3 min-h-[340px]`}
+                            >
+                                <div className="flex items-start justify-between gap-2 px-1">
+                                    <div>
+                                        <h3 className="text-xs font-extrabold text-[#102B4B]">{col.title}</h3>
+                                        <p className="text-[11px] text-slate-500">{col.subtitle}</p>
+                                    </div>
+                                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${col.badgeColor}`}>
+                                        {col.items.length}
+                                    </span>
+                                </div>
+
+                                <div className="space-y-2.5 flex-1">
+                                    {col.items.length > 0 ? (
+                                        col.items.map((app) => {
+                                            const nextCfg = getPrimaryFlowConfig(app);
+                                            const stage = getStageKey(app);
+                                            return (
+                                                <div
+                                                    key={app.id}
+                                                    className="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-2xs hover:shadow-sm transition space-y-2.5"
+                                                >
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setSelectedApp(app);
+                                                                setDrawerTab('detail');
+                                                            }}
+                                                            className="text-left min-w-0 cursor-pointer group"
+                                                        >
+                                                            <p className="text-xs font-extrabold text-[#102B4B] group-hover:text-[#1769E0] truncate">
+                                                                {app.candidate?.name}
+                                                            </p>
+                                                            <p className="text-[11px] font-semibold text-slate-500 truncate">
+                                                                {app.vacancy?.title}
+                                                            </p>
+                                                        </button>
+                                                        <span className="text-[10px] font-medium text-slate-400 shrink-0">
+                                                            {app.applied_at}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${app.status_color}`}>
+                                                            {app.stage_badge || app.status_label}
+                                                        </span>
+                                                        {app.candidate?.disability_list?.length > 0 && (
+                                                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                                                <Accessibility className="h-2.5 w-2.5" />
+                                                                {app.candidate.disability_type}
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
+                                                        {nextCfg ? (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    nextCfg.kind === 'interview'
+                                                                        ? openInterviewModal(app)
+                                                                        : openFlowAction(app, nextCfg.action!)
+                                                                }
+                                                                className={`flex-1 inline-flex items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${nextCfg.buttonClass}`}
+                                                            >
+                                                                <span>{nextCfg.label}</span>
+                                                                <ArrowRight className="h-3 w-3" />
+                                                            </button>
+                                                        ) : (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setSelectedApp(app);
+                                                                    setDrawerTab('detail');
+                                                                }}
+                                                                className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                                                            >
+                                                                <Eye className="h-3 w-3" />
+                                                                <span>Lihat Ringkasan</span>
+                                                            </button>
+                                                        )}
+
+                                                        {stage !== 'hired' && stage !== 'rejected' && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openRejectModal(app)}
+                                                                className="rounded-lg border border-rose-200 bg-rose-50/70 px-2 py-1.5 text-[11px] font-bold text-rose-600 hover:bg-rose-100 transition cursor-pointer"
+                                                                title="Tidak Lolos"
+                                                            >
+                                                                <X className="h-3.5 w-3.5" />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    ) : (
+                                        <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-slate-200 text-[11px] font-semibold text-slate-400 text-center px-3">
+                                            Belum ada lamaran pada tahap ini
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                /* Table Card */
                 <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
@@ -795,11 +1243,14 @@ export default function CompanyApplicationsIndex({
                                         </>
                                     )}
 
-                                    <th className="py-3.5 px-3 w-20 text-center">Aksi</th>
+                                    <th className="py-3.5 px-3 min-w-[205px]">Langkah Berikutnya</th>
+                                    <th className="py-3.5 pl-2 pr-4 w-[92px] text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-xs">
-                                {appList.length > 0 ? (
+                                {isFilteringApps ? (
+                                    <TableRowsSkeleton rows={5} cols={7} hasAvatar />
+                                ) : appList.length > 0 ? (
                                     appList.map((app) => {
                                         const isSelected = selectedIds.includes(app.id);
                                         const hasAvatarImg = Boolean(app.candidate?.avatar) && !imgErrors[app.id];
@@ -829,6 +1280,8 @@ export default function CompanyApplicationsIndex({
                                                                 <img
                                                                     src={app.candidate.avatar!}
                                                                     alt={app.candidate.name}
+                                                                    loading="lazy"
+                                                                    decoding="async"
                                                                     className="h-full w-full object-cover"
                                                                     onError={() => handleImgError(app.id)}
                                                                 />
@@ -943,8 +1396,70 @@ export default function CompanyApplicationsIndex({
                                                     </>
                                                 )}
 
-                                                {/* Aksi Column */}
-                                                <td className="py-4 px-3 text-center">
+                                                {/* Langkah Berikutnya Column: Clean Workflow Step Only */}
+                                                <td className="py-4 px-3">
+                                                    <div className="flex items-center justify-between gap-2 w-[210px]">
+                                                        {(() => {
+                                                            const nextCfg = getPrimaryFlowConfig(app);
+                                                            const stage = getStageKey(app);
+                                                            if (!nextCfg) {
+                                                                return (
+                                                                    <>
+                                                                        <span
+                                                                            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold whitespace-nowrap ${
+                                                                                stage === 'hired'
+                                                                                    ? 'border border-emerald-200/80 bg-emerald-50 text-emerald-700'
+                                                                                    : 'border border-slate-200 bg-slate-100 text-slate-600'
+                                                                            }`}
+                                                                        >
+                                                                            {stage === 'hired' ? (
+                                                                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                                                                            ) : (
+                                                                                <XCircle className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                                                            )}
+                                                                            <span>Keputusan Final</span>
+                                                                        </span>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => openFlowAction(app, 'reopen')}
+                                                                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-[#1769E0] transition cursor-pointer"
+                                                                            title="Tinjau Ulang Keputusan"
+                                                                        >
+                                                                            <RotateCcw className="h-3.5 w-3.5" />
+                                                                        </button>
+                                                                    </>
+                                                                );
+                                                            }
+                                                            return (
+                                                                <>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            nextCfg.kind === 'interview'
+                                                                                ? openInterviewModal(app)
+                                                                                : openFlowAction(app, nextCfg.action!)
+                                                                        }
+                                                                        className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold shadow-2xs transition cursor-pointer whitespace-nowrap ${nextCfg.buttonClass}`}
+                                                                    >
+                                                                        <span>{nextCfg.label}</span>
+                                                                        <ArrowRight className="h-3 w-3" />
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => openRejectModal(app)}
+                                                                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 transition cursor-pointer"
+                                                                        title="Tidak Lolos"
+                                                                    >
+                                                                        <X className="h-3.5 w-3.5" />
+                                                                    </button>
+                                                                </>
+                                                            );
+                                                        })()}
+                                                    </div>
+                                                </td>
+
+                                                {/* Aksi Column: Eye (Detail Drawer) + Dropdown Menu */}
+                                                <td className="py-4 pl-2 pr-4">
                                                     <div className="flex items-center justify-center gap-1">
                                                         {/* Eye Button: Opens Detail Lamaran Drawer */}
                                                         <button
@@ -959,22 +1474,21 @@ export default function CompanyApplicationsIndex({
                                                             <Eye className="h-4 w-4" />
                                                         </button>
 
-                                                        {/* More Options Dropdown */}
+                                                        {/* More Options Dropdown (Contextual Sub-Steps & Tools) */}
                                                         <DropdownMenu>
                                                             <DropdownMenuTrigger asChild>
                                                                 <button
                                                                     type="button"
                                                                     className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
-                                                                    title="Opsi Lainnya"
+                                                                    title="Opsi Alur & Pesan"
                                                                 >
                                                                     <MoreHorizontal className="h-4 w-4" />
                                                                 </button>
                                                             </DropdownMenuTrigger>
                                                             <DropdownMenuContent
                                                                 align="end"
-                                                                className="w-52 rounded-2xl border border-slate-100 bg-white p-1.5 shadow-xl"
+                                                                className="w-56 rounded-2xl border border-slate-100 bg-white p-1.5 shadow-xl"
                                                             >
-                                                                {/* Opsi 1: Lihat Detail Lamaran */}
                                                                 <DropdownMenuItem
                                                                     onClick={() => {
                                                                         setSelectedApp(app);
@@ -986,20 +1500,26 @@ export default function CompanyApplicationsIndex({
                                                                     <span>Lihat Detail Lamaran</span>
                                                                 </DropdownMenuItem>
 
-                                                                {/* Opsi 2: Ubah Status Lamaran */}
-                                                                <DropdownMenuItem
-                                                                    onClick={() => {
-                                                                        setStatusModalApp(app);
-                                                                        setNewStatus(app.status);
-                                                                        setNewStatusNotes(app.status_notes || '');
-                                                                    }}
-                                                                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0] cursor-pointer"
-                                                                >
-                                                                    <RefreshCw className="h-4 w-4 text-amber-600" />
-                                                                    <span>Ubah Status Lamaran</span>
-                                                                </DropdownMenuItem>
+                                                                {getStageKey(app) === 'interview' && (
+                                                                    <DropdownMenuItem
+                                                                        onClick={() => openFlowAction(app, 'offering')}
+                                                                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-cyan-700 hover:bg-cyan-50 cursor-pointer"
+                                                                    >
+                                                                        <Handshake className="h-4 w-4 text-cyan-600" />
+                                                                        <span>Kirim Penawaran (Offering)</span>
+                                                                    </DropdownMenuItem>
+                                                                )}
 
-                                                                {/* Opsi 3: Kirim Notifikasi */}
+                                                                {(getStageKey(app) === 'hired' || getStageKey(app) === 'rejected') && (
+                                                                    <DropdownMenuItem
+                                                                        onClick={() => openFlowAction(app, 'reopen')}
+                                                                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                                                                    >
+                                                                        <RotateCcw className="h-4 w-4 text-slate-500" />
+                                                                        <span>Tinjau Ulang Keputusan</span>
+                                                                    </DropdownMenuItem>
+                                                                )}
+
                                                                 <DropdownMenuItem
                                                                     onClick={() => {
                                                                         setNotifyModalApp(app);
@@ -1011,7 +1531,6 @@ export default function CompanyApplicationsIndex({
                                                                     <span>Kirim Notifikasi</span>
                                                                 </DropdownMenuItem>
 
-                                                                {/* Opsi 4: Unduh CV */}
                                                                 {app.cv_url && (
                                                                     <DropdownMenuItem asChild>
                                                                         <a
@@ -1026,7 +1545,6 @@ export default function CompanyApplicationsIndex({
                                                                     </DropdownMenuItem>
                                                                 )}
 
-                                                                {/* Opsi 5: Pesan Kandidat */}
                                                                 <DropdownMenuItem
                                                                     onClick={() =>
                                                                         setChatModal({
@@ -1048,7 +1566,7 @@ export default function CompanyApplicationsIndex({
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={7} className="py-12 text-center">
+                                        <td colSpan={activeTab === 'in_process' || activeTab === 'decided' ? 9 : 8} className="py-12 text-center">
                                             <div className="flex flex-col items-center justify-center">
                                                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-[#1769E0]">
                                                     <FileSearch className="h-7 w-7" />
@@ -1119,6 +1637,7 @@ export default function CompanyApplicationsIndex({
                         ) : null}
                     </div>
                 </div>
+                )}
             </div>
 
             {/* DETAIL LAMARAN DRAWER (Slide-Over Panel - As shown in Reference Image 4) */}
@@ -1205,6 +1724,63 @@ export default function CompanyApplicationsIndex({
                                     )}
                                 </div>
                             </div>
+
+                            {/* Visual 4-Step Pipeline Stepper */}
+                            {(() => {
+                                const stage = getStageKey(selectedApp);
+                                const currentNum =
+                                    stage === 'submitted'
+                                        ? 1
+                                        : stage === 'screening' || stage === 'assessment'
+                                          ? 2
+                                          : stage === 'interview' || stage === 'offering'
+                                            ? 3
+                                            : 4;
+                                const isRejected = stage === 'rejected';
+                                const steps = [
+                                    { num: 1, label: 'Baru Masuk' },
+                                    { num: 2, label: 'Screening Admin' },
+                                    { num: 3, label: 'Wawancara' },
+                                    { num: 4, label: isRejected ? 'Ditolak' : 'Diterima' },
+                                ];
+                                return (
+                                    <div className="mt-4 grid grid-cols-4 gap-1.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-2.5">
+                                        {steps.map((s) => {
+                                            const done = s.num < currentNum || (s.num === 4 && stage === 'hired');
+                                            const active = s.num === currentNum && !done;
+                                            const rejectedStep = s.num === 4 && isRejected;
+                                            return (
+                                                <div key={s.num} className="flex flex-col items-center text-center gap-1">
+                                                    <span
+                                                        className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-black ${
+                                                            rejectedStep
+                                                                ? 'bg-rose-500 text-white'
+                                                                : done
+                                                                  ? 'bg-emerald-500 text-white'
+                                                                  : active
+                                                                    ? 'bg-[#1769E0] text-white ring-2 ring-blue-200'
+                                                                    : 'bg-slate-200 text-slate-500'
+                                                        }`}
+                                                    >
+                                                        {rejectedStep ? '✕' : done ? '✓' : s.num}
+                                                    </span>
+                                                    <span
+                                                        className={`text-[10px] font-bold leading-tight ${
+                                                            rejectedStep
+                                                                ? 'text-rose-600'
+                                                                : active || done
+                                                                  ? 'text-[#102B4B]'
+                                                                  : 'text-slate-400'
+                                                        }`}
+                                                    >
+                                                        {s.label}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                );
+                            })()}
 
                             {/* Drawer Sub-Tabs */}
                             <div className="mt-6 flex border-b border-slate-100">
@@ -1446,21 +2022,51 @@ export default function CompanyApplicationsIndex({
                             )}
                         </div>
 
-                        {/* Drawer Sticky Footer with Quick Actions */}
+                        {/* Drawer Sticky Footer with Action-Driven Pipeline Controls */}
                         <div className="p-4 border-t border-slate-100 bg-white shrink-0 flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setStatusModalApp(selectedApp);
-                                        setNewStatus(selectedApp.status);
-                                        setNewStatusNotes(selectedApp.status_notes || '');
-                                    }}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-600 transition shadow-sm cursor-pointer"
-                                >
-                                    <RefreshCw className="h-3.5 w-3.5" />
-                                    <span>Ubah Status</span>
-                                </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {(() => {
+                                    const nextCfg = getPrimaryFlowConfig(selectedApp);
+                                    const stage = getStageKey(selectedApp);
+                                    if (!nextCfg) {
+                                        return (
+                                            <button
+                                                type="button"
+                                                onClick={() => openFlowAction(selectedApp, 'reopen')}
+                                                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                                            >
+                                                <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
+                                                <span>Tinjau Ulang</span>
+                                            </button>
+                                        );
+                                    }
+                                    return (
+                                        <>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    nextCfg.kind === 'interview'
+                                                        ? openInterviewModal(selectedApp)
+                                                        : openFlowAction(selectedApp, nextCfg.action!)
+                                                }
+                                                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition shadow-sm cursor-pointer ${nextCfg.buttonClass}`}
+                                            >
+                                                <span>{nextCfg.label}</span>
+                                                <ArrowRight className="h-3.5 w-3.5" />
+                                            </button>
+                                            {stage !== 'hired' && stage !== 'rejected' && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openRejectModal(selectedApp)}
+                                                    className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100 transition cursor-pointer"
+                                                >
+                                                    <XCircle className="h-3.5 w-3.5" />
+                                                    <span>Tidak Lolos</span>
+                                                </button>
+                                            )}
+                                        </>
+                                    );
+                                })()}
                                 <button
                                     type="button"
                                     onClick={() =>
@@ -1469,7 +2075,7 @@ export default function CompanyApplicationsIndex({
                                             name: selectedApp.candidate?.name || 'Kandidat',
                                         })
                                     }
-                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-sm cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-sm cursor-pointer"
                                 >
                                     <MessageSquare className="h-3.5 w-3.5 text-[#1769E0]" />
                                     <span>Pesan</span>
@@ -1478,7 +2084,7 @@ export default function CompanyApplicationsIndex({
 
                             <Link
                                 href={`/company/candidates/${selectedApp.id}`}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1769E0] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition shadow-sm"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-[#1769E0] hover:bg-blue-100 transition"
                             >
                                 <span>Profil Penuh</span>
                                 <ArrowRight className="h-3.5 w-3.5" />
@@ -1488,80 +2094,852 @@ export default function CompanyApplicationsIndex({
                 </div>
             )}
 
-            {/* STATUS UPDATE MODAL */}
-            {statusModalApp && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in"
-                    onClick={() => setStatusModalApp(null)}
-                >
+            {/* UNIFIED LARGE CANDIDATE WORKFLOW & EMAIL WORKSPACE MODAL */}
+            {(() => {
+                const activeWorkflow = flowModal
+                    ? { kind: 'flow' as const, app: flowModal.app, action: flowModal.action }
+                    : interviewModalApp
+                    ? { kind: 'interview' as const, app: interviewModalApp }
+                    : rejectModalApp
+                    ? { kind: 'rejected' as const, app: rejectModalApp }
+                    : null;
+
+                if (!activeWorkflow) return null;
+
+                const wfApp = activeWorkflow.app;
+                const cand = wfApp.candidate;
+                const currentStageKey = getStageKey(wfApp);
+                const selectedWorkflowStepKey: 'screening' | 'interview' | 'offering' | 'decision' | 'reopen' =
+                    activeWorkflow.kind === 'interview'
+                        ? 'interview'
+                        : activeWorkflow.kind === 'rejected'
+                        ? 'decision'
+                        : activeWorkflow.action === 'hire'
+                        ? 'decision'
+                        : activeWorkflow.action === 'assessment'
+                        ? 'interview'
+                        : activeWorkflow.action;
+
+                const isStepCompleted = (key: 'screening' | 'interview' | 'offering' | 'decision'): boolean => {
+                    switch (currentStageKey) {
+                        case 'screening':
+                        case 'assessment':
+                            return key === 'screening';
+                        case 'interview':
+                            return key === 'screening' || key === 'interview';
+                        case 'offering':
+                            return key === 'screening' || key === 'interview' || key === 'offering';
+                        case 'hired':
+                        case 'rejected':
+                            return true;
+                        default:
+                            return false;
+                    }
+                };
+
+                const workflowSteps: Array<{
+                    key: 'screening' | 'interview' | 'offering' | 'decision';
+                    stepNum: string;
+                    label: string;
+                    onSelect: () => void;
+                }> = [
+                    {
+                        key: 'screening',
+                        stepNum: '1',
+                        label: 'Screening Admin',
+                        onSelect: () => openFlowAction(wfApp, 'screening', true),
+                    },
+                    {
+                        key: 'interview',
+                        stepNum: '2',
+                        label: 'Wawancara',
+                        onSelect: () => openInterviewModal(wfApp, true),
+                    },
+                    {
+                        key: 'offering',
+                        stepNum: '3',
+                        label: 'Penawaran',
+                        onSelect: () => openFlowAction(wfApp, 'offering', true),
+                    },
+                    {
+                        key: 'decision',
+                        stepNum: '4',
+                        label: 'Keputusan Akhir',
+                        onSelect: () =>
+                            currentStageKey === 'rejected'
+                                ? openRejectModal(wfApp, true)
+                                : openFlowAction(wfApp, 'hire', true),
+                    },
+                ];
+
+                const workExps = Array.isArray(cand?.work_experiences) ? cand.work_experiences : [];
+                const educations = Array.isArray(cand?.educations) ? cand.educations : [];
+                const certifications = Array.isArray(cand?.certifications) ? cand.certifications : [];
+                const projects = Array.isArray(cand?.projects) ? cand.projects : [];
+                const hasAvatarImg = Boolean(cand?.avatar) && !imgErrors[wfApp.id];
+
+                const headerTitle =
+                    activeWorkflow.kind === 'interview'
+                        ? 'Jadwalkan Wawancara Kerja'
+                        : selectedWorkflowStepKey === 'decision'
+                        ? 'Keputusan Akhir Lamaran'
+                        : FLOW_META[activeWorkflow.action].title;
+
+                const handleWorkflowSubmit = (e: React.FormEvent): void => {
+                    if (activeWorkflow.kind === 'interview') {
+                        submitInterviewInvite(e);
+                    } else if (activeWorkflow.kind === 'rejected') {
+                        submitRejectDecision(e);
+                    } else {
+                        submitFlowUpdate(e);
+                    }
+                };
+
+                return (
                     <div
-                        className="relative w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-100 overflow-hidden animate-in zoom-in-95"
-                        onClick={(e) => e.stopPropagation()}
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 backdrop-blur-sm p-3 sm:p-6 animate-in fade-in"
+                        onClick={closeWorkflowModal}
                     >
-                        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/70">
-                            <h3 className="text-sm font-extrabold text-[#102B4B]">
-                                Ubah Status Lamaran
-                            </h3>
-                            <button
-                                type="button"
-                                onClick={() => setStatusModalApp(null)}
-                                className="text-slate-400 hover:text-slate-600 cursor-pointer"
-                            >
-                                <X className="h-4 w-4" />
-                            </button>
+                        <div
+                            className="relative flex flex-col w-full max-w-6xl max-h-[92vh] rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {/* Modal Header + Horizontal Interactive Workflow Stepper */}
+                            <div className="border-b border-slate-200 bg-slate-50/90 px-6 py-4 shrink-0 space-y-3.5">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div className="flex items-center gap-3.5 min-w-0">
+                                        <div className="h-12 w-12 shrink-0 rounded-2xl overflow-hidden border border-slate-200 shadow-xs">
+                                            {hasAvatarImg ? (
+                                                <img
+                                                    src={cand.avatar!}
+                                                    alt={cand.name}
+                                                    className="h-full w-full object-cover"
+                                                    onError={() => handleImgError(wfApp.id)}
+                                                />
+                                            ) : (
+                                                <div
+                                                    className={`h-full w-full flex items-center justify-center text-sm font-black ${
+                                                        cand?.color || 'bg-blue-100 text-[#1769E0]'
+                                                    }`}
+                                                >
+                                                    {cand?.initials || 'KD'}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <h3 className="text-base sm:text-lg font-extrabold text-[#102B4B] truncate">
+                                                    {headerTitle}
+                                                </h3>
+                                                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${wfApp.status_color}`}>
+                                                    Saat ini: {wfApp.stage_badge || wfApp.status_label}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-slate-600 mt-0.5 truncate">
+                                                Pelamar: <strong className="text-[#102B4B]">{cand?.name}</strong> • Posisi:{' '}
+                                                <strong className="text-[#1769E0]">{wfApp.vacancy?.title}</strong> • Melamar {wfApp.applied_at}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={closeWorkflowModal}
+                                        className="rounded-xl p-2 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 transition cursor-pointer shrink-0"
+                                        title="Tutup"
+                                    >
+                                        <X className="h-5 w-5" />
+                                    </button>
+                                </div>
+
+                                {/* Interactive Workflow Bar */}
+                                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
+                                        Alur Proses:
+                                    </span>
+                                    {workflowSteps.map((step, idx) => {
+                                        const isSelectedTarget = selectedWorkflowStepKey === step.key;
+                                        const completed = isStepCompleted(step.key);
+                                        const isRejectedDecision =
+                                            step.key === 'decision' &&
+                                            (activeWorkflow.kind === 'rejected' ||
+                                                (currentStageKey === 'rejected' && !isSelectedTarget));
+
+                                        return (
+                                            <div key={step.key} className="flex items-center gap-1.5 shrink-0">
+                                                <button
+                                                    type="button"
+                                                    onClick={step.onSelect}
+                                                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold border transition cursor-pointer ${
+                                                        isSelectedTarget
+                                                            ? isRejectedDecision
+                                                                ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                                                                : completed
+                                                                ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                                                                : 'border-[#1769E0] bg-[#1769E0] text-white shadow-xs'
+                                                            : isRejectedDecision
+                                                            ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                                            : completed
+                                                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                                            : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-[#1769E0]'
+                                                    }`}
+                                                >
+                                                    <span
+                                                        className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-extrabold ${
+                                                            isSelectedTarget
+                                                                ? 'bg-white/25 text-white'
+                                                                : isRejectedDecision
+                                                                ? 'bg-rose-500 text-white'
+                                                                : completed
+                                                                ? 'bg-emerald-500 text-white'
+                                                                : 'bg-slate-100 text-slate-500'
+                                                        }`}
+                                                    >
+                                                        {isRejectedDecision ? (
+                                                            <X className="h-3 w-3" />
+                                                        ) : completed ? (
+                                                            <Check className="h-3 w-3" />
+                                                        ) : (
+                                                            step.stepNum
+                                                        )}
+                                                    </span>
+                                                    <span>{step.label}</span>
+                                                </button>
+                                                {idx < workflowSteps.length - 1 && (
+                                                    <ChevronRight className="h-3.5 w-3.5 text-slate-300 shrink-0" />
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* 2-Column Main Workspace */}
+                            <div className="grid grid-cols-1 lg:grid-cols-12 min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
+                                {/* LEFT COLUMN: COMPLETE APPLICANT DATA */}
+                                <div className="lg:col-span-6 lg:overflow-y-auto p-5 sm:p-6 bg-slate-50/70 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#102B4B] flex items-center gap-1.5">
+                                            <User className="h-4 w-4 text-[#1769E0]" />
+                                            <span>Data Lengkap Pelamar</span>
+                                        </h4>
+                                        {cand?.profile_completed_percentage != null && (
+                                            <span className="rounded-full bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 text-[10px] font-bold text-[#1769E0]">
+                                                Profil {cand.profile_completed_percentage}% lengkap
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {/* Contact, Bio & External Links Card */}
+                                    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3 shadow-2xs">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                            <div>
+                                                <p className="text-sm font-extrabold text-[#102B4B]">{cand?.name}</p>
+                                                {cand?.current_job_title && (
+                                                    <p className="text-xs font-semibold text-[#1769E0] mt-0.5">
+                                                        {cand.current_job_title}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                {cand?.linkedin_url && (
+                                                    <a
+                                                        href={cand.linkedin_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0]"
+                                                    >
+                                                        <ExternalLink className="h-3 w-3" />
+                                                        <span>LinkedIn</span>
+                                                    </a>
+                                                )}
+                                                {cand?.portfolio_url && (
+                                                    <a
+                                                        href={cand.portfolio_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0]"
+                                                    >
+                                                        <ExternalLink className="h-3 w-3" />
+                                                        <span>Portofolio</span>
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                            <div className="flex items-center gap-2 text-slate-600">
+                                                <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                                <span className="truncate font-medium" title={cand?.email}>
+                                                    {cand?.email || '-'}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-slate-600">
+                                                <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                                <span className="font-medium">{cand?.phone || '-'}</span>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-slate-600">
+                                                <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                                <span className="font-medium">{cand?.domicile || 'Indonesia'}</span>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-slate-600">
+                                                <GraduationCap className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                                <span className="truncate font-medium" title={cand?.education}>
+                                                    {cand?.education || '-'}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {cand?.bio && (
+                                            <div className="pt-2 border-t border-slate-100">
+                                                <p className="text-[11px] font-bold text-slate-500 mb-1">Ringkasan Profil</p>
+                                                <p className="text-xs text-slate-700 leading-relaxed">{cand.bio}</p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* CV Document & Cover Letter */}
+                                    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3 shadow-2xs">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2">
+                                                <FileText className="h-4 w-4 text-[#1769E0]" />
+                                                <span className="text-xs font-extrabold text-[#102B4B]">Berkas CV & Lamaran</span>
+                                            </div>
+                                            {wfApp.cv_url ? (
+                                                <div className="flex items-center gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowInlineCv(!showInlineCv)}
+                                                        className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#1769E0] hover:bg-blue-100 cursor-pointer"
+                                                    >
+                                                        <Eye className="h-3 w-3" />
+                                                        <span>{showInlineCv ? 'Sembunyikan CV' : 'Pratinjau CV'}</span>
+                                                    </button>
+                                                    <a
+                                                        href={wfApp.cv_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                                                    >
+                                                        <Download className="h-3 w-3" />
+                                                        <span>Unduh</span>
+                                                    </a>
+                                                </div>
+                                            ) : (
+                                                <span className="text-[11px] text-slate-400">CV belum diunggah</span>
+                                            )}
+                                        </div>
+
+                                        {showInlineCv && wfApp.cv_url && (
+                                            <div className="h-64 w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                                                <iframe src={wfApp.cv_url} className="w-full h-full" title="Pratinjau CV Pelamar" />
+                                            </div>
+                                        )}
+
+                                        {wfApp.cover_letter && (
+                                            <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                                                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                                    Surat Lamaran (Cover Letter)
+                                                </p>
+                                                <p className="text-xs text-slate-700 italic leading-relaxed">
+                                                    "{wfApp.cover_letter}"
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Accessibility & Accommodations */}
+                                    <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 space-y-2">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+                                                <Accessibility className="h-4 w-4 text-emerald-600" />
+                                                <span>Profil Disabilitas & Akomodasi</span>
+                                            </span>
+                                            <span className="rounded-full bg-white border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                                                {cand?.disability_type || 'Non-Disabilitas'}
+                                            </span>
+                                        </div>
+                                        {cand?.accommodations && cand.accommodations.length > 0 ? (
+                                            <div className="flex flex-wrap gap-1.5 pt-1">
+                                                {cand.accommodations.map((accItem, idx) => (
+                                                    <span
+                                                        key={idx}
+                                                        className="inline-flex items-center gap-1 rounded-lg bg-white border border-emerald-200/70 px-2 py-1 text-[11px] font-semibold text-emerald-800"
+                                                    >
+                                                        <Check className="h-3 w-3 text-emerald-600" />
+                                                        {accItem}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="text-[11px] text-emerald-800/80">
+                                                Tidak ada kebutuhan akomodasi khusus yang dicantumkan.
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Skills */}
+                                    {cand?.skills && cand.skills.length > 0 && (
+                                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-2 shadow-2xs">
+                                            <p className="text-xs font-extrabold text-[#102B4B]">Keahlian (Skills)</p>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {cand.skills.map((skill, idx) => (
+                                                    <span
+                                                        key={idx}
+                                                        className="rounded-lg bg-blue-50/70 border border-blue-100 px-2.5 py-1 text-[11px] font-bold text-[#1769E0]"
+                                                    >
+                                                        {skill}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Work Experiences & Education */}
+                                    {(workExps.length > 0 || cand?.experience || educations.length > 0) && (
+                                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3 shadow-2xs">
+                                            {(workExps.length > 0 || cand?.experience) && (
+                                                <div className="space-y-2">
+                                                    <p className="text-xs font-extrabold text-[#102B4B] flex items-center gap-1.5">
+                                                        <Briefcase className="h-3.5 w-3.5 text-[#1769E0]" />
+                                                        <span>Pengalaman Kerja</span>
+                                                    </p>
+                                                    {workExps.length > 0 ? (
+                                                        <div className="space-y-2">
+                                                            {workExps.map((exp, idx) => (
+                                                                <div key={idx} className="rounded-xl bg-slate-50 border border-slate-100 p-2.5 text-xs">
+                                                                    <p className="font-bold text-slate-800">
+                                                                        {exp.position || exp.title || exp.role || 'Pengalaman Kerja'}
+                                                                    </p>
+                                                                    <p className="text-[11px] text-slate-500">
+                                                                        {[exp.company, exp.period || exp.duration || exp.years].filter(Boolean).join(' • ')}
+                                                                    </p>
+                                                                    {exp.description && (
+                                                                        <p className="text-[11px] text-slate-600 mt-1">{exp.description}</p>
+                                                                    )}
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <p className="text-xs text-slate-600 leading-relaxed">{cand.experience}</p>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {educations.length > 0 && (
+                                                <div className="space-y-2 pt-2 border-t border-slate-100">
+                                                    <p className="text-xs font-extrabold text-[#102B4B] flex items-center gap-1.5">
+                                                        <GraduationCap className="h-3.5 w-3.5 text-[#1769E0]" />
+                                                        <span>Riwayat Pendidikan</span>
+                                                    </p>
+                                                    <div className="space-y-1.5">
+                                                        {educations.map((edu, idx) => (
+                                                            <div key={idx} className="rounded-xl bg-slate-50 border border-slate-100 p-2.5 text-xs">
+                                                                <p className="font-bold text-slate-800">
+                                                                    {[edu.degree, edu.major].filter(Boolean).join(' ') || 'Pendidikan'}
+                                                                </p>
+                                                                <p className="text-[11px] text-slate-500">
+                                                                    {[edu.institution || edu.school, edu.year || edu.graduation_year].filter(Boolean).join(' • ')}
+                                                                </p>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Certifications & Projects */}
+                                    {(certifications.length > 0 || projects.length > 0) && (
+                                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-2 shadow-2xs">
+                                            <p className="text-xs font-extrabold text-[#102B4B] flex items-center gap-1.5">
+                                                <Award className="h-3.5 w-3.5 text-amber-500" />
+                                                <span>Sertifikasi & Proyek</span>
+                                            </p>
+                                            <div className="space-y-1.5 text-xs">
+                                                {certifications.map((cert, idx) => (
+                                                    <div key={`c-${idx}`} className="text-slate-700">
+                                                        • <strong>{cert.name || cert.title || 'Sertifikat'}</strong>
+                                                        {cert.issuer ? ` (${cert.issuer})` : ''}
+                                                    </div>
+                                                ))}
+                                                {projects.map((proj, idx) => (
+                                                    <div key={`p-${idx}`} className="text-slate-700">
+                                                        • <strong>{proj.name || proj.title || 'Proyek'}</strong>
+                                                        {proj.description ? ` — ${proj.description}` : ''}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* RIGHT COLUMN: WORKFLOW FORM & EMAIL NOTIFICATION CONTROLS */}
+                                <div className="lg:col-span-6 lg:overflow-y-auto p-5 sm:p-6 bg-white flex flex-col">
+                                    <form onSubmit={handleWorkflowSubmit} className="flex-1 flex flex-col justify-between space-y-4">
+                                        <div className="space-y-4">
+                                            {/* UNIFIED FINAL DECISION SELECTOR (Accept or Reject) */}
+                                            {selectedWorkflowStepKey === 'decision' && (
+                                                <div className="space-y-2">
+                                                    <label className="block text-xs font-bold text-slate-700">
+                                                        Pilih Keputusan Akhir
+                                                    </label>
+                                                    <div className="grid grid-cols-2 gap-2.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openFlowAction(wfApp, 'hire', true)}
+                                                            className={`flex items-center justify-center gap-2 rounded-2xl border p-3 text-xs font-extrabold transition cursor-pointer ${
+                                                                activeWorkflow.kind === 'flow' && activeWorkflow.action === 'hire'
+                                                                    ? 'border-emerald-600 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-500/20'
+                                                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-emerald-50/40 hover:border-emerald-200'
+                                                            }`}
+                                                        >
+                                                            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                                            <span>Terima Kandidat</span>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openRejectModal(wfApp, true)}
+                                                            className={`flex items-center justify-center gap-2 rounded-2xl border p-3 text-xs font-extrabold transition cursor-pointer ${
+                                                                activeWorkflow.kind === 'rejected'
+                                                                    ? 'border-rose-600 bg-rose-50 text-rose-700 ring-2 ring-rose-500/20'
+                                                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-rose-50/40 hover:border-rose-200'
+                                                            }`}
+                                                        >
+                                                            <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                                                            <span>Tidak Lolos</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* Stage Transition Banner */}
+                                            {activeWorkflow.kind === 'flow' && selectedWorkflowStepKey !== 'decision' && (
+                                                (selectedWorkflowStepKey !== 'reopen' && isStepCompleted(selectedWorkflowStepKey as 'screening' | 'interview' | 'offering' | 'decision')) ||
+                                                (wfApp.stage_badge || '') === FLOW_META[activeWorkflow.action].toLabel ? (
+                                                    <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-800">
+                                                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                                        <span>
+                                                            Tahap <strong>{FLOW_META[activeWorkflow.action].toLabel}</strong> sudah selesai. Anda dapat memperbarui catatan atau langsung lanjut ke tahap berikutnya di atas.
+                                                        </span>
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs">
+                                                        <div>
+                                                            <span className="text-[10px] uppercase font-bold text-slate-400 block">Tahap Saat Ini</span>
+                                                            <span className="font-bold text-slate-700">{wfApp.stage_badge || FLOW_META[activeWorkflow.action].fromLabel}</span>
+                                                        </div>
+                                                        <ArrowRight className="h-4 w-4 text-[#1769E0] shrink-0" />
+                                                        <div className="text-right">
+                                                            <span className="text-[10px] uppercase font-bold text-[#1769E0] block">Tahap Tujuan</span>
+                                                            <span className="font-extrabold text-[#1769E0]">{FLOW_META[activeWorkflow.action].toLabel}</span>
+                                                        </div>
+                                                    </div>
+                                                )
+                                            )}
+
+                                            {currentStageKey !== 'submitted' && wfApp.status_notes && (
+                                                <div className="rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-[11px] text-slate-600">
+                                                    <span className="font-bold text-slate-700">Catatan HR sebelumnya:</span> {wfApp.status_notes}
+                                                </div>
+                                            )}
+
+                                            {/* FORM BODY: GUIDED FLOW */}
+                                            {activeWorkflow.kind === 'flow' && (
+                                                <div className="space-y-3">
+                                                    <div>
+                                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                                            Template Pesan Tahap (Opsional)
+                                                        </label>
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {FLOW_META[activeWorkflow.action].presets.map((preset, i) => (
+                                                                <button
+                                                                    key={i}
+                                                                    type="button"
+                                                                    onClick={() => setFlowNotes(preset)}
+                                                                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-blue-50 hover:text-[#1769E0] text-left transition cursor-pointer"
+                                                                >
+                                                                    {preset.length > 68 ? preset.slice(0, 68) + '...' : preset}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                            Catatan Tahap Seleksi & Riwayat HR
+                                                        </label>
+                                                        <textarea
+                                                            rows={3}
+                                                            value={flowNotes}
+                                                            onChange={(e) => setFlowNotes(e.target.value)}
+                                                            className="w-full rounded-xl border border-slate-200 p-3 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* FORM BODY: INTERVIEW INVITATION */}
+                                            {activeWorkflow.kind === 'interview' && (
+                                                <div className="space-y-3">
+                                                    <div className="grid grid-cols-2 gap-3">
+                                                        <div>
+                                                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                                Tanggal Wawancara <span className="text-rose-500">*</span>
+                                                            </label>
+                                                            <input
+                                                                type="date"
+                                                                required
+                                                                value={ivDate}
+                                                                onChange={(e) => setIvDate(e.target.value)}
+                                                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 focus:border-purple-600 focus:outline-none"
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                                Jam (WIB) <span className="text-rose-500">*</span>
+                                                            </label>
+                                                            <input
+                                                                type="time"
+                                                                required
+                                                                value={ivTime}
+                                                                onChange={(e) => setIvTime(e.target.value)}
+                                                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 focus:border-purple-600 focus:outline-none"
+                                                            />
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                                            Metode Wawancara
+                                                        </label>
+                                                        <div className="grid grid-cols-2 gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setIvMode('online')}
+                                                                className={`h-9 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                                                                    ivMode === 'online'
+                                                                        ? 'border-purple-600 bg-purple-50 text-purple-700 ring-1 ring-purple-600'
+                                                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                                                }`}
+                                                            >
+                                                                Online (Meet / Zoom)
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setIvMode('onsite')}
+                                                                className={`h-9 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                                                                    ivMode === 'onsite'
+                                                                        ? 'border-purple-600 bg-purple-50 text-purple-700 ring-1 ring-purple-600'
+                                                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                                                }`}
+                                                            >
+                                                                Tatap Muka di Kantor
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                            {ivMode === 'online' ? 'Tautan Meeting' : 'Alamat Kantor / Ruangan'} <span className="text-rose-500">*</span>
+                                                        </label>
+                                                        <input
+                                                            type="text"
+                                                            required
+                                                            value={ivLocation}
+                                                            onChange={(e) => setIvLocation(e.target.value)}
+                                                            placeholder={
+                                                                ivMode === 'online'
+                                                                    ? 'Contoh: https://meet.google.com/abc-defg-hij'
+                                                                    : 'Contoh: Gedung Profabel Lt. 3, Ruang Inklusi'
+                                                            }
+                                                            className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-purple-600 focus:outline-none"
+                                                        />
+                                                    </div>
+
+                                                    {/* Optional Test / Assessment Inside Interview Stage */}
+                                                    <div className="rounded-xl border border-amber-200/80 bg-amber-50/40 p-3 space-y-2.5">
+                                                        <label className="flex items-start gap-2.5 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={ivIncludeAssessment}
+                                                                onChange={(e) => setIvIncludeAssessment(e.target.checked)}
+                                                                className="mt-0.5 h-4 w-4 rounded text-amber-600 focus:ring-amber-500"
+                                                            />
+                                                            <div className="text-xs">
+                                                                <p className="font-bold text-amber-900 flex items-center gap-1.5">
+                                                                    <FileCheck className="h-3.5 w-3.5 text-amber-600" />
+                                                                    <span>Sertakan Tes Kemampuan / Asesmen (Opsional)</span>
+                                                                </p>
+                                                                <p className="text-[11px] text-amber-800/80">
+                                                                    Centang jika perusahaan ingin menyertakan studi kasus atau tes teknis pada tahap wawancara.
+                                                                </p>
+                                                            </div>
+                                                        </label>
+                                                        {ivIncludeAssessment && (
+                                                            <textarea
+                                                                rows={2}
+                                                                value={ivAssessmentNote}
+                                                                onChange={(e) => setIvAssessmentNote(e.target.value)}
+                                                                placeholder="Masukkan instruksi tes atau tautan soal asesmen (misal: kerjakan studi kasus Figma dan kirim sebelum sesi wawancara)..."
+                                                                className="w-full rounded-xl border border-amber-200 bg-white p-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-amber-500 focus:outline-none"
+                                                            />
+                                                        )}
+                                                    </div>
+
+                                                    <label className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 cursor-pointer">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={ivNeedJbi}
+                                                            onChange={(e) => setIvNeedJbi(e.target.checked)}
+                                                            className="mt-0.5 h-4 w-4 rounded text-emerald-600"
+                                                        />
+                                                        <div className="text-xs">
+                                                            <p className="font-bold text-emerald-900">Sediakan Dukungan Aksesibilitas (JBI / Teks)</p>
+                                                            <p className="text-[11px] text-emerald-700">
+                                                                Cantumkan konfirmasi ketersediaan Juru Bahasa Isyarat & transkrip teks di undangan.
+                                                            </p>
+                                                        </div>
+                                                    </label>
+
+                                                    <div>
+                                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                            Instruksi Persiapan Wawancara (Opsional)
+                                                        </label>
+                                                        <textarea
+                                                            rows={2}
+                                                            value={ivExtraNotes}
+                                                            onChange={(e) => setIvExtraNotes(e.target.value)}
+                                                            placeholder="Contoh: Harap siapkan portofolio desain untuk dipresentasikan 10 menit."
+                                                            className="w-full rounded-xl border border-slate-200 p-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-purple-600 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* FORM BODY: REJECTION FEEDBACK */}
+                                            {activeWorkflow.kind === 'rejected' && (
+                                                <div className="space-y-3">
+                                                    <div>
+                                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                                            Pilih Alasan / Feedback Empatik
+                                                        </label>
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {[
+                                                                'Terima kasih telah melamar. Saat ini profil Anda belum dapat kami lanjutkan karena kebutuhan kualifikasi posisi yang lebih spesifik.',
+                                                                'Posisi ini telah terisi oleh kandidat lain, namun profil Anda kami simpan di Database Kandidat untuk peluang berikutnya.',
+                                                                'Pengalaman teknis saat ini belum sesuai ekspektasi proyek kami, silakan melamar kembali pada pembukaan selanjutnya.',
+                                                            ].map((reason, i) => (
+                                                                <button
+                                                                    key={i}
+                                                                    type="button"
+                                                                    onClick={() => setRejectNotes(reason)}
+                                                                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 text-left transition cursor-pointer"
+                                                                >
+                                                                    {reason.slice(0, 68)}...
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                            Catatan Keputusan Tidak Lolos <span className="text-rose-500">*</span>
+                                                        </label>
+                                                        <textarea
+                                                            rows={3}
+                                                            required
+                                                            value={rejectNotes}
+                                                            onChange={(e) => setRejectNotes(e.target.value)}
+                                                            className="w-full rounded-xl border border-slate-200 p-3 text-xs font-medium text-slate-800 focus:border-rose-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* EMAIL NOTIFICATION CHECKBOX & EXTRA EMAIL NOTE */}
+                                            <div className="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 space-y-3">
+                                                <label className="flex items-start gap-2.5 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={sendEmailNotif}
+                                                        onChange={(e) => setSendEmailNotif(e.target.checked)}
+                                                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1769E0] focus:ring-[#1769E0]"
+                                                    />
+                                                    <div className="text-xs">
+                                                        <p className="font-extrabold text-[#102B4B] flex items-center gap-1.5">
+                                                            <Mail className="h-3.5 w-3.5 text-[#1769E0]" />
+                                                            <span>Kirim email notifikasi ke pelamar</span>
+                                                        </p>
+                                                        <p className="text-[11px] text-slate-600 mt-0.5">
+                                                            Dikirim otomatis ke <strong className="text-slate-800">{cand?.email || '-'}</strong> sesuai template email sistem.
+                                                        </p>
+                                                    </div>
+                                                </label>
+
+                                                {sendEmailNotif ? (
+                                                    <div className="pt-2.5 border-t border-blue-200/70">
+                                                        <label className="block text-[11px] font-bold text-[#102B4B] mb-1">
+                                                            Tambahan Catatan di Email (Opsional)
+                                                        </label>
+                                                        <textarea
+                                                            rows={2}
+                                                            value={emailExtraNote}
+                                                            onChange={(e) => setEmailExtraNote(e.target.value)}
+                                                            placeholder="Tambahkan pesan personal, jadwal/kontak HR, atau instruksi khusus yang akan dicantumkan di dalam email pelamar..."
+                                                            className="w-full rounded-xl border border-blue-200 bg-white p-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
+                                                        />
+                                                    </div>
+                                                ) : (
+                                                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+                                                        Email tidak akan dikirim. Status lamaran tetap diperbarui di dashboard Profabel pelamar dan riwayat HR.
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Sticky Form Footer Actions */}
+                                        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100">
+                                            <span className="text-[11px] font-semibold text-slate-400">
+                                                {sendEmailNotif ? 'Notifikasi email aktif' : 'Mode silent (tanpa email)'}
+                                            </span>
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={closeWorkflowModal}
+                                                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                                >
+                                                    Batal
+                                                </button>
+                                                <button
+                                                    type="submit"
+                                                    disabled={isUpdatingStatus}
+                                                    className={`rounded-xl px-4 py-2 text-xs font-bold transition shadow-xs cursor-pointer ${
+                                                        activeWorkflow.kind === 'interview'
+                                                            ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                                                            : activeWorkflow.kind === 'rejected'
+                                                            ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                                                            : FLOW_META[activeWorkflow.action].btnClass
+                                                    }`}
+                                                >
+                                                    {isUpdatingStatus
+                                                        ? 'Memproses...'
+                                                        : activeWorkflow.kind === 'interview'
+                                                        ? sendEmailNotif
+                                                            ? 'Jadwalkan & Kirim Email →'
+                                                            : 'Simpan Jadwal Wawancara →'
+                                                        : activeWorkflow.kind === 'rejected'
+                                                        ? sendEmailNotif
+                                                            ? 'Simpan & Kirim Email'
+                                                            : 'Simpan Keputusan'
+                                                        : FLOW_META[activeWorkflow.action].confirmLabel}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
                         </div>
-
-                        <form onSubmit={submitStatusUpdate} className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-xs font-bold text-slate-700 mb-1">
-                                    Pilih Status Baru
-                                </label>
-                                <select
-                                    value={newStatus}
-                                    onChange={(e) => setNewStatus(e.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 p-2.5 text-xs font-semibold text-slate-800 focus:border-[#1769E0] focus:outline-none"
-                                >
-                                    <option value="submitted">Perlu Ditinjau (Baru Masuk)</option>
-                                    <option value="reviewed">Seleksi Administrasi / Tes Kemampuan</option>
-                                    <option value="interview">Wawancara (Interview)</option>
-                                    <option value="hired">Diterima (Lolos Seleksi)</option>
-                                    <option value="rejected">Ditolak</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-bold text-slate-700 mb-1">
-                                    Catatan / Alasan Tahapan
-                                </label>
-                                <textarea
-                                    rows={3}
-                                    value={newStatusNotes}
-                                    onChange={(e) => setNewStatusNotes(e.target.value)}
-                                    placeholder="Tuliskan catatan kemajuan seleksi atau feedback bagi kandidat..."
-                                    className="w-full rounded-xl border border-slate-200 p-3 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
-                                />
-                            </div>
-
-                            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                                <button
-                                    type="button"
-                                    onClick={() => setStatusModalApp(null)}
-                                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={isUpdatingStatus}
-                                    className="rounded-xl bg-[#1769E0] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer"
-                                >
-                                    {isUpdatingStatus ? 'Menyimpan...' : 'Simpan Perubahan'}
-                                </button>
-                            </div>
-                        </form>
                     </div>
-                </div>
-            )}
+                );
+            })()}
 
             {/* NOTIFICATION MODAL */}
             {notifyModalApp && (

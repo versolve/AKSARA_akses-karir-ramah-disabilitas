@@ -148,10 +148,7 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1 class="logo-text">Profabel</h1>
-            <div class="logo-sub">Pengingat Lowongan Favorit Anda</div>
-        </div>
+        @include('emails.partials.header')
 
         <div class="content">
             <h2>Halo, {{ $user->name ?? 'Talenta Hebat' }}</h2>
@@ -195,12 +192,7 @@
             </p>
         </div>
 
-        <div class="footer">
-            <p class="footer-text">
-                &copy; {{ date('Y') }} Profabel &bull; Platform Karir Inklusif & Ramah Disabilitas.<br>
-                Membuka Peluang Kerja Setara untuk Semua Talenta.
-            </p>
-        </div>
+        @include('emails.partials.footer')
     </div>
 </body>
 </html>

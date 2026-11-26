@@ -102,11 +102,23 @@ class UserController extends Controller
 
     public function verificationIndex(Request $request): Response
     {
-        $query = CompanyProfile::with('user')->withCount('vacancies')->latest();
+        $query = CompanyProfile::with(['user', 'latestVerification.facilityProofs'])->withCount('vacancies')->latest();
 
         if ($status = $request->input('status')) {
-            $query->when($status === 'pending', fn ($builder) => $builder->where('is_approved', false))
-                ->when($status === 'verified', fn ($builder) => $builder->where('is_approved', true));
+            if ($status === 'pending') {
+                $query->where(function ($b) {
+                    $b->where('verification_status', 'pending')
+                      ->orWhere(fn ($sub) => $sub->where('is_approved', false)->whereNotIn('verification_status', ['verified', 'rejected', 'needs_revision']));
+                });
+            } elseif ($status === 'verified') {
+                $query->where(function ($b) {
+                    $b->where('verification_status', 'verified')->orWhere('is_approved', true);
+                });
+            } elseif ($status === 'needs_revision') {
+                $query->where('verification_status', 'needs_revision');
+            } elseif ($status === 'rejected') {
+                $query->where('verification_status', 'rejected');
+            }
         }
 
         if ($search = $request->input('search')) {
@@ -119,13 +131,45 @@ class UserController extends Controller
 
         $companies = $query->paginate(15)->withQueryString();
 
+        // Transform collection to append document view URLs for the admin
+        $companies->through(function ($company) {
+            $verif = $company->latestVerification;
+            $docUrls = [];
+            if ($verif) {
+                $fields = [
+                    'nib_file_path',
+                    'npwp_file_path',
+                    'akta_file_path',
+                    'operational_license_file_path',
+                    'owner_ktp_file_path',
+                    'owner_npwp_file_path',
+                    'business_photo_1_path',
+                    'business_photo_2_path',
+                    'pic_id_card_path',
+                    'pic_auth_letter_path',
+                ];
+                foreach ($fields as $field) {
+                    if ($verif->{$field}) {
+                        $docUrls[$field] = route('verification.document.view', [
+                            'verification' => $verif->id,
+                            'field' => $field,
+                        ]);
+                    }
+                }
+            }
+            $company->document_urls = $docUrls;
+            return $company;
+        });
+
         return Inertia::render('admin/companies/verification', [
             'companies' => $companies,
             'filters' => $request->only(['status', 'search']),
             'counts' => [
                 'all' => CompanyProfile::count(),
-                'pending' => CompanyProfile::where('is_approved', false)->count(),
-                'verified' => CompanyProfile::where('is_approved', true)->count(),
+                'pending' => CompanyProfile::where('verification_status', 'pending')->orWhere(fn ($q) => $q->where('is_approved', false)->whereNotIn('verification_status', ['verified', 'rejected', 'needs_revision']))->count(),
+                'verified' => CompanyProfile::where('verification_status', 'verified')->orWhere('is_approved', true)->count(),
+                'needs_revision' => CompanyProfile::where('verification_status', 'needs_revision')->count(),
+                'rejected' => CompanyProfile::where('verification_status', 'rejected')->count(),
             ],
         ]);
     }

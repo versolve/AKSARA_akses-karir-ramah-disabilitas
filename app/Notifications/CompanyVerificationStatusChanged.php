@@ -18,14 +18,27 @@ class CompanyVerificationStatusChanged extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        $channels = ['database'];
+        if (\App\Models\EmailAutomation::isActive('company_verification')) {
+            $channels[] = 'mail';
+        }
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        $subject = $this->isApproved
+        $defaultSubject = $this->isApproved
             ? "[Profabel] Selamat! Akun Perusahaan {$this->company->company_name} Telah Terverifikasi Resmi"
             : "[Profabel] Pemberitahuan: Pembaruan Status Verifikasi Perusahaan {$this->company->company_name}";
+
+        $subject = \App\Models\EmailAutomation::getSubject('company_verification', [
+            'company_name' => $this->company->company_name,
+            'user_name' => $notifiable->name ?? 'Mitra Perusahaan',
+            'status_label' => $this->isApproved ? 'Terverifikasi Resmi' : 'Ditangguhkan',
+            'app_name' => config('app.name', 'Profabel'),
+        ], $defaultSubject);
+
+        \App\Models\EmailLog::log($notifiable->email, $subject, 'company_verification', $notifiable->name ?? null);
 
         return (new MailMessage)
             ->subject($subject)

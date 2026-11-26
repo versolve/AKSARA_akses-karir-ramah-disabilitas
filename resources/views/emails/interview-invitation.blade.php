@@ -132,10 +132,7 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1 class="logo-text">Profabel</h1>
-            <div class="logo-sub">Platform Karir & Rekrutmen Inklusif Ramah Disabilitas</div>
-        </div>
+        @include('emails.partials.header')
 
         <div class="content">
             <div>
@@ -162,6 +159,13 @@
                 @endif
             </div>
 
+            @if(!empty($emailNote))
+                <div class="notes-box">
+                    <strong>📝 Catatan Tambahan dari Rekruter:</strong><br>
+                    {!! nl2br(e($emailNote)) !!}
+                </div>
+            @endif
+
             <div class="accessibility-box">
                 <strong>♿ Komitmen Aksesibilitas Profabel:</strong><br>
                 Jika Anda memerlukan akomodasi khusus (seperti penerjemah bahasa isyarat, materi ramah screen reader, atau akses ruangan khusus), jangan ragu untuk menyampaikan melalui fitur pesan ke rekruter sebelum jadwal dimulai.
@@ -174,10 +178,7 @@
             </div>
         </div>
 
-        <div class="footer">
-            <p style="margin: 0 0 6px 0;">Email resmi ini dikirimkan secara otomatis oleh sistem <strong>Profabel</strong>.</p>
-            <p style="margin: 0;">&copy; {{ date('Y') }} Profabel. Hak cipta dilindungi.</p>
-        </div>
+        @include('emails.partials.footer')
     </div>
 </body>
 </html>

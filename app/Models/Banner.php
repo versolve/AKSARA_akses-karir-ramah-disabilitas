@@ -13,6 +13,12 @@ class Banner extends Model
 {
     use HasFactory, LogsActivity;
 
+    public const PLACEMENT_PELAMAR = 'pelamar';
+    public const PLACEMENT_WELCOME_HERO = 'welcome_hero';
+    public const PLACEMENT_WELCOME_SHOWCASE = 'welcome_showcase';
+    public const PLACEMENT_AUTH_PANEL = 'auth_panel';
+    public const PLACEMENT_ALL = 'all';
+
     protected $fillable = [
         'title',
         'subtitle',
@@ -110,5 +116,32 @@ class Banner extends Model
         }
 
         return str_replace(['{name}', '{nama}'], $userName, $this->title);
+    }
+
+    /**
+     * Ambil background banner aktif teratas untuk lokasi penempatan tertentu
+     * (misalnya Welcome Hero Parallax atau Login/Register Left Panel).
+     */
+    public static function activeBackgroundFor(string $placement): ?array
+    {
+        $banner = static::active()
+            ->where('target_role', $placement)
+            ->ordered()
+            ->first();
+
+        if (!$banner || !$banner->display_image_url) {
+            return null;
+        }
+
+        return [
+            'id' => $banner->id,
+            'title' => $banner->title,
+            'subtitle' => $banner->subtitle,
+            'image_url' => $banner->display_image_url,
+            'image_position' => $banner->image_position ?: '50% 50%',
+            'image_scale' => $banner->image_scale ?: 100,
+            'bg_gradient' => $banner->bg_gradient ?: 'blue',
+            'text_color' => $banner->text_color ?: 'dark',
+        ];
     }
 }

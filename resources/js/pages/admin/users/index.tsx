@@ -14,6 +14,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { TableRowsSkeleton } from '@/components/ui/page-skeletons';
+import { useNavigationLoading } from '@/hooks/use-navigation-loading';
 import AdminLayout from '@/layouts/admin-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import {
@@ -212,6 +214,7 @@ export default function AdminUsersIndex({
 
   const [selectedUser, setSelectedUser] = useState<UserItem | null>(null);
   const [drawerTab, setDrawerTab] = useState<'info' | 'docs'>('info');
+  const isFilteringUsers = useNavigationLoading({ pathPrefix: '/admin/users' });
   const [action, setAction] = useState<'deactivate' | 'activate' | 'destroy' | null>(null);
   const [currentPassword, setCurrentPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -543,7 +546,9 @@ export default function AdminUsersIndex({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-[#1E2B4D] text-slate-700 dark:text-slate-200">
-                  {users.data.length === 0 ? (
+                  {isFilteringUsers ? (
+                    <TableRowsSkeleton rows={6} cols={activeRole === '' ? 7 : 8} hasAvatar />
+                  ) : users.data.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="px-5 py-12 text-center text-xs font-medium text-slate-400">
                         Tidak ada pengguna yang cocok dengan filter yang dipilih.
@@ -570,6 +575,8 @@ export default function AdminUsersIndex({
                               <img
                                 src={getAvatarUrl(user)!}
                                 alt={user.name}
+                                loading="lazy"
+                                decoding="async"
                                 className="h-9 w-9 rounded-full object-cover shrink-0 border border-slate-200 dark:border-white/10"
                               />
                             ) : (

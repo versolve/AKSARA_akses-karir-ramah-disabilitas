@@ -30,6 +30,8 @@ class DashboardController extends Controller
         $interview = $applications->where('status', 'interview')->count();
         $hired = $applications->where('status', 'hired')->count();
 
+        Vacancy::syncPublicationStatuses();
+
         $recommendedJobs = Vacancy::active()
             ->with(['companyProfile', 'accessibilities'])
             ->latest()

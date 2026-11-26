@@ -165,10 +165,7 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1 class="logo-text">Profabel</h1>
-            <div class="logo-sub">Notifikasi Keamanan Akun Resmi</div>
-        </div>
+        @include('emails.partials.header')
 
         <div class="content">
             <h2>Halo, {{ $user->name ?? 'Pengguna' }}</h2>
@@ -261,12 +258,7 @@
             </p>
         </div>
 
-        <div class="footer">
-            <p class="footer-text">
-                &copy; {{ date('Y') }} Profabel Security &bull; Layanan Otentikasi & Keamanan Pengguna.<br>
-                Email keamanan ini dikirim secara otomatis dan tidak menerima balasan langsung.
-            </p>
-        </div>
+        @include('emails.partials.footer')
     </div>
 </body>
 </html>

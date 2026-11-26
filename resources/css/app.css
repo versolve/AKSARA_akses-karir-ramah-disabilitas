@@ -63,39 +63,42 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --background: #F4F8FC;
+    --foreground: #023D87;
+    --card: #FFFFFF;
+    --card-foreground: #023D87;
+    --popover: #FFFFFF;
+    --popover-foreground: #023D87;
+    --primary: #00BFD1;
+    --primary-foreground: #FFFFFF;
+    --secondary: #E6F0FA;
+    --secondary-foreground: #023D87;
+    --muted: #EBF3FB;
+    --muted-foreground: #475569;
+    --accent: #E0F9FB;
+    --accent-foreground: #023D87;
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
+    --border: #E5EDF6;
+    --input: #D5E2F0;
+    --ring: #00BFD1;
+    --chart-1: #023D87;
+    --chart-2: #00BFD1;
+    --chart-3: #1769E0;
+    --chart-4: #10B981;
+    --chart-5: #F59E0B;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar: #023D87;
+    --sidebar-foreground: #FFFFFF;
+    --sidebar-primary: #00BFD1;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: rgba(255, 255, 255, 0.12);
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: rgba(255, 255, 255, 0.14);
+    --sidebar-ring: #00BFD1;
+    --brand-bg: #F4F8FC;
+    --brand-secondary: #023D87;
+    --brand-accent: #00BFD1;
 }
 
 .dark {
@@ -154,7 +157,7 @@
 
     /* Accessible focus ring for keyboard navigation */
     :focus-visible {
-        outline: 3px solid #1769E0 !important;
+        outline: 3px solid #00BFD1 !important;
         outline-offset: 2px !important;
     }
 
@@ -538,6 +541,146 @@
 .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
+}
+
+/* ==========================================================================
+   60% / 30% / 10% Brand Color Standardization (Light Mode)
+   - 60% Primary Background : #F4F8FC (Soft Blue White)
+   - 30% Secondary Color    : #023D87 (Navy Blue)
+   - 10% Accent Color       : #00BFD1 (Turquoise)
+   ========================================================================== */
+html:not(.dark) body:not(.high-contrast) {
+    background-color: #F4F8FC;
+    color: #023D87;
+}
+
+/* 60% Unified Primary Page Background across all role shells */
+html:not(.dark) body:not(.high-contrast) .bg-\[\#F7FAFD\],
+html:not(.dark) body:not(.high-contrast) .bg-\[\#F8FBFE\],
+html:not(.dark) body:not(.high-contrast) .bg-\[\#F5F9FF\],
+html:not(.dark) body:not(.high-contrast) .bg-\[\#F8FAFD\],
+html:not(.dark) body:not(.high-contrast) .bg-\[\#FAFDFE\] {
+    background-color: #F4F8FC !important;
+}
+
+/* 30% Unified Navy Blue Headings (#023D87) outside dark containers */
+html:not(.dark) body:not(.high-contrast) .text-\[\#102B4B\]:not(header *):not(aside *):not(footer *):not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) .text-\[\#101B4D\]:not(header *):not(aside *):not(footer *):not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) .text-\[\#0B1528\]:not(header *):not(aside *):not(footer *):not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) .text-\[\#123B5D\]:not(header *):not(aside *):not(footer *):not([data-banner-root] *) {
+    color: #023D87;
+}
+
+/* 10% Turquoise Accent (#00BFD1) for Primary Action Buttons & Toggles */
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1769E0\]:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1769E0\]:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1D64EC\]:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1D64EC\]:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#00BFD1\]:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#00BFD1\]:not([data-banner-root] *) {
+    background-color: #00BFD1 !important;
+    color: #FFFFFF !important;
+    border-color: transparent !important;
+    font-weight: 700;
+}
+
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1769E0\]:not([data-banner-root] *) > span:not(.bg-white),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1769E0\]:not([data-banner-root] *) svg,
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1769E0\]:not([data-banner-root] *) > span:not(.bg-white),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1769E0\]:not([data-banner-root] *) svg,
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1D64EC\]:not([data-banner-root] *) > span:not(.bg-white),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1D64EC\]:not([data-banner-root] *) svg,
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1D64EC\]:not([data-banner-root] *) > span:not(.bg-white),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1D64EC\]:not([data-banner-root] *) svg,
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#00BFD1\]:not([data-banner-root] *) > span:not(.bg-white),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#00BFD1\]:not([data-banner-root] *) svg,
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#00BFD1\]:not([data-banner-root] *) > span:not(.bg-white),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#00BFD1\]:not([data-banner-root] *) svg {
+    color: #FFFFFF !important;
+}
+
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1769E0\]:hover:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1769E0\]:active:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1769E0\]:hover:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1769E0\]:active:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1D64EC\]:hover:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#1D64EC\]:active:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1D64EC\]:hover:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#1D64EC\]:active:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#00BFD1\]:hover:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) button.bg-\[\#00BFD1\]:active:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#00BFD1\]:hover:not([data-banner-root] *),
+html:not(.dark) body:not(.high-contrast) a.bg-\[\#00BFD1\]:active:not([data-banner-root] *) {
+    background-color: #00A8B8 !important;
+    color: #FFFFFF !important;
+    border-color: #023D87 !important;
+}
+
+/* Soften resting outlines on cards & light/outline buttons (darker border only on hover/active/focus) */
+html:not(.dark) body:not(.high-contrast) .border-slate-200:not(input):not(select):not(textarea):not([class*="ring-"]):not(:hover):not(:active):not(:focus-within),
+html:not(.dark) body:not(.high-contrast) .border-slate-300:not(input):not(select):not(textarea):not([class*="ring-"]):not(:hover):not(:active):not(:focus-within),
+html:not(.dark) body:not(.high-contrast) .border-slate-200\/80:not(input):not(select):not(textarea):not([class*="ring-"]):not(:hover):not(:active):not(:focus-within),
+html:not(.dark) body:not(.high-contrast) .border-gray-200:not(input):not(select):not(textarea):not([class*="ring-"]):not(:hover):not(:active):not(:focus-within) {
+    border-color: #E7EFF8 !important;
+}
+
+html:not(.dark) body:not(.high-contrast) button.border-blue-200:not(:hover):not(:active),
+html:not(.dark) body:not(.high-contrast) a.border-blue-200:not(:hover):not(:active) {
+    border-color: #DFECFA !important;
+}
+
+html:not(.dark) body:not(.high-contrast) button.border-rose-200:not(:hover):not(:active),
+html:not(.dark) body:not(.high-contrast) a.border-rose-200:not(:hover):not(:active) {
+    border-color: #FCE2E6 !important;
+}
+
+html:not(.dark) body:not(.high-contrast) button.border-emerald-200:not(:hover):not(:active),
+html:not(.dark) body:not(.high-contrast) a.border-emerald-200:not(:hover):not(:active) {
+    border-color: #DDF5EA !important;
+}
+
+html:not(.dark) body:not(.high-contrast) button[class*="bg-emerald-"]:not([class*="-50"]):not([class*="-100"]):not(:hover):not(:active),
+html:not(.dark) body:not(.high-contrast) button[class*="bg-rose-"]:not([class*="-50"]):not([class*="-100"]):not(:hover):not(:active),
+html:not(.dark) body:not(.high-contrast) button[class*="bg-purple-"]:not([class*="-50"]):not([class*="-100"]):not(:hover):not(:active),
+html:not(.dark) body:not(.high-contrast) button[class*="bg-amber-"]:not([class*="-50"]):not([class*="-100"]):not(:hover):not(:active) {
+    border-color: transparent !important;
+}
+
+/* Colored Table Headers (Light Mode) - 30% Navy Blue with 10% Turquoise bottom highlight */
+html:not(.dark) body:not(.high-contrast) table thead,
+html:not(.dark) body:not(.high-contrast) table thead tr {
+    background-color: #023D87 !important;
+    border-bottom: 2px solid #00BFD1 !important;
+}
+
+html:not(.dark) body:not(.high-contrast) table thead th {
+    background-color: #023D87 !important;
+    color: #FFFFFF !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html:not(.dark) body:not(.high-contrast) table thead th :not(input) {
+    color: #FFFFFF !important;
+}
+
+html:not(.dark) body:not(.high-contrast) table thead th input[type="checkbox"] {
+    background-color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* 10% Turquoise Icon & Active Ring Accents */
+html:not(.dark) body:not(.high-contrast) svg.text-\[\#1769E0\],
+html:not(.dark) body:not(.high-contrast) svg.text-\[\#1D64EC\] {
+    color: #00A4B4;
+}
+
+html:not(.dark) body:not(.high-contrast) a.text-\[\#1769E0\]:not(.bg-\[\#00BFD1\]),
+html:not(.dark) body:not(.high-contrast) a.text-\[\#1D64EC\]:not(.bg-\[\#00BFD1\]) {
+    color: #007B8A;
+}
+
+html:not(.dark) body:not(.high-contrast) .border-\[\#1769E0\]:not([data-banner-root] *) {
+    border-color: #00BFD1;
 }
 
 /* ==========================================================================
@@ -935,6 +1078,29 @@ html.dark .logo-light {
 html.dark .logo-dark {
     display: inline-block !important;
 }
+
+/* ==========================================================================
+   Text-to-Speech (TTS) Interactive Reading Highlight
+   ========================================================================== */
+.tts-reading-highlight {
+    outline: 3px solid #00BFD1 !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 5px rgba(0, 191, 209, 0.25) !important;
+    border-radius: 6px;
+    transition: outline 0.12s ease-in-out, box-shadow 0.12s ease-in-out !important;
+}
+
+html.dark .tts-reading-highlight {
+    outline: 3px solid #38BDF8 !important;
+    box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.35) !important;
+}
+
+/* Global slow-navigation dim (hanya aktif ketika request GET > 180ms) */
+html[data-nav-loading="true"] main {
+    opacity: 0.72;
+    transition: opacity 160ms ease-in-out;
+}
+
 
 
 

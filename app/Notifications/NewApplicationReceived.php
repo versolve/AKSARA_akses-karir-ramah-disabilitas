@@ -17,7 +17,11 @@ class NewApplicationReceived extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        $channels = ['database'];
+        if (\App\Models\EmailAutomation::isActive('new_application')) {
+            $channels[] = 'mail';
+        }
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -25,8 +29,17 @@ class NewApplicationReceived extends Notification
         $applicantName = $this->application->jobSeekerProfile?->user?->name ?? 'Pelamar';
         $vacancyTitle = $this->application->vacancy?->title ?? 'Posisi Pekerjaan';
 
+        $subject = \App\Models\EmailAutomation::getSubject('new_application', [
+            'applicant_name' => $applicantName,
+            'job_title' => $vacancyTitle,
+            'company_name' => $notifiable->companyProfile?->company_name ?? 'Perusahaan',
+            'app_name' => config('app.name', 'Profabel'),
+        ], "Lamaran Baru Masuk: {$applicantName} - {$vacancyTitle}");
+
+        \App\Models\EmailLog::log($notifiable->email, $subject, 'new_application', $notifiable->name ?? null);
+
         return (new MailMessage)
-            ->subject("Lamaran Baru Masuk: {$applicantName} - {$vacancyTitle}")
+            ->subject($subject)
             ->view('emails.new-application', [
                 'user' => $notifiable,
                 'application' => $this->application,

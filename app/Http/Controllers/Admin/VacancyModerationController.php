@@ -13,7 +13,13 @@ class VacancyModerationController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = Vacancy::with(['companyProfile.user', 'accessibilities'])->withCount('applications');
+        Vacancy::syncPublicationStatuses();
+
+        $query = Vacancy::with(['companyProfile.user', 'accessibilities'])
+            ->withCount([
+                'applications',
+                'applications as hired_count' => fn ($aq) => $aq->whereIn('status', ['hired', 'accepted']),
+            ]);
 
         if ($status = $request->input('status')) {
             $query->where('status', $status);
@@ -28,6 +34,13 @@ class VacancyModerationController extends Controller
         }
 
         $vacancies = $query->latest()->paginate(15)->withQueryString();
+        $vacancies->getCollection()->transform(function (Vacancy $v) {
+            $v->quota = $v->getQuotaLimit();
+            $v->hired_count = (int) ($v->hired_count ?? 0);
+            $v->is_expired = $v->isDeadlineExpired();
+            $v->is_quota_full = $v->quota !== null && $v->hired_count >= $v->quota;
+            return $v;
+        });
 
         return Inertia::render('admin/vacancies/index', [
             'vacancies' => $vacancies,
@@ -45,9 +58,45 @@ class VacancyModerationController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'in:active,closed,draft'],
+            'deadline_mode' => ['nullable', 'in:keep,limited,unlimited'],
+            'deadline' => ['nullable', 'date', 'after_or_equal:today'],
+            'quota' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $vacancy->update($validated);
+        if ($validated['status'] === 'active') {
+            $skills = (array) ($vacancy->skills_required ?? []);
+            if (isset($validated['quota'])) {
+                $skills['quota'] = (int) $validated['quota'];
+            }
+
+            $newDeadline = $vacancy->deadline;
+            $deadlineMode = $validated['deadline_mode'] ?? 'keep';
+            if ($deadlineMode === 'unlimited') {
+                $newDeadline = null;
+            } elseif ($deadlineMode === 'limited' && !empty($validated['deadline'])) {
+                $newDeadline = \Carbon\Carbon::parse($validated['deadline'])->toDateString();
+            }
+
+            if ($newDeadline !== null && \Carbon\Carbon::parse($newDeadline)->startOfDay()->lt(now()->startOfDay())) {
+                return back()->with('error', 'Batas akhir lamaran sudah terlewati. Perpanjang batas tanggal atau ubah menjadi Tak Terbatas sebelum mengaktifkan lowongan.');
+            }
+
+            $quotaLimit = (isset($skills['quota']) && is_numeric($skills['quota']) && (int) $skills['quota'] >= 1)
+                ? (int) $skills['quota']
+                : null;
+            $hiredCount = $vacancy->getHiredCount();
+            if ($quotaLimit !== null && $hiredCount >= $quotaLimit) {
+                return back()->with('error', "Kuota kebutuhan ({$quotaLimit} orang) telah terpenuhi. Tambah kuota terlebih dahulu sebelum mengaktifkan lowongan.");
+            }
+
+            $vacancy->update([
+                'skills_required' => $skills,
+                'deadline' => $newDeadline,
+                'status' => 'active',
+            ]);
+        } else {
+            $vacancy->update(['status' => $validated['status']]);
+        }
 
         return back()->with('status', 'Status lowongan berhasil diperbarui.');
     }

@@ -17,15 +17,29 @@ class NewVacancyPublishedNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        $channels = ['database'];
+        if (\App\Models\EmailAutomation::isActive('new_vacancy_alert')) {
+            $channels[] = 'mail';
+        }
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
     {
         $companyName = $this->vacancy->companyProfile?->company_name ?? 'Perusahaan Mitra';
 
+        $subject = \App\Models\EmailAutomation::getSubject('new_vacancy_alert', [
+            'user_name' => $notifiable->name ?? 'Talenta',
+            'job_title' => $this->vacancy->title,
+            'company_name' => $companyName,
+            'location' => $this->vacancy->location ?? 'Indonesia',
+            'app_name' => config('app.name', 'Profabel'),
+        ], "[Lowongan Baru] {$this->vacancy->title} di {$companyName} - Rekomendasi Profabel");
+
+        \App\Models\EmailLog::log($notifiable->email, $subject, 'new_vacancy_alert', $notifiable->name ?? null);
+
         return (new MailMessage)
-            ->subject("[Lowongan Baru] {$this->vacancy->title} di {$companyName} - Rekomendasi Profabel")
+            ->subject($subject)
             ->view('emails.new-vacancy-alert', [
                 'user' => $notifiable,
                 'vacancy' => $this->vacancy,

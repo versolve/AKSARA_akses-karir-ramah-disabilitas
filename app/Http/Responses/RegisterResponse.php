@@ -20,6 +20,10 @@ class RegisterResponse implements RegisterResponseContract
             return redirect()->route('verification.notice');
         }
 
+        if ($user && $user->role === 'perusahaan') {
+            return redirect()->route('company.verification.show')->with('info', 'Selamat datang di Profabel! Silakan lengkapi profil perusahaan dan berkas verifikasi akun Anda.');
+        }
+
         return $request->wantsJson()
             ? new JsonResponse(['two_factor' => false], 201)
             : redirect()->intended($user?->getDashboardRoute() ?? $this->redirectPathForCurrentTeam($request, Fortify::redirects('register')));

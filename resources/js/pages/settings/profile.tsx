@@ -8,7 +8,7 @@ import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 import type { Auth } from '@/types';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
-import { AlertCircle, CheckCircle2, Mail, Save, User } from 'lucide-react';
+import { Accessibility, AlertCircle, CheckCircle2, Mail, Save, User } from 'lucide-react';
 
 type PageProps = {
     auth: Auth;
@@ -22,6 +22,7 @@ export default function Profile({
     status?: string;
 }) {
     const { auth } = usePage<PageProps>().props;
+    const isPelamar = auth.user.role === 'pelamar';
 
     return (
         <div className="space-y-6">
@@ -151,6 +152,31 @@ export default function Profile({
                     )}
                 </Form>
             </div>
+
+            {/* Link Pengalihan ke Profil Aksesibilitas (Khusus Pelamar) */}
+            {isPelamar && (
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-xs dark:border-white/10 dark:bg-[#071336]">
+                    <div className="flex items-start gap-3.5">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EBF5FA] text-[#007F96] dark:bg-sky-950/40 dark:text-sky-400">
+                            <Accessibility className="h-5 w-5" />
+                        </div>
+                        <div>
+                            <h3 className="text-sm sm:text-base font-bold text-[#102B4B] dark:text-white">
+                                Profil Ragam Disabilitas & Aksesibilitas
+                            </h3>
+                            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 leading-relaxed">
+                                Pengaturan ragam disabilitas dan preferensi akomodasi kerja Anda dikelola secara terpusat di Profil Pelamar.
+                            </p>
+                        </div>
+                    </div>
+                    <Link
+                        href="/app/profile/edit"
+                        className="inline-flex shrink-0 min-h-[40px] items-center justify-center rounded-xl border border-[#007F96] px-5 py-2 text-xs font-bold text-[#007F96] transition hover:bg-[#007F96] hover:text-white dark:border-sky-400 dark:text-sky-400 dark:hover:bg-sky-500 dark:hover:text-white"
+                    >
+                        Kelola di Profil Saya →
+                    </Link>
+                </div>
+            )}
 
             {/* Zona Bahaya: Hapus Akun */}
             <DeleteUser />

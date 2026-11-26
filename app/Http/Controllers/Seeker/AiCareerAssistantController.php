@@ -68,6 +68,8 @@ class AiCareerAssistantController extends Controller
             }
         }
 
+        Vacancy::syncPublicationStatuses();
+
         $activeVacancies = Vacancy::active()
             ->with(['companyProfile.user', 'accessibilities'])
             ->latest()
@@ -151,8 +153,17 @@ class AiCareerAssistantController extends Controller
 
     private function profileSkills(JobSeekerProfile $seeker): array
     {
-        if (is_array($seeker->skills) && $seeker->skills !== []) {
-            return array_values(array_filter($seeker->skills, 'is_string'));
+        $skills = $seeker->skills;
+        if (is_array($skills) && $skills !== []) {
+            $flat = [];
+            array_walk_recursive($skills, function ($val) use (&$flat) {
+                if (is_string($val) && trim($val) !== '') {
+                    $flat[] = trim($val);
+                }
+            });
+            if (!empty($flat)) {
+                return array_values(array_unique($flat));
+            }
         }
 
         $parts = array_filter([
@@ -169,9 +180,23 @@ class AiCareerAssistantController extends Controller
     {
         $vacancy->loadMissing(['companyProfile', 'accessibilities']);
         $matchPayload['vacancy'] = $vacancy->toArray();
+
+        $vacancySkills = !empty($vacancy->skills_list)
+            ? $vacancy->skills_list
+            : (is_array($vacancy->skills_required) ? ($vacancy->skills_required['skills'] ?? $vacancy->skills_required['responsibilities'] ?? array_filter($vacancy->skills_required, 'is_string')) : []);
+
+        $cleanVacancySkills = [];
+        if (is_array($vacancySkills)) {
+            array_walk_recursive($vacancySkills, function ($val) use (&$cleanVacancySkills) {
+                if (is_string($val) && trim($val) !== '') {
+                    $cleanVacancySkills[] = trim($val);
+                }
+            });
+        }
+
         $matchPayload['skill_gap'] = $this->aiProvider->analyzeSkillGap(
             $this->profileSkills($seeker),
-            array_values(array_filter($vacancy->skills_required ?? [], 'is_string'))
+            array_values(array_unique($cleanVacancySkills))
         );
 
         return $matchPayload;

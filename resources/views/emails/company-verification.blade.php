@@ -165,10 +165,7 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1 class="logo-text">Profabel</h1>
-            <div class="logo-sub">Platform Rekrutmen Talenta Disabilitas Inklusif</div>
-        </div>
+        @include('emails.partials.header')
 
         <div class="content">
             <h2>Halo, {{ $user->name ?? 'Mitra Perusahaan' }}</h2>
@@ -259,12 +256,7 @@
             </p>
         </div>
 
-        <div class="footer">
-            <p class="footer-text">
-                &copy; {{ date('Y') }} Profabel &bull; Platform Karir Inklusif & Ramah Disabilitas.<br>
-                Pemberitahuan ini dikirim secara otomatis ke email akun terdaftar Anda.
-            </p>
-        </div>
+        @include('emails.partials.footer')
     </div>
 </body>
 </html>

@@ -54,7 +54,7 @@ DATA LOWONGAN:
 - Perusahaan: {$vacancy->companyProfile?->company_name}
 - Model Kerja: {$vacancy->work_model}
 - Deskripsi: {$vacancy->description}
-- Keterampilan yang Dibutuhkan: {$this->formatJson($vacancy->skills_required)}
+- Keterampilan yang Dibutuhkan: {$this->formatJson(!empty($vacancy->skills_list) ? $vacancy->skills_list : $vacancy->skills_required)}
 - Fasilitas Aksesibilitas Disediakan Perusahaan: {$this->formatAccessibilities($vacancy)}
 
 Berikan evaluasi dalam format JSON murni dengan struktur berikut:
@@ -105,8 +105,8 @@ PROMPT;
             return $this->fallback->analyzeSkillGap($seekerSkills, $vacancySkills);
         }
 
-        $mySkillsStr = implode(', ', $seekerSkills);
-        $targetSkillsStr = implode(', ', $vacancySkills);
+        $mySkillsStr = $this->formatJson($seekerSkills);
+        $targetSkillsStr = $this->formatJson($vacancySkills);
 
         $prompt = <<<PROMPT
 Anda adalah AI Career Coach untuk penyandang disabilitas di Profabel.
@@ -277,9 +277,31 @@ PROMPT;
         return is_array($decoded) ? $decoded : [];
     }
 
-    private function formatJson(?array $items): string
+    private function formatJson(mixed $items): string
     {
-        return empty($items) ? 'Tidak ada data spesifik' : implode(', ', $items);
+        if (empty($items)) {
+            return 'Tidak ada data spesifik';
+        }
+
+        if (is_string($items)) {
+            return $items;
+        }
+
+        if (is_array($items)) {
+            $flat = [];
+            array_walk_recursive($items, function ($value, $key) use (&$flat) {
+                if (is_string($value) || is_numeric($value)) {
+                    $trim = trim((string) $value);
+                    if ($trim !== '') {
+                        $flat[] = is_string($key) && !is_numeric($key) ? "{$key}: {$trim}" : $trim;
+                    }
+                }
+            });
+
+            return empty($flat) ? 'Tidak ada data spesifik' : implode(', ', $flat);
+        }
+
+        return (string) $items;
     }
 
     private function formatAccessibilities(Vacancy $vacancy): string

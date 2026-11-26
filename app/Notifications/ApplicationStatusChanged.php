@@ -15,12 +15,18 @@ class ApplicationStatusChanged extends Notification
     public function __construct(
         public Application $application,
         public string $newStatus,
-        public ?string $notes = null
+        public ?string $notes = null,
+        public ?string $emailNote = null,
+        public bool $sendEmail = true
     ) {}
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        $channels = ['database'];
+        if ($this->sendEmail && \App\Models\EmailAutomation::isActive('application_status')) {
+            $channels[] = 'mail';
+        }
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -39,8 +45,18 @@ class ApplicationStatusChanged extends Notification
 
         $statusText = $statusLabels[$this->newStatus] ?? ucfirst($this->newStatus);
 
+        $subject = \App\Models\EmailAutomation::getSubject('application_status', [
+            'user_name' => $notifiable->name ?? 'Pelamar',
+            'job_title' => $vacancyTitle,
+            'company_name' => $companyName,
+            'status_text' => $statusText,
+            'app_name' => config('app.name', 'Profabel'),
+        ], "Pembaruan Status Lamaran: {$vacancyTitle} di {$companyName}");
+
+        \App\Models\EmailLog::log($notifiable->email, $subject, 'application_status', $notifiable->name ?? null);
+
         return (new MailMessage)
-            ->subject("Pembaruan Status Lamaran: {$vacancyTitle} di {$companyName}")
+            ->subject($subject)
             ->view('emails.application-status', [
                 'user' => $notifiable,
                 'application' => $this->application,
@@ -49,19 +65,23 @@ class ApplicationStatusChanged extends Notification
                 'statusText' => $statusText,
                 'statusKey' => $this->newStatus,
                 'notes' => $this->notes,
+                'emailNote' => $this->emailNote,
                 'actionUrl' => url('/app/applications'),
             ]);
     }
 
     public function toArray(object $notifiable): array
     {
-        $companyName = $this->application->vacancy?->companyProfile?->company_name ?? 'Perusahaan';
+        $companyProfile = $this->application->vacancy?->companyProfile;
+        $companyName = $companyProfile?->company_name ?? 'Perusahaan';
+        $companyLogo = $companyProfile?->logo_url;
         $vacancyTitle = $this->application->vacancy?->title ?? 'Posisi Pekerjaan';
 
         return [
             'application_id' => $this->application->id,
             'vacancy_title' => $vacancyTitle,
             'company_name' => $companyName,
+            'company_logo' => $companyLogo,
             'status' => $this->newStatus,
             'notes' => $this->notes,
             'link' => '/app/applications',

@@ -15,7 +15,7 @@ class MockAiProvider implements AiProviderInterface
 
         // 1. Evaluate Accessibility Match
         $accProfile = $seeker->user?->accessibilityProfile ?? $seeker->accessibilityProfile;
-        $seekerAccommodations = $accProfile->accommodations_needed ?? [];
+        $seekerAccommodations = $accProfile?->accommodations_needed ?? [];
         $vacancyAccommodations = $vacancy->accessibilities->pluck('accommodation_type')->toArray();
 
         $matchedAcc = array_intersect($seekerAccommodations, $vacancyAccommodations);
@@ -39,7 +39,21 @@ class MockAiProvider implements AiProviderInterface
         }
 
         // 2. Evaluate Competency Match
-        $vacancySkills = array_map('strtolower', $vacancy->skills_required ?? []);
+        $rawVacancySkills = !empty($vacancy->skills_list)
+            ? $vacancy->skills_list
+            : ($vacancy->skills_required ?? []);
+
+        $vacancySkills = [];
+        if (is_array($rawVacancySkills)) {
+            array_walk_recursive($rawVacancySkills, function ($val) use (&$vacancySkills) {
+                if (is_string($val) && trim($val) !== '') {
+                    $vacancySkills[] = strtolower(trim($val));
+                }
+            });
+        } elseif (is_string($rawVacancySkills)) {
+            $vacancySkills = array_map('strtolower', array_filter(array_map('trim', explode(',', $rawVacancySkills))));
+        }
+        $vacancySkills = array_values(array_unique($vacancySkills));
         $seekerTitle = strtolower($seeker->current_job_title ?? '');
         $seekerBio = strtolower(($seeker->bio ?? '') . ' ' . ($seeker->experience ?? ''));
 
@@ -79,12 +93,27 @@ class MockAiProvider implements AiProviderInterface
 
     public function analyzeSkillGap(array $seekerSkills, array $vacancySkills): array
     {
-        $normalizedSeeker = array_map('strtolower', array_map('trim', $seekerSkills));
+        $normalizedSeeker = [];
+        array_walk_recursive($seekerSkills, function ($val) use (&$normalizedSeeker) {
+            if (is_string($val) && trim($val) !== '') {
+                $normalizedSeeker[] = strtolower(trim($val));
+            }
+        });
+        $normalizedSeeker = array_values(array_unique($normalizedSeeker));
+
+        $cleanVacancySkills = [];
+        array_walk_recursive($vacancySkills, function ($val) use (&$cleanVacancySkills) {
+            if (is_string($val) && trim($val) !== '') {
+                $cleanVacancySkills[] = trim($val);
+            }
+        });
+        $cleanVacancySkills = array_values(array_unique($cleanVacancySkills));
+
         $matched = [];
         $missing = [];
 
-        foreach ($vacancySkills as $vSkill) {
-            $norm = strtolower(trim($vSkill));
+        foreach ($cleanVacancySkills as $vSkill) {
+            $norm = strtolower($vSkill);
             if (in_array($norm, $normalizedSeeker, true)) {
                 $matched[] = $vSkill;
             } else {
@@ -92,7 +121,7 @@ class MockAiProvider implements AiProviderInterface
             }
         }
 
-        $total = max(count($vacancySkills), 1);
+        $total = max(count($cleanVacancySkills), 1);
         $matchScore = (int) round((count($matched) / $total) * 100);
 
         $recommendations = [];

@@ -84,10 +84,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         $code = $this->generateEmailVerificationCode();
 
-        try {
-            \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\VerifyEmailCodeMail($this, $code));
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error("Gagal mengirim email verifikasi ke {$this->email}: " . $e->getMessage());
+        if (\App\Models\EmailAutomation::isActive('verify_email')) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\VerifyEmailCodeMail($this, $code));
+                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi Akun Profabel', 'verify_email', $this->name);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error("Gagal mengirim email verifikasi ke {$this->email}: " . $e->getMessage());
+                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi Akun Profabel', 'verify_email', $this->name, 'failed', $e->getMessage());
+            }
         }
 
         \Illuminate\Support\Facades\Log::info("Kode Verifikasi Profabel untuk [{$this->email}]: {$code}");
@@ -145,10 +149,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'verification_code_expires_at' => now()->addMinutes(10),
         ])->save();
 
-        try {
-            \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\TwoFactorEmailCodeMail($this, $code));
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error("Gagal mengirim email 2FA ke {$this->email}: " . $e->getMessage());
+        if (\App\Models\EmailAutomation::isActive('two_factor')) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\TwoFactorEmailCodeMail($this, $code));
+                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi 2 Langkah (2FA) Profabel', 'two_factor', $this->name);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error("Gagal mengirim email 2FA ke {$this->email}: " . $e->getMessage());
+                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi 2 Langkah (2FA) Profabel', 'two_factor', $this->name, 'failed', $e->getMessage());
+            }
         }
 
         \Illuminate\Support\Facades\Log::info("Kode 2FA Profabel untuk [{$this->email}]: {$code}");

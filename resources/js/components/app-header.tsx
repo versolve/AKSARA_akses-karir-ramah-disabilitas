@@ -1,4 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
+import { BrandLogo } from '@/components/BrandLogo';
 import {
     Bell,
     Bookmark,
@@ -43,6 +44,7 @@ interface SeekerNotificationItem {
     id: string;
     title: string;
     company_name: string;
+    company_logo?: string;
     message: string;
     status?: string;
     link: string;
@@ -51,7 +53,7 @@ interface SeekerNotificationItem {
     is_read: boolean;
 }
 
-export function AppHeader(): ReactElement {
+export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): ReactElement {
     const page = usePage();
     const { auth } = page.props as any;
     const user = auth?.user;
@@ -59,6 +61,7 @@ export function AppHeader(): ReactElement {
     const seekerNotifications = ((page.props as any).seekerNotifications || []) as SeekerNotificationItem[];
     const seekerUnreadCount = Number((page.props as any).seekerUnreadNotificationsCount || 0);
     const currentUrl = page.url;
+    const isWelcomePage = isWelcome || currentUrl === '/' || currentUrl.startsWith('/?');
     const getInitials = useInitials();
     const { resolvedAppearance, updateAppearance } = useAppearance();
 
@@ -88,22 +91,26 @@ export function AppHeader(): ReactElement {
             { title: 'Lamaran Saya', href: '/app/applications', icon: FileText },
         ];
     } else if (userRole === 'perusahaan') {
-        navLinks = [
-            { title: 'Beranda', href: '/company/dashboard', icon: LayoutGrid },
-            { title: 'Katalog Lowongan', href: '/jobs', icon: Search },
-            { title: 'Kelola Lowongan', href: '/company/vacancies', icon: Briefcase },
-            { title: 'Pelamar Masuk', href: '/company/applications', icon: Users },
-            { title: 'Profil Perusahaan', href: '/company/profile', icon: Building2 },
-        ];
+        navLinks = isWelcomePage
+            ? [{ title: 'Dashboard', href: '/company/dashboard', icon: LayoutGrid }]
+            : [
+                  { title: 'Beranda', href: '/company/dashboard', icon: LayoutGrid },
+                  { title: 'Katalog Lowongan', href: '/jobs', icon: Search },
+                  { title: 'Kelola Lowongan', href: '/company/vacancies', icon: Briefcase },
+                  { title: 'Pelamar Masuk', href: '/company/applications', icon: Users },
+                  { title: 'Profil Perusahaan', href: '/company/profile', icon: Building2 },
+              ];
     } else if (userRole === 'admin') {
-        navLinks = [
-            { title: 'Dashboard', href: '/admin/dashboard', icon: LayoutGrid },
-            { title: 'Kelola Pengguna', href: '/admin/users', icon: Users },
-            { title: 'Verifikasi Perusahaan', href: '/admin/companies/verification', icon: ShieldCheck },
-            { title: 'Kelola Lowongan', href: '/admin/vacancies', icon: Briefcase },
-            { title: 'Laporan & Statistik', href: '/admin/reports', icon: ChartBar },
-            { title: 'Katalog Lowongan', href: '/jobs', icon: Search },
-        ];
+        navLinks = isWelcomePage
+            ? [{ title: 'Dashboard', href: '/admin/dashboard', icon: LayoutGrid }]
+            : [
+                  { title: 'Dashboard', href: '/admin/dashboard', icon: LayoutGrid },
+                  { title: 'Kelola Pengguna', href: '/admin/users', icon: Users },
+                  { title: 'Verifikasi Perusahaan', href: '/admin/companies/verification', icon: ShieldCheck },
+                  { title: 'Kelola Lowongan', href: '/admin/vacancies', icon: Briefcase },
+                  { title: 'Laporan & Statistik', href: '/admin/reports', icon: ChartBar },
+                  { title: 'Katalog Lowongan', href: '/jobs', icon: Search },
+              ];
     } else {
         navLinks = [
             { title: 'Beranda', href: '/', icon: LayoutGrid },
@@ -121,20 +128,15 @@ export function AppHeader(): ReactElement {
     };
 
     return (
-        <header className="sticky top-0 z-40 w-full border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md dark:border-white/10 dark:bg-[#020B3C]/95">
+        <header className="sticky top-0 z-40 w-full border-b border-white/15 bg-[#023D87]/98 backdrop-blur-md text-white dark:border-white/10 dark:bg-[#020B3C]/95 shadow-xs">
             <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 {/* Left: Logo */}
                 <div className="flex items-center gap-6 shrink-0">
                     <Link href="/" className="flex items-center gap-2">
-                        <img
-                            src="/images/logos/logo_biru.svg"
+                        <BrandLogo
+                            surface="dark"
                             alt="Profabel - Akses Karier Ramah Disabilitas"
-                            className="h-8 sm:h-9 w-auto object-contain logo-light"
-                        />
-                        <img
-                            src="/images/logos/logo_putih.svg"
-                            alt="Profabel - Akses Karier Ramah Disabilitas"
-                            className="h-8 sm:h-9 w-auto object-contain logo-dark"
+                            className="h-8 sm:h-9 w-auto object-contain"
                         />
                     </Link>
                 </div>
@@ -149,8 +151,8 @@ export function AppHeader(): ReactElement {
                                 href={link.href}
                                 className={`inline-flex items-center text-sm transition select-none ${
                                     active
-                                        ? 'font-bold text-[#123B5D] border-b-2 border-[#123B5D] h-16 pt-0.5 dark:text-white dark:border-[#38BDF8]'
-                                        : 'font-medium text-[#64748B] hover:text-[#123B5D] h-16 pt-0.5 border-b-2 border-transparent dark:text-slate-300 dark:hover:text-white'
+                                        ? 'font-bold text-[#00BFD1] border-b-2 border-[#00BFD1] h-16 pt-0.5'
+                                        : 'font-medium text-blue-100/90 hover:text-white h-16 pt-0.5 border-b-2 border-transparent'
                                 }`}
                             >
                                 {link.title}
@@ -168,12 +170,12 @@ export function AppHeader(): ReactElement {
                                 <DropdownMenuTrigger asChild>
                                     <button
                                         type="button"
-                                        className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#64748B] hover:bg-slate-100 hover:text-[#123B5D] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1674D1]"
+                                        className="relative flex h-10 w-10 items-center justify-center rounded-full text-blue-100 hover:bg-white/10 hover:text-[#00BFD1] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BFD1]"
                                         aria-label="Buka notifikasi"
                                     >
                                         <Bell className="h-5 w-5" />
                                         {seekerUnreadCount > 0 && (
-                                            <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
+                                            <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#00BFD1] px-1 text-[10px] font-extrabold text-white shadow-sm ring-2 ring-[#023D87]">
                                                 {seekerUnreadCount > 9 ? '9+' : seekerUnreadCount}
                                             </span>
                                         )}
@@ -237,9 +239,24 @@ export function AppHeader(): ReactElement {
                                                         }`}
                                                     >
                                                         <div
-                                                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-xs font-extrabold ${iconBg}`}
+                                                            className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-xs font-extrabold overflow-hidden ${iconBg}`}
                                                         >
-                                                            {isRejected ? (
+                                                            {notif.company_logo ? (
+                                                                <>
+                                                                    <img
+                                                                        src={notif.company_logo}
+                                                                        alt={notif.company_name}
+                                                                        className="h-full w-full object-cover object-center"
+                                                                        onError={(e) => {
+                                                                            (e.currentTarget as HTMLElement).style.display = 'none';
+                                                                            (e.currentTarget.nextElementSibling as HTMLElement)?.classList.remove('hidden');
+                                                                        }}
+                                                                    />
+                                                                    <span className="hidden flex h-full w-full items-center justify-center">
+                                                                        {companyInitials}
+                                                                    </span>
+                                                                </>
+                                                            ) : isRejected ? (
                                                                 <X className="h-4 w-4 stroke-[2.5]" />
                                                             ) : isInterview || isHired ? (
                                                                 companyInitials
@@ -291,7 +308,7 @@ export function AppHeader(): ReactElement {
                             {/* Messages Icon */}
                             <Link
                                 href="/messages"
-                                className="flex h-10 w-10 items-center justify-center rounded-full text-[#64748B] hover:bg-slate-100 hover:text-[#123B5D] transition"
+                                className="flex h-10 w-10 items-center justify-center rounded-full text-blue-100 hover:bg-white/10 hover:text-[#00BFD1] transition"
                                 aria-label="Buka percakapan pesan"
                             >
                                 <Mail className="h-5 w-5" />
@@ -302,9 +319,9 @@ export function AppHeader(): ReactElement {
                                 <DropdownMenuTrigger asChild>
                                     <button
                                         type="button"
-                                        className="flex items-center gap-2.5 p-1 pl-2 pr-2.5 rounded-full hover:bg-slate-50 transition border border-transparent hover:border-[#E2E8F0] min-h-[44px]"
+                                        className="flex items-center gap-2.5 p-1 pl-2 pr-2.5 rounded-full hover:bg-white/10 transition border border-transparent hover:border-white/20 min-h-[44px]"
                                     >
-                                        <Avatar className="h-8 w-8 overflow-hidden rounded-full border border-slate-200 bg-white">
+                                        <Avatar className="h-8 w-8 overflow-hidden rounded-full border border-white/25 bg-white/10">
                                             {user.avatar || (user as any).company_profile?.logo_url ? (
                                                 <AvatarImage
                                                     src={user.avatar || (user as any).company_profile?.logo_url}
@@ -312,21 +329,21 @@ export function AppHeader(): ReactElement {
                                                     className="h-full w-full object-cover object-center"
                                                 />
                                             ) : null}
-                                            <AvatarFallback className="bg-[#123B5D] text-white text-xs font-bold">
+                                            <AvatarFallback className="bg-[#00BFD1] text-white text-xs font-extrabold">
                                                 {getInitials(user.name)}
                                             </AvatarFallback>
                                         </Avatar>
 
                                         <div className="hidden sm:flex flex-col text-left">
-                                            <span className="text-xs font-bold text-[#102B4B] leading-tight">
+                                            <span className="text-xs font-bold text-white leading-tight">
                                                 {user.name}
                                             </span>
-                                            <span className="text-[10px] text-[#64748B] capitalize leading-tight">
+                                            <span className="text-[10px] text-blue-200 capitalize leading-tight">
                                                 {userRole === 'pelamar' ? 'Pelamar' : userRole === 'perusahaan' ? 'Perusahaan' : 'Admin'}
                                             </span>
                                         </div>
 
-                                        <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                                        <ChevronDown className="h-3.5 w-3.5 text-blue-200" />
                                     </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent className="w-56 rounded-xl shadow-lg border border-[#E2E8F0] p-1.5" align="end">
@@ -386,13 +403,13 @@ export function AppHeader(): ReactElement {
                         <div className="flex items-center gap-2.5">
                             <Link
                                 href="/login"
-                                className="rounded-xl border border-slate-300 bg-white px-5 py-2 text-xs sm:text-sm font-semibold text-[#0B1528] hover:bg-slate-50 transition min-h-[40px] flex items-center dark:border-white/20 dark:bg-transparent dark:text-white dark:hover:bg-white/10"
+                                className="rounded-xl border border-white/30 bg-white/10 px-5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/20 transition min-h-[40px] flex items-center"
                             >
                                 Masuk
                             </Link>
                             <Link
                                 href="/register"
-                                className="rounded-xl bg-[#0B1528] px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#15233D] transition min-h-[40px] flex items-center dark:bg-white dark:text-[#0B1528] dark:hover:bg-slate-100"
+                                className="rounded-xl bg-[#00BFD1] px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#00A8B8] transition min-h-[40px] flex items-center"
                             >
                                 Daftar
                             </Link>
@@ -403,7 +420,7 @@ export function AppHeader(): ReactElement {
                     <button
                         type="button"
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="flex md:hidden h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
+                        className="flex md:hidden h-10 w-10 items-center justify-center rounded-lg text-blue-100 hover:bg-white/10 hover:text-white"
                         aria-label="Buka menu navigasi"
                     >
                         {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -413,7 +430,7 @@ export function AppHeader(): ReactElement {
 
             {/* Mobile Drawer Navigation */}
             {isMobileMenuOpen && (
-                <div className="md:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-2 dark:border-slate-800 dark:bg-[#020B3C]">
+                <div className="md:hidden border-t border-white/15 bg-[#023D87] px-4 py-4 space-y-2 dark:border-slate-800 dark:bg-[#020B3C]">
                     {navLinks.map((link) => {
                         const active = isActive(link.href);
                         return (
@@ -423,8 +440,8 @@ export function AppHeader(): ReactElement {
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
                                     active
-                                        ? 'bg-[#EBF5FA] text-[#123B5D] dark:bg-blue-950/60 dark:text-[#38BDF8]'
-                                        : 'text-[#64748B] hover:bg-slate-50 hover:text-[#102B4B] dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
+                                        ? 'bg-[#00BFD1] text-white font-extrabold'
+                                        : 'text-blue-100 hover:bg-white/10 hover:text-white'
                                 }`}
                             >
                                 {link.icon && <link.icon className="h-4 w-4" />}

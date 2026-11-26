@@ -103,20 +103,8 @@ class VacancyController extends Controller
     {
         $company = $this->getCompanyProfile($request);
 
-        // Auto-activate scheduled vacancies whose publication time has arrived
-        $company->vacancies()
-            ->where('status', 'draft')
-            ->get()
-            ->each(function ($vac) {
-                $skills = (array) ($vac->skills_required ?? []);
-                if (($skills['publish_type'] ?? '') === 'scheduled' && !empty($skills['scheduled_at'])) {
-                    try {
-                        if (Carbon::parse($skills['scheduled_at'])->isPast()) {
-                            $vac->update(['status' => 'active']);
-                        }
-                    } catch (\Exception $e) {}
-                }
-            });
+        // Synchronize scheduled publications and auto-close expired vacancies
+        Vacancy::syncPublicationStatuses();
 
         // 1. Calculate KPI Metrics for this company
         $totalVacancies = $company->vacancies()->count();
@@ -155,7 +143,12 @@ class VacancyController extends Controller
         $category = $request->query('category', 'all');
         $location = $request->query('location', 'all');
 
-        $query = $company->vacancies()->withCount('applications')->with('accessibilities');
+        $query = $company->vacancies()
+            ->withCount([
+                'applications',
+                'applications as hired_count' => fn ($aq) => $aq->whereIn('status', ['hired', 'accepted']),
+            ])
+            ->with('accessibilities');
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
@@ -197,6 +190,13 @@ class VacancyController extends Controller
             $v->show_accessibility = (bool) ($skills['show_accessibility'] ?? true);
             $v->publish_type = $skills['publish_type'] ?? 'immediate';
             $v->scheduled_at = $skills['scheduled_at'] ?? null;
+            $v->quota = (isset($skills['quota']) && is_numeric($skills['quota']) && (int) $skills['quota'] >= 1)
+                ? (int) $skills['quota']
+                : null;
+            $v->hired_count = (int) ($v->hired_count ?? 0);
+            $v->is_expired = $v->isDeadlineExpired();
+            $v->is_quota_full = $v->quota !== null && $v->hired_count >= $v->quota;
+            $v->formatted_deadline = $v->deadline ? Carbon::parse($v->deadline)->translatedFormat('d M Y') : null;
             $v->is_scheduled = false;
             if ($v->status === 'draft' && ($skills['publish_type'] ?? '') === 'scheduled' && !empty($skills['scheduled_at'])) {
                 try {
@@ -248,7 +248,10 @@ class VacancyController extends Controller
         $company = $this->getCompanyProfile($request);
 
         return Inertia::render('company/vacancies/create', [
-            'company' => $company,
+            'company' => array_merge($company->toArray(), [
+                'is_verified' => $company->isVerified(),
+                'verification_status' => $company->verification_status ?? ($company->is_approved ? 'verified' : 'unsubmitted'),
+            ]),
         ]);
     }
 
@@ -267,6 +270,7 @@ class VacancyController extends Controller
             'salary_max' => ['nullable', 'numeric', 'min:0'],
             'is_salary_public' => ['nullable', 'boolean'],
             'quota' => ['nullable', 'numeric', 'min:1'],
+            'deadline_mode' => ['nullable', 'in:limited,unlimited'],
             'deadline' => ['nullable', 'date'],
             'description' => ['required', 'string'],
             'responsibilities' => ['nullable', 'array'],
@@ -282,6 +286,7 @@ class VacancyController extends Controller
             'custom_tech_access' => ['nullable', 'string', 'max:255'],
             'custom_interpreter_access' => ['nullable', 'string', 'max:255'],
             'accessibility_notes' => ['nullable', 'string', 'max:500'],
+            'is_for_disability' => ['nullable', 'boolean'],
             'status' => ['required', 'in:draft,active,closed'],
             'publish_type' => ['nullable', 'string'],
             'scheduled_at' => ['nullable', 'string'],
@@ -298,6 +303,7 @@ class VacancyController extends Controller
             'category' => $validated['category'] ?? 'Lainnya',
             'responsibilities' => $cleanResponsibilities,
             'quota' => $validated['quota'] ?? 1,
+            'is_for_disability' => $request->boolean('is_for_disability', true),
             'accessibility_enabled' => $validated['accessibility_enabled'] ?? true,
             'accessibility_notes' => $validated['accessibility_notes'] ?? null,
             'custom_physical_access' => $validated['custom_physical_access'] ?? null,
@@ -310,9 +316,26 @@ class VacancyController extends Controller
             'scheduled_at' => $validated['scheduled_at'] ?? null,
         ];
 
+        $effectiveDeadline = ($validated['deadline_mode'] ?? null) === 'unlimited'
+            ? null
+            : ($validated['deadline'] ?? null);
+
+        if ($validated['status'] === 'active' && $effectiveDeadline !== null && Carbon::parse($effectiveDeadline)->startOfDay()->lt(now()->startOfDay())) {
+            return back()->withErrors([
+                'deadline' => 'Batas akhir lamaran tidak boleh di masa lalu saat mempublikasikan lowongan. Perpanjang tanggal atau pilih Tak Terbatas.',
+            ])->withInput();
+        }
+
         // Determine final initial status
         $finalStatus = $validated['status'];
-        if ($validated['status'] === 'active' && ($validated['publish_type'] ?? '') === 'scheduled' && !empty($validated['scheduled_at'])) {
+        $wasUnverifiedPublishAttempt = false;
+
+        if ($finalStatus === 'active' && ! $company->isVerified()) {
+            $finalStatus = 'draft';
+            $wasUnverifiedPublishAttempt = true;
+        }
+
+        if ($finalStatus === 'active' && ($validated['publish_type'] ?? '') === 'scheduled' && !empty($validated['scheduled_at'])) {
             try {
                 $scheduledAt = Carbon::parse($validated['scheduled_at']);
                 if ($scheduledAt->isFuture()) {
@@ -323,7 +346,7 @@ class VacancyController extends Controller
             }
         }
 
-        DB::transaction(function () use ($company, $validated, $cleanRequirements, $skillsRequiredPayload, $finalStatus) {
+        DB::transaction(function () use ($company, $validated, $cleanRequirements, $skillsRequiredPayload, $finalStatus, $effectiveDeadline, $request) {
             $vacancy = $company->vacancies()->create([
                 'title' => $validated['title'],
                 'description' => $validated['description'],
@@ -336,8 +359,9 @@ class VacancyController extends Controller
                 'experience_level' => $validated['experience_level'],
                 'requirements' => $cleanRequirements,
                 'skills_required' => $skillsRequiredPayload,
+                'is_for_disability' => $request->boolean('is_for_disability', true),
                 'status' => $finalStatus,
-                'deadline' => $validated['deadline'] ?? null,
+                'deadline' => $effectiveDeadline,
             ]);
 
             if (!empty($validated['accessibilities'])) {
@@ -349,6 +373,10 @@ class VacancyController extends Controller
                 }
             }
         });
+
+        if ($wasUnverifiedPublishAttempt) {
+            return redirect()->route('company.vacancies.index')->with('status', 'Lowongan berhasil disimpan sebagai draft. Publikasi ke publik memerlukan verifikasi akun perusahaan.');
+        }
 
         if (($validated['publish_type'] ?? '') === 'scheduled' && $finalStatus === 'draft' && !empty($validated['scheduled_at'])) {
             $formattedDate = Carbon::parse($validated['scheduled_at'])->translatedFormat('d M Y, H:i');
@@ -366,7 +394,10 @@ class VacancyController extends Controller
 
         return Inertia::render('company/vacancies/edit', [
             'vacancy' => $vacancy->load('accessibilities'),
-            'company' => $company,
+            'company' => array_merge($company->toArray(), [
+                'is_verified' => $company->isVerified(),
+                'verification_status' => $company->verification_status ?? ($company->is_approved ? 'verified' : 'unsubmitted'),
+            ]),
         ]);
     }
 
@@ -386,6 +417,7 @@ class VacancyController extends Controller
             'salary_max' => ['nullable', 'numeric', 'min:0'],
             'is_salary_public' => ['nullable', 'boolean'],
             'quota' => ['nullable', 'numeric', 'min:1'],
+            'deadline_mode' => ['nullable', 'in:limited,unlimited'],
             'deadline' => ['nullable', 'date'],
             'description' => ['required', 'string'],
             'responsibilities' => ['nullable', 'array'],
@@ -401,6 +433,7 @@ class VacancyController extends Controller
             'custom_tech_access' => ['nullable', 'string', 'max:255'],
             'custom_interpreter_access' => ['nullable', 'string', 'max:255'],
             'accessibility_notes' => ['nullable', 'string', 'max:500'],
+            'is_for_disability' => ['nullable', 'boolean'],
             'status' => ['required', 'in:draft,active,closed'],
             'publish_type' => ['nullable', 'string'],
             'scheduled_at' => ['nullable', 'string'],
@@ -415,6 +448,7 @@ class VacancyController extends Controller
             'category' => $validated['category'] ?? 'Lainnya',
             'responsibilities' => $cleanResponsibilities,
             'quota' => $validated['quota'] ?? 1,
+            'is_for_disability' => $request->boolean('is_for_disability', true),
             'accessibility_enabled' => $validated['accessibility_enabled'] ?? true,
             'accessibility_notes' => $validated['accessibility_notes'] ?? null,
             'custom_physical_access' => $validated['custom_physical_access'] ?? null,
@@ -427,8 +461,26 @@ class VacancyController extends Controller
             'scheduled_at' => $validated['scheduled_at'] ?? null,
         ];
 
+        // If deadline_mode is explicitly unlimited, clear deadline
+        $effectiveDeadline = ($validated['deadline_mode'] ?? null) === 'unlimited'
+            ? null
+            : ($validated['deadline'] ?? null);
+
+        if ($validated['status'] === 'active' && $effectiveDeadline !== null && Carbon::parse($effectiveDeadline)->startOfDay()->lt(now()->startOfDay())) {
+            return back()->withErrors([
+                'deadline' => 'Batas akhir lamaran tidak boleh di masa lalu saat mempublikasikan lowongan. Perpanjang tanggal atau pilih Tak Terbatas.',
+            ])->withInput();
+        }
+
         // Determine final updated status
         $finalStatus = $validated['status'];
+        $wasUnverifiedPublishAttempt = false;
+
+        if ($finalStatus === 'active' && ! $company->isVerified()) {
+            $finalStatus = 'draft';
+            $wasUnverifiedPublishAttempt = true;
+        }
+
         if ($validated['status'] === 'active' && ($validated['publish_type'] ?? '') === 'scheduled' && !empty($validated['scheduled_at'])) {
             try {
                 $scheduledAt = Carbon::parse($validated['scheduled_at']);
@@ -440,7 +492,7 @@ class VacancyController extends Controller
             }
         }
 
-        DB::transaction(function () use ($vacancy, $validated, $cleanRequirements, $skillsRequiredPayload, $finalStatus) {
+        DB::transaction(function () use ($vacancy, $validated, $cleanRequirements, $skillsRequiredPayload, $finalStatus, $effectiveDeadline, $request) {
             $vacancy->update([
                 'title' => $validated['title'],
                 'description' => $validated['description'],
@@ -453,8 +505,9 @@ class VacancyController extends Controller
                 'experience_level' => $validated['experience_level'],
                 'requirements' => $cleanRequirements,
                 'skills_required' => $skillsRequiredPayload,
+                'is_for_disability' => $request->boolean('is_for_disability', true),
                 'status' => $finalStatus,
-                'deadline' => $validated['deadline'] ?? null,
+                'deadline' => $effectiveDeadline,
             ]);
 
             if (isset($validated['accessibilities'])) {
@@ -467,6 +520,10 @@ class VacancyController extends Controller
                 }
             }
         });
+
+        if ($wasUnverifiedPublishAttempt) {
+            return redirect()->route('company.vacancies.index')->with('status', 'Perubahan disimpan sebagai draft. Publikasi lowongan ke status aktif membutuhkan verifikasi akun perusahaan.');
+        }
 
         if (($validated['publish_type'] ?? '') === 'scheduled' && $finalStatus === 'draft' && !empty($validated['scheduled_at'])) {
             $formattedDate = Carbon::parse($validated['scheduled_at'])->translatedFormat('d M Y, H:i');
@@ -483,16 +540,52 @@ class VacancyController extends Controller
 
         $validated = $request->validate([
             'status' => ['required', 'in:draft,active,closed'],
+            'deadline_mode' => ['nullable', 'in:keep,limited,unlimited'],
+            'deadline' => ['nullable', 'date', 'after_or_equal:today'],
+            'quota' => ['nullable', 'integer', 'min:1'],
         ]);
+
+        if ($validated['status'] === 'active' && ! $company->isVerified()) {
+            return back()->with('error', 'Akun perusahaan Anda belum terverifikasi. Publikasi lowongan hanya dapat dilakukan setelah verifikasi disetujui.');
+        }
 
         if ($validated['status'] === 'active') {
             $skills = (array) ($vacancy->skills_required ?? []);
             if (($skills['publish_type'] ?? '') === 'scheduled') {
                 $skills['publish_type'] = 'immediate';
-                $vacancy->update(['skills_required' => $skills, 'status' => 'active']);
-            } else {
-                $vacancy->update(['status' => $validated['status']]);
             }
+
+            if (isset($validated['quota'])) {
+                $skills['quota'] = (int) $validated['quota'];
+            }
+
+            $newDeadline = $vacancy->deadline;
+            $deadlineMode = $validated['deadline_mode'] ?? 'keep';
+            if ($deadlineMode === 'unlimited') {
+                $newDeadline = null;
+            } elseif ($deadlineMode === 'limited' && !empty($validated['deadline'])) {
+                $newDeadline = Carbon::parse($validated['deadline'])->toDateString();
+            }
+
+            // Prevent silently re-closing by validating expired deadline
+            if ($newDeadline !== null && Carbon::parse($newDeadline)->startOfDay()->lt(now()->startOfDay())) {
+                return back()->with('error', 'Batas akhir lamaran sudah terlewati. Perpanjang tanggal batas lamaran atau ubah menjadi Tak Terbatas untuk mengaktifkan lowongan.');
+            }
+
+            // Prevent reactivating if hiring quota is still full
+            $quotaLimit = (isset($skills['quota']) && is_numeric($skills['quota']) && (int) $skills['quota'] >= 1)
+                ? (int) $skills['quota']
+                : null;
+            $hiredCount = $vacancy->getHiredCount();
+            if ($quotaLimit !== null && $hiredCount >= $quotaLimit) {
+                return back()->with('error', "Kuota kebutuhan ({$quotaLimit} orang) telah terpenuhi oleh {$hiredCount} kandidat yang diterima. Tambah jumlah kuota terlebih dahulu untuk membuka lowongan kembali.");
+            }
+
+            $vacancy->update([
+                'skills_required' => $skills,
+                'deadline' => $newDeadline,
+                'status' => 'active',
+            ]);
         } else {
             $vacancy->update(['status' => $validated['status']]);
         }

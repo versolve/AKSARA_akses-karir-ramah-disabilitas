@@ -13,12 +13,18 @@ class InterviewInvitationNotification extends Notification
 
     public function __construct(
         public Application $application,
-        public ?string $interviewNotes = null
+        public ?string $interviewNotes = null,
+        public ?string $emailNote = null,
+        public bool $sendEmail = true
     ) {}
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        $channels = ['database'];
+        if ($this->sendEmail && \App\Models\EmailAutomation::isActive('interview_invitation')) {
+            $channels[] = 'mail';
+        }
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -26,14 +32,24 @@ class InterviewInvitationNotification extends Notification
         $vacancyTitle = $this->application->vacancy?->title ?? 'Posisi Pekerjaan';
         $companyName = $this->application->vacancy?->companyProfile?->company_name ?? 'Perusahaan';
 
+        $subject = \App\Models\EmailAutomation::getSubject('interview_invitation', [
+            'user_name' => $notifiable->name ?? 'Pelamar',
+            'job_title' => $vacancyTitle,
+            'company_name' => $companyName,
+            'app_name' => config('app.name', 'Profabel'),
+        ], "Undangan Wawancara Kerja: {$vacancyTitle} di {$companyName}");
+
+        \App\Models\EmailLog::log($notifiable->email, $subject, 'interview_invitation', $notifiable->name ?? null);
+
         return (new MailMessage)
-            ->subject("Undangan Wawancara Kerja: {$vacancyTitle} di {$companyName}")
+            ->subject($subject)
             ->view('emails.interview-invitation', [
                 'user' => $notifiable,
                 'application' => $this->application,
                 'vacancyTitle' => $vacancyTitle,
                 'companyName' => $companyName,
                 'interviewNotes' => $this->interviewNotes,
+                'emailNote' => $this->emailNote,
                 'actionUrl' => url('/app/applications'),
             ]);
     }
@@ -41,7 +57,9 @@ class InterviewInvitationNotification extends Notification
     public function toArray(object $notifiable): array
     {
         $vacancyTitle = $this->application->vacancy?->title ?? 'Posisi Pekerjaan';
-        $companyName = $this->application->vacancy?->companyProfile?->company_name ?? 'Perusahaan';
+        $companyProfile = $this->application->vacancy?->companyProfile;
+        $companyName = $companyProfile?->company_name ?? 'Perusahaan';
+        $companyLogo = $companyProfile?->logo_url;
 
         return [
             'application_id' => $this->application->id,
@@ -50,6 +68,7 @@ class InterviewInvitationNotification extends Notification
             'category' => 'interview',
             'vacancy_title' => $vacancyTitle,
             'company_name' => $companyName,
+            'company_logo' => $companyLogo,
             'notes' => $this->interviewNotes,
             'link' => '/app/applications',
             'created_at' => now()->toIso8601String(),

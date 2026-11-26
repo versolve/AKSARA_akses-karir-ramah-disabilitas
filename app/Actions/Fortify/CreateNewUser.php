@@ -30,6 +30,8 @@ class CreateNewUser implements CreatesNewUsers
             ...$this->profileRules(),
             'role' => ['required', 'string', 'in:pelamar,perusahaan'],
             'password' => $this->passwordRules(),
+            'disability_types' => ['nullable', 'array'],
+            'disability_types.*' => ['string'],
         ], [
             'email.email' => 'Format email belum valid.',
             'email.unique' => 'Email ini sudah digunakan. Silakan masuk atau gunakan email lain.',
@@ -52,6 +54,13 @@ class CreateNewUser implements CreatesNewUsers
                 $user->jobSeekerProfile()->create([
                     'headline' => 'Pencari Kerja Inklusif',
                 ]);
+
+                if (!empty($input['disability_types'])) {
+                    $user->accessibilityProfile()->create([
+                        'disability_types' => array_values(array_filter($input['disability_types'], 'is_string')),
+                    ]);
+                    $user->jobSeekerProfile?->calculateCompleteness();
+                }
             } elseif ($role === 'perusahaan') {
                 $user->companyProfile()->create([
                     'company_name' => $input['name'],

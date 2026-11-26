@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
+import AdminLayout from '@/layouts/admin-layout';
 import AppHeaderLayout from '@/layouts/app/app-header-layout';
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import CompanyLayout from '@/layouts/company-layout';
 import { AccessibilityToolbar } from '@/components/accessibility/AccessibilityToolbar';
 import type { BreadcrumbItem } from '@/types';
@@ -15,7 +15,7 @@ export default function AppLayout({
 }) {
     const user = (usePage().props.auth as { user?: { role?: string } } | undefined)?.user;
     const layout = user?.role === 'admin' ? (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>{children}</AppSidebarLayout>
+        <AdminLayout breadcrumbs={breadcrumbs}>{children}</AdminLayout>
     ) : user?.role === 'perusahaan' ? (
         <CompanyLayout breadcrumbs={breadcrumbs}>{children}</CompanyLayout>
     ) : (
@@ -23,9 +23,9 @@ export default function AppLayout({
     );
 
     return (
-        <div className="min-h-screen bg-[#F7FAFD] font-sans text-[#102B4B] dark:bg-[#020B3C] dark:text-[#F8FAFC]">
+        <div className="min-h-screen bg-[#F4F8FC] font-sans text-[#023D87] dark:bg-[#020B3C] dark:text-[#F8FAFC]">
             {layout}
-            <AccessibilityToolbar />
+            {user?.role !== 'perusahaan' && user?.role !== 'admin' && <AccessibilityToolbar />}
         </div>
     );
 }

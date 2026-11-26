@@ -36,6 +36,9 @@ class BannerManagementTest extends TestCase
         $response->assertInertia(fn (Assert $page) => $page
             ->component('admin/banners/index')
             ->has('banners')
+            ->has('welcomeBanners')
+            ->has('welcomeShowcaseBanners')
+            ->has('authBanners')
             ->has('stats')
         );
     }
@@ -126,6 +129,102 @@ class BannerManagementTest extends TestCase
             ->component('app/dashboard')
             ->has('banners', 1)
             ->where('banners.0.title', 'Halo, Budi Santoso!')
+        );
+    }
+
+    public function test_admin_can_configure_welcome_hero_and_auth_panel_backgrounds_without_leaking_to_seeker_carousel(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $pelamar = User::factory()->create(['role' => 'pelamar', 'name' => 'Ani']);
+
+        Banner::create([
+            'title' => 'Carousel Pelamar',
+            'type' => 'interactive',
+            'target_role' => 'pelamar',
+            'order' => 1,
+            'is_active' => true,
+        ]);
+
+        // Upload background Welcome Page (parallax)
+        $welcomeFile = UploadedFile::fake()->image('welcome-bg.jpg');
+        $this->actingAs($admin)->post('/admin/banners', [
+            'title' => 'Background Hero Welcome Page',
+            'type' => 'image',
+            'target_role' => 'welcome_hero',
+            'image' => $welcomeFile,
+            'image_position' => '50% 30%',
+            'image_scale' => 115,
+            'text_color' => 'light',
+            'order' => 2,
+            'is_active' => 1,
+        ])->assertRedirect();
+
+        // Upload background Login & Register panel kiri
+        $authFile = UploadedFile::fake()->image('auth-bg.png');
+        $this->actingAs($admin)->post('/admin/banners', [
+            'title' => 'Background Login Register',
+            'type' => 'image',
+            'target_role' => 'auth_panel',
+            'image' => $authFile,
+            'image_position' => '40% 60%',
+            'image_scale' => 110,
+            'text_color' => 'light',
+            'order' => 3,
+            'is_active' => 1,
+        ])->assertRedirect();
+
+        // Upload background Kategori & AI Assistant Welcome Page
+        $showcaseFile = UploadedFile::fake()->image('showcase-bg.jpg');
+        $this->actingAs($admin)->post('/admin/banners', [
+            'title' => 'Background Kategori & AI Welcome',
+            'type' => 'image',
+            'target_role' => 'welcome_showcase',
+            'image' => $showcaseFile,
+            'image_position' => '50% 45%',
+            'image_scale' => 110,
+            'text_color' => 'dark',
+            'order' => 2,
+            'is_active' => 1,
+        ])->assertRedirect();
+
+        // Logout admin terlebih dahulu karena halaman login/register khusus guest
+        \Illuminate\Support\Facades\Auth::logout();
+
+        // Welcome page menerima heroBanner dan showcaseBanner
+        $this->get('/')->assertStatus(200)->assertInertia(fn (Assert $page) => $page
+            ->component('welcome')
+            ->where('heroBanner.title', 'Background Hero Welcome Page')
+            ->where('heroBanner.image_position', '50% 30%')
+            ->where('heroBanner.image_scale', 115)
+            ->where('heroBanner.text_color', 'light')
+            ->where('heroBanner.image_url', fn ($url) => is_string($url) && str_contains($url, 'storage/banners/'))
+            ->where('showcaseBanner.title', 'Background Kategori & AI Welcome')
+            ->where('showcaseBanner.image_position', '50% 45%')
+            ->where('showcaseBanner.image_scale', 110)
+            ->where('showcaseBanner.text_color', 'dark')
+            ->where('showcaseBanner.image_url', fn ($url) => is_string($url) && str_contains($url, 'storage/banners/'))
+        );
+
+        // Login & Register menerima authBanner
+        $this->get('/login')->assertStatus(200)->assertInertia(fn (Assert $page) => $page
+            ->component('auth/login')
+            ->where('authBanner.title', 'Background Login Register')
+            ->where('authBanner.image_position', '40% 60%')
+            ->where('authBanner.image_scale', 110)
+            ->where('authBanner.image_url', fn ($url) => is_string($url) && str_contains($url, 'storage/banners/'))
+        );
+
+        $this->get('/register')->assertStatus(200)->assertInertia(fn (Assert $page) => $page
+            ->component('auth/register')
+            ->where('authBanner.title', 'Background Login Register')
+        );
+
+        // Carousel dashboard pelamar hanya menerima banner pelamar (tidak bocor welcome_hero / auth_panel)
+        $this->actingAs($pelamar)->get('/app/dashboard')->assertStatus(200)->assertInertia(fn (Assert $page) => $page
+            ->component('app/dashboard')
+            ->has('banners', 1)
+            ->where('banners.0.title', 'Carousel Pelamar')
         );
     }
 }

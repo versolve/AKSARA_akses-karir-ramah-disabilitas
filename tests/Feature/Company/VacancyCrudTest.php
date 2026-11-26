@@ -121,4 +121,112 @@ class VacancyCrudTest extends TestCase
 
         $this->assertSoftDeleted('vacancies', ['id' => $vacancy->id]);
     }
+
+    public function test_company_can_create_vacancy_with_unlimited_deadline(): void
+    {
+        $user = User::factory()->create(['role' => 'perusahaan']);
+        CompanyProfile::factory()->create([
+            'user_id' => $user->id,
+            'is_approved' => true,
+            'verification_status' => 'verified',
+        ]);
+
+        $response = $this->actingAs($user)->post('/company/vacancies', [
+            'title' => 'Customer Support Inklusif',
+            'description' => 'Membantu pelanggan via chat dan email.',
+            'job_type' => 'full-time',
+            'work_model' => 'remote',
+            'location' => 'Remote',
+            'experience_level' => 'junior',
+            'quota' => 2,
+            'deadline_mode' => 'unlimited',
+            'deadline' => null,
+            'status' => 'active',
+        ]);
+
+        $response->assertRedirect('/company/vacancies');
+
+        $vacancy = Vacancy::where('title', 'Customer Support Inklusif')->first();
+        $this->assertNotNull($vacancy);
+        $this->assertNull($vacancy->deadline);
+        $this->assertEquals('active', $vacancy->status);
+    }
+
+    public function test_expired_vacancy_requires_deadline_update_or_unlimited_to_reactivate(): void
+    {
+        $user = User::factory()->create(['role' => 'perusahaan']);
+        $company = CompanyProfile::factory()->create([
+            'user_id' => $user->id,
+            'is_approved' => true,
+            'verification_status' => 'verified',
+        ]);
+        $vacancy = Vacancy::factory()->create([
+            'company_profile_id' => $company->id,
+            'status' => 'closed',
+            'deadline' => now()->subDays(3)->toDateString(),
+        ]);
+
+        // Reactivating without updating expired deadline fails with helpful error
+        $failResp = $this->actingAs($user)->patch('/company/vacancies/' . $vacancy->id . '/status', [
+            'status' => 'active',
+        ]);
+        $failResp->assertSessionHas('error');
+        $this->assertEquals('closed', $vacancy->fresh()->status);
+
+        // Reactivating with unlimited deadline succeeds and stays active after sync
+        $okResp = $this->actingAs($user)->patch('/company/vacancies/' . $vacancy->id . '/status', [
+            'status' => 'active',
+            'deadline_mode' => 'unlimited',
+        ]);
+        $okResp->assertRedirect('/company/vacancies');
+        $okResp->assertSessionHas('status');
+
+        Vacancy::syncPublicationStatuses();
+        $fresh = $vacancy->fresh();
+        $this->assertEquals('active', $fresh->status);
+        $this->assertNull($fresh->deadline);
+    }
+
+    public function test_quota_full_vacancy_auto_closes_and_requires_higher_quota_to_reactivate(): void
+    {
+        $user = User::factory()->create(['role' => 'perusahaan']);
+        $company = CompanyProfile::factory()->create([
+            'user_id' => $user->id,
+            'is_approved' => true,
+            'verification_status' => 'verified',
+        ]);
+        $vacancy = Vacancy::factory()->create([
+            'company_profile_id' => $company->id,
+            'status' => 'active',
+            'deadline' => null,
+            'skills_required' => ['quota' => 1],
+        ]);
+        $application = \App\Models\Application::factory()->create([
+            'vacancy_id' => $vacancy->id,
+            'status' => 'interview',
+        ]);
+
+        // Hiring candidate fills quota=1 and auto-closes vacancy
+        $this->actingAs($user)->patch('/company/candidates/' . $application->id . '/status', [
+            'status' => 'hired',
+        ])->assertRedirect();
+
+        $this->assertEquals('closed', $vacancy->fresh()->status);
+
+        // Reactivating without increasing quota fails
+        $this->actingAs($user)->patch('/company/vacancies/' . $vacancy->id . '/status', [
+            'status' => 'active',
+        ])->assertSessionHas('error');
+        $this->assertEquals('closed', $vacancy->fresh()->status);
+
+        // Reactivating with quota=2 succeeds
+        $this->actingAs($user)->patch('/company/vacancies/' . $vacancy->id . '/status', [
+            'status' => 'active',
+            'quota' => 2,
+        ])->assertRedirect('/company/vacancies')->assertSessionHas('status');
+
+        $fresh = $vacancy->fresh();
+        $this->assertEquals('active', $fresh->status);
+        $this->assertEquals(2, $fresh->getQuotaLimit());
+    }
 }

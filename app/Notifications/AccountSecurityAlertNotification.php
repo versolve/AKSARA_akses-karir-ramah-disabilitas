@@ -17,18 +17,40 @@ class AccountSecurityAlertNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        $channels = ['database'];
+        if (\App\Models\EmailAutomation::isActive('security_alert')) {
+            $channels[] = 'mail';
+        }
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        $subject = match ($this->action) {
+        $defaultSubject = match ($this->action) {
             'password_updated' => '[Keamanan Akun] Kata Sandi Akun Profabel Anda Berhasil Diperbarui',
             'password_reset' => '[Keamanan Akun] Kata Sandi Akun Profabel Anda Berhasil Direset',
             'two_factor_enabled' => '[Keamanan Akun] Verifikasi 2 Langkah (2FA) Berhasil Diaktifkan',
             'two_factor_disabled' => '[Peringatan Keamanan] Verifikasi 2 Langkah (2FA) Telah Dinonaktifkan',
             default => '[Keamanan Akun] Pembaruan Keamanan Akun Profabel',
         };
+
+        $subject = \App\Models\EmailAutomation::getSubject('security_alert', [
+            'user_name' => $notifiable->name ?? 'Pengguna',
+            'action' => $this->action,
+            'ip_address' => $this->metadata['ip_address'] ?? 'Tidak diketahui',
+            'device' => $this->metadata['device'] ?? 'Browser Web',
+        ], $defaultSubject);
+
+        \App\Models\EmailLog::log(
+            'security_alert',
+            $notifiable->email ?? null,
+            $subject,
+            'sent',
+            [
+                'action' => $this->action,
+                'metadata' => $this->metadata,
+            ]
+        );
 
         $actionUrl = method_exists($notifiable, 'isAdmin') && $notifiable->isAdmin()
             ? url('/admin/settings')

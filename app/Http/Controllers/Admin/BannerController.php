@@ -22,7 +22,11 @@ class BannerController extends Controller
         $type = $request->input('type', 'all');
         $status = $request->input('status', 'all');
 
-        $query = Banner::query();
+        // Tab utama Carousel Dashboard Pelamar hanya menampilkan banner pelamar / all
+        $query = Banner::query()->whereIn('target_role', [
+            Banner::PLACEMENT_PELAMAR,
+            Banner::PLACEMENT_ALL,
+        ]);
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -47,17 +51,31 @@ class BannerController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $carouselBase = Banner::whereIn('target_role', [Banner::PLACEMENT_PELAMAR, Banner::PLACEMENT_ALL]);
+        $welcomeBanners = Banner::where('target_role', Banner::PLACEMENT_WELCOME_HERO)->ordered()->get();
+        $welcomeShowcaseBanners = Banner::where('target_role', Banner::PLACEMENT_WELCOME_SHOWCASE)->ordered()->get();
+        $authBanners = Banner::where('target_role', Banner::PLACEMENT_AUTH_PANEL)->ordered()->get();
+
         $stats = [
-            'total' => Banner::count(),
-            'active' => Banner::where('is_active', true)->count(),
-            'image_gif' => Banner::where('type', 'image')->count(),
-            'interactive' => Banner::where('type', 'interactive')->count(),
-            'info' => Banner::where('type', 'info')->count(),
+            'total' => (clone $carouselBase)->count(),
+            'active' => (clone $carouselBase)->where('is_active', true)->count(),
+            'image_gif' => (clone $carouselBase)->where('type', 'image')->count(),
+            'interactive' => (clone $carouselBase)->where('type', 'interactive')->count(),
+            'info' => (clone $carouselBase)->where('type', 'info')->count(),
+            'welcome_hero' => $welcomeBanners->count(),
+            'welcome_showcase' => $welcomeShowcaseBanners->count(),
+            'auth_panel' => $authBanners->count(),
         ];
 
         return Inertia::render('admin/banners/index', [
             'banners' => $banners,
+            'welcomeBanners' => $welcomeBanners,
+            'welcomeShowcaseBanners' => $welcomeShowcaseBanners,
+            'authBanners' => $authBanners,
             'stats' => $stats,
+            'activeWelcomeHero' => Banner::activeBackgroundFor(Banner::PLACEMENT_WELCOME_HERO),
+            'activeWelcomeShowcase' => Banner::activeBackgroundFor(Banner::PLACEMENT_WELCOME_SHOWCASE),
+            'activeAuthPanel' => Banner::activeBackgroundFor(Banner::PLACEMENT_AUTH_PANEL),
             'filters' => [
                 'search' => $search,
                 'type' => $type,
@@ -93,7 +111,7 @@ class BannerController extends Controller
             'search_placeholder' => ['nullable', 'string', 'max:255'],
             'bg_gradient' => ['nullable', 'string', 'max:50'],
             'text_color' => ['nullable', 'string', 'in:dark,light'],
-            'target_role' => ['nullable', 'string', 'in:pelamar,all,perusahaan'],
+            'target_role' => ['nullable', 'string', 'in:pelamar,all,perusahaan,welcome_hero,welcome_showcase,auth_panel'],
             'order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
             'start_date' => ['nullable', 'date'],
@@ -103,6 +121,7 @@ class BannerController extends Controller
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('banners', 'public');
             $validated['image_path'] = $path;
+            $validated['image_url'] = null;
         }
 
         // Tentukan order jika tidak diisi
@@ -153,7 +172,7 @@ class BannerController extends Controller
             'search_placeholder' => ['nullable', 'string', 'max:255'],
             'bg_gradient' => ['nullable', 'string', 'max:50'],
             'text_color' => ['nullable', 'string', 'in:dark,light'],
-            'target_role' => ['nullable', 'string', 'in:pelamar,all,perusahaan'],
+            'target_role' => ['nullable', 'string', 'in:pelamar,all,perusahaan,welcome_hero,welcome_showcase,auth_panel'],
             'order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
             'start_date' => ['nullable', 'date'],
@@ -167,6 +186,7 @@ class BannerController extends Controller
                 Storage::disk('public')->delete($banner->image_path);
             }
             $validated['image_path'] = null;
+            $validated['image_url'] = null;
         }
 
         // Simpan gambar baru jika diupload
@@ -176,6 +196,12 @@ class BannerController extends Controller
             }
             $path = $request->file('image')->store('banners', 'public');
             $validated['image_path'] = $path;
+            $validated['image_url'] = null;
+        } elseif ($request->filled('image_url') && $banner->image_path) {
+            if (Storage::disk('public')->exists($banner->image_path)) {
+                Storage::disk('public')->delete($banner->image_path);
+            }
+            $validated['image_path'] = null;
         }
 
         $validated['is_active'] = $request->boolean('is_active', $banner->is_active);

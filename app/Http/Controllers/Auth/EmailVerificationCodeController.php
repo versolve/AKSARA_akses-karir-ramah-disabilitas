@@ -39,7 +39,11 @@ class EmailVerificationCodeController extends Controller
             ]);
         }
 
-        return redirect()->intended($user->getDashboardRoute())
+        $targetRoute = ($user->role === 'perusahaan' && (! $user->companyProfile || ! $user->companyProfile->isVerified()))
+            ? route('company.verification.show')
+            : $user->getDashboardRoute();
+
+        return redirect()->intended($targetRoute)
             ->with('status', 'Akun Anda berhasil diverifikasi! Selamat datang di Profabel.');
     }
 

@@ -9,10 +9,10 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center bg-slate-50 p-6 md:p-10 font-sans selection:bg-emerald-100 selection:text-emerald-900">
+        <div className="flex min-h-svh flex-col items-center justify-center bg-[#F4F8FC] p-6 md:p-10 font-sans text-[#023D87] selection:bg-[#00BFD1]/20 selection:text-[#023D87]">
             <a
                 href="#auth-form"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-emerald-700 focus:p-3 focus:text-sm focus:font-bold focus:text-white"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[#00BFD1] focus:p-3 focus:text-sm focus:font-bold focus:text-white"
             >
                 Lewati ke formulir
             </a>
@@ -29,7 +29,7 @@ export default function AuthSimpleLayout({
                         </Link>
 
                         <div className="space-y-1">
-                            <h1 className="text-xl font-bold tracking-tight text-slate-900">{title}</h1>
+                            <h1 className="text-xl font-bold tracking-tight text-[#023D87]">{title}</h1>
                             {description && (
                                 <p className="text-sm text-slate-600">
                                     {description}

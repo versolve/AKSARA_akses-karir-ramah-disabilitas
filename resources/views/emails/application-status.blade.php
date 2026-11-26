@@ -143,10 +143,7 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1 class="logo-text">Profabel</h1>
-            <div class="logo-sub">Platform Karir & Rekrutmen Inklusif Ramah Disabilitas</div>
-        </div>
+        @include('emails.partials.header')
 
         <div class="content">
             <h2>Pembaruan Status Lamaran Pekerjaan 📬</h2>
@@ -177,6 +174,13 @@
                 </div>
             @endif
 
+            @if(!empty($emailNote))
+                <div class="notes-box" style="background-color: #EFF6FF; border-left: 4px solid #1769E0; color: #1E3A8A;">
+                    <strong>📝 Catatan Tambahan untuk Anda:</strong><br>
+                    {!! nl2br(e($emailNote)) !!}
+                </div>
+            @endif
+
             <p style="margin-top: 20px;">
                 Untuk melihat rincian proses seleksi, jadwal, atau informasi tahapan berikutnya, silakan masuk ke dashboard akun Anda:
             </p>
@@ -186,10 +190,7 @@
             </div>
         </div>
 
-        <div class="footer">
-            <p style="margin: 0 0 6px 0;">Email ini dikirimkan secara otomatis oleh sistem resmi <strong>Profabel</strong>.</p>
-            <p style="margin: 0;">&copy; {{ date('Y') }} Profabel. Hak cipta dilindungi.</p>
-        </div>
+        @include('emails.partials.footer')
     </div>
 </body>
 </html>

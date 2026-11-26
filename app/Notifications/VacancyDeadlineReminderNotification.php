@@ -18,15 +18,37 @@ class VacancyDeadlineReminderNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        $channels = ['database'];
+        if (\App\Models\EmailAutomation::isActive('vacancy_deadline_reminder')) {
+            $channels[] = 'mail';
+        }
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
     {
         $companyName = $this->vacancy->companyProfile?->company_name ?? 'Perusahaan Mitra';
 
+        $subject = \App\Models\EmailAutomation::getSubject('vacancy_deadline_reminder', [
+            'applicant_name' => $notifiable->name ?? 'Pencari Kerja',
+            'vacancy_title' => $this->vacancy->title,
+            'company_name' => $companyName,
+            'days_left' => (string) $this->daysLeft,
+        ], "[Pengingat Profabel] Segera Berakhir: Lowongan {$this->vacancy->title} di {$companyName}");
+
+        \App\Models\EmailLog::log(
+            'vacancy_deadline_reminder',
+            $notifiable->email ?? null,
+            $subject,
+            'sent',
+            [
+                'vacancy_id' => $this->vacancy->id,
+                'days_left' => $this->daysLeft,
+            ]
+        );
+
         return (new MailMessage)
-            ->subject("[Pengingat Profabel] Segera Berakhir: Lowongan {$this->vacancy->title} di {$companyName}")
+            ->subject($subject)
             ->view('emails.vacancy-deadline-reminder', [
                 'user' => $notifiable,
                 'vacancy' => $this->vacancy,

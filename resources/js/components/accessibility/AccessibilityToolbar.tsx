@@ -1,12 +1,33 @@
 import { Button } from '@/components/ui/button';
 import { TextScaleSelector } from './TextScaleSelector';
-import { Contrast, Settings, Volume2, X, Sun, Moon } from 'lucide-react';
-import { useEffect, useState, useCallback, type ReactElement } from 'react';
+import { Contrast, Volume2, X, Sun, Moon } from 'lucide-react';
+import { useEffect, useRef, useState, useCallback, type ReactElement } from 'react';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useTTS } from '@/hooks/use-tts';
 
 type ScaleValue = 80 | 90 | 100 | 110 | 125;
 
-export function AccessibilityToolbar(): ReactElement {
+interface AccessibilityToolbarProps {
+    variant?: 'floating' | 'header';
+}
+
+function AccessibilityFigureIcon({ className }: { className?: string }): ReactElement {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className={className}
+            aria-hidden="true"
+        >
+            <circle cx="12" cy="5" r="2.1" />
+            <path d="M4.2 9.4c0-.66.54-1.2 1.2-1.2h13.2c.66 0 1.2.54 1.2 1.2s-.54 1.2-1.2 1.2h-4.3v3.5l2.25 6.05a1.15 1.15 0 1 1-2.16.8L12.6 16h-1.2l-1.79 4.95a1.15 1.15 0 1 1-2.16-.8L9.7 14.1v-3.5H5.4c-.66 0-1.2-.54-1.2-1.2Z" />
+        </svg>
+    );
+}
+
+export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityToolbarProps = {}): ReactElement {
+    const isHeader = variant === 'header';
+    const containerRef = useRef<HTMLDivElement>(null);
     const { resolvedAppearance, updateAppearance } = useAppearance();
 
     const [textScale, setTextScale] = useState<number>(() => {
@@ -21,10 +42,63 @@ export function AccessibilityToolbar(): ReactElement {
     });
 
     const [showSettings, setShowSettings] = useState<boolean>(false);
+
     const [ttsEnabled, setTtsEnabled] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
         return localStorage.getItem('profabel-tts-enabled') === 'true';
     });
+
+    const [ttsRate, setTtsRate] = useState<number>(() => {
+        if (typeof window === 'undefined') return 1.0;
+        const stored = localStorage.getItem('profabel-tts-rate');
+        return stored ? Number.parseFloat(stored) : 1.0;
+    });
+
+    const [selectedVoice, setSelectedVoice] = useState<string>(() => {
+        if (typeof window === 'undefined') return 'auto';
+        return localStorage.getItem('profabel-tts-voice') || 'auto';
+    });
+
+    const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
+
+    const { speak, stop } = useTTS({
+        enabled: ttsEnabled,
+        rate: ttsRate,
+        voiceURI: selectedVoice,
+    });
+
+    // Populate installed browser voices (Indonesian & high quality English)
+    useEffect(() => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
+        const loadVoices = () => {
+            const allVoices = window.speechSynthesis.getVoices();
+            if (!allVoices || allVoices.length === 0) return;
+
+            const relevant = allVoices.filter((v) => {
+                const lang = v.lang.toLowerCase();
+                const isId = lang.startsWith('id') || v.name.toLowerCase().includes('indonesia');
+                const isEn = lang.startsWith('en') && (
+                    v.name.includes('Natural') ||
+                    v.name.includes('Online') ||
+                    v.name.includes('Google') ||
+                    v.default
+                );
+                return isId || isEn;
+            });
+
+            setAvailableVoices(relevant);
+        };
+
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+
+        return () => {
+            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = null;
+            }
+        };
+    }, []);
 
     const applyFontScale = useCallback((scale: number): void => {
         document.documentElement.style.setProperty(
@@ -53,24 +127,32 @@ export function AccessibilityToolbar(): ReactElement {
         localStorage.setItem('profabel-tts-enabled', String(newValue));
         setTtsEnabled(newValue);
 
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-            if (newValue) {
-                // Speak page title and notification when turned on
-                window.speechSynthesis.cancel();
-                const mainText =
-                    document.querySelector('h1')?.textContent ||
-                    document.title ||
-                    'Fitur Text-to-Speech aktif';
-                const utterance = new SpeechSynthesisUtterance(
-                    `Text-to-Speech aktif. Halaman: ${mainText}`,
-                );
-                utterance.lang = 'id-ID';
-                window.speechSynthesis.speak(utterance);
-            } else {
-                window.speechSynthesis.cancel();
-            }
+        if (newValue) {
+            const heading = document.querySelector('main h1, h1, [role="main"] h1');
+            const pageTitle =
+                heading?.textContent?.trim() ||
+                document.title?.replace(/[-|]\s*Profabel.*$/i, '').trim() ||
+                'Profabel';
+            speak(
+                `Fitur Text-to-Speech aktif. Mode 2 kali klik diaktifkan. Klik 1 kali untuk mendengarkan, klik ke-2 kali untuk aksi tombol atau kartu. Halaman: ${pageTitle}. Tekan Escape untuk berhenti.`,
+            );
+        } else {
+            stop();
         }
-    }, [ttsEnabled]);
+    }, [ttsEnabled, speak, stop]);
+
+    const updateTtsRate = useCallback((rate: number) => {
+        setTtsRate(rate);
+        localStorage.setItem('profabel-tts-rate', String(rate));
+    }, []);
+
+    const updateTtsVoice = useCallback((uri: string) => {
+        setSelectedVoice(uri);
+        localStorage.setItem('profabel-tts-voice', uri);
+        setTimeout(() => {
+            speak('Pilihan suara berhasil diubah');
+        }, 150);
+    }, [speak]);
 
     useEffect(() => {
         applyFontScale(textScale);
@@ -86,28 +168,98 @@ export function AccessibilityToolbar(): ReactElement {
         }
     }, [highContrast, resolvedAppearance]);
 
+    // Tutup panel jika klik di luar atau menekan Escape saat ditempatkan di header
+    useEffect(() => {
+        if (!showSettings) return;
+
+        const handlePointerDown = (e: MouseEvent) => {
+            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+                setShowSettings(false);
+            }
+        };
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setShowSettings(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [showSettings]);
+
+    const idVoices = availableVoices.filter(
+        (v) => v.lang.toLowerCase().startsWith('id') || v.name.toLowerCase().includes('indonesia'),
+    );
+    const enVoices = availableVoices.filter((v) => v.lang.toLowerCase().startsWith('en'));
+
     return (
-        <div className="fixed right-6 bottom-6 z-50">
-            {!showSettings ? (
+        <div
+            ref={containerRef}
+            className={isHeader ? 'relative inline-flex items-center' : 'fixed right-6 bottom-6 z-50'}
+            data-accessibility-toolbar="true"
+        >
+            {!showSettings || isHeader ? (
                 <button
                     type="button"
-                    onClick={() => setShowSettings(true)}
+                    onClick={() => setShowSettings((prev) => !prev)}
                     aria-label="Buka preferensi aksesibilitas"
-                    className="flex items-center justify-center rounded-full bg-[#123B5D] text-white shadow-lg ring-2 ring-white transition hover:bg-[#0C2742] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95"
-                    style={{ width: '56px', height: '56px' }}
+                    aria-expanded={showSettings}
+                    title="Preferensi Aksesibilitas"
+                    className={
+                        isHeader
+                            ? 'relative flex h-10 w-10 items-center justify-center rounded-full text-blue-100 transition hover:bg-white/10 hover:text-[#00BFD1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BFD1]'
+                            : 'relative flex items-center justify-center rounded-full bg-[#123B5D] text-white shadow-xl ring-2 ring-white transition hover:bg-[#0C2742] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95'
+                    }
+                    style={isHeader ? undefined : { width: '56px', height: '56px' }}
                 >
-                    <Settings className="h-6 w-6" aria-hidden="true" />
+                    <AccessibilityFigureIcon className={isHeader ? 'h-5 w-5' : 'h-7 w-7'} />
+                    {ttsEnabled && (
+                        <span
+                            className={
+                                isHeader
+                                    ? 'absolute right-1.5 top-1.5 flex h-2.5 w-2.5'
+                                    : 'absolute -top-1 -right-1 flex h-4 w-4'
+                            }
+                            title="Mode suara TTS aktif"
+                        >
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                            <span
+                                className={
+                                    isHeader
+                                        ? 'relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 border border-[#023D87]'
+                                        : 'relative inline-flex h-4 w-4 rounded-full bg-emerald-500 border-2 border-white dark:border-[#020B3C]'
+                                }
+                            />
+                        </span>
+                    )}
                 </button>
-            ) : (
+            ) : null}
+
+            {showSettings && (
                 <div
                     role="dialog"
                     aria-label="Preferensi aksesibilitas"
-                    className="w-[calc(100vw-3rem)] max-w-xs rounded-2xl border border-[#D0E5F0] bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-[#07132B] dark:text-white"
+                    className={
+                        isHeader
+                            ? 'absolute right-0 top-full mt-2.5 z-50 w-[min(92vw,360px)] rounded-2xl border border-[#D0E5F0] bg-white p-6 text-left text-[#023D87] shadow-2xl dark:border-slate-700 dark:bg-[#07132B] dark:text-white max-h-[82vh] overflow-y-auto'
+                            : 'w-[calc(100vw-3rem)] max-w-sm rounded-2xl border border-[#D0E5F0] bg-white p-6 text-left text-[#023D87] shadow-2xl dark:border-slate-700 dark:bg-[#07132B] dark:text-white max-h-[90vh] overflow-y-auto'
+                    }
                 >
                     <div className="mb-4 flex items-center justify-between">
-                        <h3 className="text-lg font-semibold text-slate-800 dark:text-white">
-                            Aksesibilitas
-                        </h3>
+                        <div className="flex items-center gap-2">
+                            <h3 className="text-lg font-semibold text-slate-800 dark:text-white">
+                                Aksesibilitas
+                            </h3>
+                            {ttsEnabled && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                                    <Volume2 className="h-3 w-3" /> Suara Aktif
+                                </span>
+                            )}
+                        </div>
                         <button
                             type="button"
                             onClick={() => setShowSettings(false)}
@@ -119,6 +271,7 @@ export function AccessibilityToolbar(): ReactElement {
                         </button>
                     </div>
 
+                    {/* Mode Tampilan */}
                     <div className="mb-4">
                         <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                             Mode Tampilan
@@ -149,7 +302,8 @@ export function AccessibilityToolbar(): ReactElement {
                         </div>
                     </div>
 
-                    <div className="mb-5">
+                    {/* Ukuran Teks */}
+                    <div className="mb-4">
                         <span
                             className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
                             id="text-scale-label"
@@ -162,25 +316,112 @@ export function AccessibilityToolbar(): ReactElement {
                         />
                     </div>
 
-                    <div className="mb-4">
-                        <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                            Text-to-Speech
-                        </span>
+                    {/* Text-to-Speech */}
+                    <div className="mb-4 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 space-y-3">
+                        <div className="flex items-center justify-between">
+                            <span className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                Text-to-Speech (Suara)
+                            </span>
+                            {ttsEnabled && (
+                                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                                    ON
+                                </span>
+                            )}
+                        </div>
                         <Button
                             type="button"
                             variant={ttsEnabled ? 'default' : 'outline'}
                             onClick={toggleTts}
                             aria-pressed={ttsEnabled}
-                            style={{ minHeight: '44px' }}
+                            style={{ minHeight: '40px' }}
+                            className={`w-full justify-center font-medium ${
+                                ttsEnabled ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : ''
+                            }`}
                         >
                             <Volume2
-                                className="mr-2 h-4 w-4"
+                                className={`mr-2 h-4 w-4 ${ttsEnabled ? 'animate-pulse' : ''}`}
                                 aria-hidden="true"
                             />
-                            {ttsEnabled ? 'Nonaktifkan TTS' : 'Aktifkan TTS'}
+                            {ttsEnabled ? 'Matikan Suara (TTS)' : 'Aktifkan Suara (TTS)'}
                         </Button>
+
+                        {ttsEnabled && (
+                            <div className="space-y-3 border-t border-slate-200/60 pt-3 dark:border-slate-700/60">
+                                {/* Pilihan Karakter Suara */}
+                                <div className="space-y-1.5">
+                                    <label htmlFor="tts-voice-select" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                                        Pilihan Suara (Indonesia & Inggris):
+                                    </label>
+                                    <select
+                                        id="tts-voice-select"
+                                        value={selectedVoice}
+                                        onChange={(e) => updateTtsVoice(e.target.value)}
+                                        aria-label="Pilih karakter suara pembaca"
+                                        className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer"
+                                    >
+                                        <option value="auto">✨ Rekomendasi Otomatis (Natural AI)</option>
+                                        {idVoices.length > 0 && (
+                                            <optgroup label="Bahasa Indonesia">
+                                                {idVoices.map((v) => (
+                                                    <option key={v.voiceURI || v.name} value={v.voiceURI || v.name}>
+                                                        🇮🇩 {v.name.replace(/Microsoft |Google |Online \(Natural\) - |\(Indonesia\)/g, '').trim() || v.name}
+                                                    </option>
+                                                ))}
+                                            </optgroup>
+                                        )}
+                                        {enVoices.length > 0 && (
+                                            <optgroup label="Bilingual / English (Istilah Tech & Karir)">
+                                                {enVoices.map((v) => (
+                                                    <option key={v.voiceURI || v.name} value={v.voiceURI || v.name}>
+                                                        🇬🇧/🇺🇸 {v.name.replace(/Microsoft |Google |Online \(Natural\) - |\(United States\)|\(United Kingdom\)/g, '').trim() || v.name}
+                                                    </option>
+                                                ))}
+                                            </optgroup>
+                                        )}
+                                    </select>
+                                </div>
+
+                                {/* Kecepatan Bicara */}
+                                <div className="flex items-center justify-between pt-1">
+                                    <span className="text-xs text-slate-600 dark:text-slate-400">
+                                        Kecepatan Bicara:
+                                    </span>
+                                    <div className="flex items-center gap-1">
+                                        {[
+                                            { label: '0.8x', val: 0.8 },
+                                            { label: '1.0x', val: 1.0 },
+                                            { label: '1.2x', val: 1.25 },
+                                        ].map((item) => (
+                                            <button
+                                                key={item.label}
+                                                type="button"
+                                                onClick={() => updateTtsRate(item.val)}
+                                                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                                                    ttsRate === item.val
+                                                        ? 'bg-emerald-600 text-white shadow-xs'
+                                                        : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300'
+                                                }`}
+                                            >
+                                                {item.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Petunjuk Navigasi 2x Klik */}
+                                <div className="rounded-lg bg-emerald-50/80 p-2.5 text-[11px] leading-relaxed text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-200 border border-emerald-200/60 dark:border-emerald-900/50">
+                                    <p className="font-semibold mb-0.5">📌 Navigasi Aksesibel (2x Klik):</p>
+                                    <ul className="list-disc list-inside space-y-0.5 text-[10.5px] opacity-90">
+                                        <li><strong>Klik ke-1:</strong> Membacakan suara & menyorot kartu/tombol.</li>
+                                        <li><strong>Klik ke-2:</strong> Menjalankan aksi tombol atau membuka lowongan.</li>
+                                        <li>Tekan <kbd className="rounded border border-emerald-300 bg-white px-1 py-0.2 text-[9px] font-mono text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">Esc</kbd> untuk hening seketika.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
+                    {/* Kontras Tinggi */}
                     <div>
                         <div className="mb-2 flex items-center justify-between">
                             <span className="block text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -205,7 +446,7 @@ export function AccessibilityToolbar(): ReactElement {
                             variant={highContrast ? 'default' : 'outline'}
                             onClick={toggleHighContrast}
                             aria-pressed={highContrast}
-                            style={{ minHeight: '44px' }}
+                            style={{ minHeight: '40px' }}
                             className="w-full justify-center font-medium"
                         >
                             <Contrast

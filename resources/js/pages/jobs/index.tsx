@@ -1,4 +1,7 @@
+import { MotionCard } from '@/components/motion/MotionPrimitives';
 import { TimeAgo } from '@/components/time-ago';
+import { JobListSkeleton } from '@/components/ui/page-skeletons';
+import { useNavigationLoading } from '@/hooks/use-navigation-loading';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
@@ -19,6 +22,7 @@ import {
     RotateCcw,
     Search,
     Sparkles,
+    Users,
     Volume2,
     VolumeX,
     X,
@@ -58,6 +62,7 @@ interface VacancyItem {
     time_ago?: string;
     company_profile?: CompanyItem | null;
     accessibilities: AccessibilityItem[];
+    is_for_disability?: boolean;
     is_profile_match?: boolean;
 }
 
@@ -239,6 +244,8 @@ export default function JobsIndex({
             }
         );
     };
+
+    const isFilteringJobs = useNavigationLoading({ pathPrefix: '/jobs' });
 
     const activeFiltersCount = [
         Boolean(location),
@@ -434,9 +441,9 @@ export default function JobsIndex({
             <div className="space-y-6 py-6 sm:py-8">
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
                     {/* ===================== 1. LEFT COLUMN: FILTER PENCARIAN (3 COLS) ===================== */}
-                    <div className="rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-5 lg:sticky lg:top-24 lg:col-span-3 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-slate-300">
+                    <div className="rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-4 shadow-xs sm:p-5 lg:sticky lg:top-24 lg:col-span-3 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-200 dark:[&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-slate-300">
                         {/* Header: Clickable on mobile to toggle minimize with animated 'V' */}
-                        <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3.5">
+                        <div className="flex items-center justify-between border-b border-[#F1F5F9] dark:border-white/10 pb-3.5">
                             <button
                                 type="button"
                                 onClick={() =>
@@ -447,12 +454,12 @@ export default function JobsIndex({
                                 aria-controls="filter-body-container"
                             >
                                 <div className="flex items-center gap-2">
-                                    <Filter className="h-4 w-4 text-[#102B4B]" />
-                                    <h2 className="text-sm font-bold text-[#102B4B]">
+                                    <Filter className="h-4 w-4 text-[#102B4B] dark:text-white" />
+                                    <h2 className="text-sm font-bold text-[#102B4B] dark:text-white">
                                         Filter Pencarian
                                     </h2>
                                     {activeFiltersCount > 0 && (
-                                        <span className="rounded-full bg-[#EBF5FA] px-2 py-0.5 text-[10px] font-bold text-[#007F96]">
+                                        <span className="rounded-full bg-[#EBF5FA] dark:bg-sky-950/40 text-[#007F96] dark:text-sky-300 px-2 py-0.5 text-[10px] font-bold">
                                             {activeFiltersCount}
                                         </span>
                                     )}
@@ -468,13 +475,13 @@ export default function JobsIndex({
                                                 e.stopPropagation();
                                                 resetFilters();
                                             }}
-                                            className="cursor-pointer text-xs font-semibold text-[#1674D1] hover:underline"
+                                            className="cursor-pointer text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
                                         >
                                             Reset
                                         </span>
                                     )}
                                     <div
-                                        className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-transform duration-300 ease-in-out hover:bg-slate-200 ${
+                                        className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 transition-transform duration-300 ease-in-out hover:bg-slate-200 ${
                                             isMobileFilterOpen
                                                 ? 'rotate-180 bg-[#EBF5FA] text-[#007F96]'
                                                 : 'rotate-0'
@@ -499,7 +506,7 @@ export default function JobsIndex({
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="hidden cursor-pointer items-center gap-1 text-xs font-semibold text-[#1674D1] hover:underline lg:flex"
+                                className="hidden cursor-pointer items-center gap-1 text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline lg:flex"
                             >
                                 Reset
                             </button>
@@ -517,19 +524,19 @@ export default function JobsIndex({
                             <div className="min-h-0 space-y-5 overflow-hidden lg:overflow-visible">
 
                         {/* 1. Rekomendasi Profil Pelamar */}
-                        <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/80 via-sky-50/50 to-blue-50/70 p-3.5 shadow-xs space-y-2">
+                        <div className="rounded-2xl border border-amber-200/80 dark:border-amber-700/40 bg-gradient-to-br from-amber-50/80 via-sky-50/50 to-blue-50/70 dark:from-amber-950/40 dark:via-sky-950/30 dark:to-blue-950/40 p-3.5 shadow-xs space-y-2">
                             <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-1.5 text-xs font-bold text-[#102B4B]">
+                                <div className="flex items-center gap-1.5 text-xs font-bold text-[#102B4B] dark:text-white">
                                     <Sparkles className="h-4 w-4 text-amber-500 fill-amber-400" />
                                     <span>Rekomendasi Profil</span>
                                 </div>
                                 {matchedCount > 0 && (
-                                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">
+                                    <span className="rounded-full bg-amber-100 dark:bg-amber-950/60 dark:border dark:border-amber-800/40 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-300">
                                         {matchedCount} Cocok
                                     </span>
                                 )}
                             </div>
-                            <p className="text-[11px] leading-relaxed text-[#475569]">
+                            <p className="text-[11px] leading-relaxed text-[#475569] dark:text-slate-300">
                                 {applicantJobTitle
                                     ? `Disesuaikan dengan ${applicantJobTitle} & profil akun Anda.`
                                     : 'Disesuaikan dengan keahlian dan profil akun Anda.'}
@@ -540,7 +547,7 @@ export default function JobsIndex({
                                 className={`w-full flex items-center justify-center gap-2 rounded-xl py-2 px-3 text-xs font-bold transition shadow-2xs cursor-pointer ${
                                     isRecommended
                                         ? 'bg-[#123B5D] text-white ring-2 ring-[#007F96]/40 shadow-sm'
-                                        : 'bg-white border border-amber-300 text-[#102B4B] hover:bg-amber-50 hover:border-[#007F96]'
+                                        : 'bg-white dark:bg-[#071336] border border-amber-300 dark:border-amber-700/40 text-[#102B4B] dark:text-white hover:bg-amber-50 dark:hover:bg-amber-950/30 hover:border-[#007F96]'
                                 }`}
                                 title={auth?.user ? 'Filter lowongan sesuai profil dan keahlian Anda' : 'Masuk untuk melihat rekomendasi profil Anda'}
                             >
@@ -552,15 +559,15 @@ export default function JobsIndex({
                         {/* 2. Kata Kunci Sesuai Referensi & Profil Pelamar */}
                         <div>
                             <div className="mb-2 flex items-center justify-between">
-                                <span className="flex items-center gap-1.5 text-xs font-bold text-[#102B4B]">
-                                    <Search className="h-3.5 w-3.5 text-[#1674D1]" />
+                                <span className="flex items-center gap-1.5 text-xs font-bold text-[#102B4B] dark:text-white">
+                                    <Search className="h-3.5 w-3.5 text-[#1674D1] dark:text-sky-400" />
                                     Kata Kunci Referensi
                                 </span>
                                 {search && (
                                     <button
                                         type="button"
                                         onClick={() => handleKeywordClick(search)}
-                                        className="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                        className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                                     >
                                         Hapus
                                     </button>
@@ -577,7 +584,7 @@ export default function JobsIndex({
                                             className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
                                                 isSelected
                                                     ? 'bg-[#007F96] text-white font-bold shadow-2xs'
-                                                    : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#334155] hover:border-[#007F96] hover:bg-[#F0F9FB]'
+                                                    : 'bg-[#F8FAFC] dark:bg-white/5 border border-[#E2E8F0] dark:border-white/10 text-[#334155] dark:text-slate-300 hover:border-[#007F96] hover:bg-[#F0F9FB] dark:hover:bg-white/10'
                                             }`}
                                             title={keywordItem.is_profile ? 'Keahlian dari profil Anda' : 'Kata kunci populer'}
                                         >
@@ -598,9 +605,9 @@ export default function JobsIndex({
                         <div>
                             <label
                                 htmlFor="filter-location"
-                                className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B]"
+                                className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B] dark:text-white"
                             >
-                                <MapPin className="h-3.5 w-3.5 text-[#1674D1]" />
+                                <MapPin className="h-3.5 w-3.5 text-[#1674D1] dark:text-sky-400" />
                                 Lokasi
                             </label>
                             <select
@@ -615,24 +622,24 @@ export default function JobsIndex({
                                         { preserveState: true },
                                     );
                                 }}
-                                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-xs text-[#102B4B] outline-none focus:border-[#007F96] focus:bg-white"
+                                className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#007F96] focus:bg-white dark:focus:bg-[#071336]"
                             >
-                                <option value="">Semua Lokasi</option>
-                                <option value="Jakarta">Jakarta</option>
-                                <option value="Bandung">Bandung</option>
-                                <option value="Surabaya">Surabaya</option>
-                                <option value="Yogyakarta">Yogyakarta</option>
-                                <option value="Semarang">Semarang</option>
+                                <option value="" className="dark:bg-[#071336]">Semua Lokasi</option>
+                                <option value="Jakarta" className="dark:bg-[#071336]">Jakarta</option>
+                                <option value="Bandung" className="dark:bg-[#071336]">Bandung</option>
+                                <option value="Surabaya" className="dark:bg-[#071336]">Surabaya</option>
+                                <option value="Yogyakarta" className="dark:bg-[#071336]">Yogyakarta</option>
+                                <option value="Semarang" className="dark:bg-[#071336]">Semarang</option>
                             </select>
                         </div>
 
                         {/* Jenis Pekerjaan */}
                         <div>
-                            <span className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B]">
-                                <Briefcase className="h-3.5 w-3.5 text-[#1674D1]" />
+                            <span className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B] dark:text-white">
+                                <Briefcase className="h-3.5 w-3.5 text-[#1674D1] dark:text-sky-400" />
                                 Jenis Pekerjaan
                             </span>
-                            <div className="space-y-2 text-xs text-[#475569]">
+                            <div className="space-y-2 text-xs text-[#475569] dark:text-slate-300">
                                 {[
                                     { id: 'full-time', label: 'Full Time' },
                                     { id: 'part-time', label: 'Part Time' },
@@ -662,7 +669,7 @@ export default function JobsIndex({
                                                     { preserveState: true },
                                                 );
                                             }}
-                                            className="h-4 w-4 rounded border-[#E2E8F0] text-[#123B5D] focus:ring-[#007F96]"
+                                            className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#007F96]"
                                         />
                                         <span>{item.label}</span>
                                     </label>
@@ -674,24 +681,24 @@ export default function JobsIndex({
                         <div>
                             <label
                                 htmlFor="filter-industry"
-                                className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B]"
+                                className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B] dark:text-white"
                             >
-                                <Building2 className="h-3.5 w-3.5 text-[#1674D1]" />
+                                <Building2 className="h-3.5 w-3.5 text-[#1674D1] dark:text-sky-400" />
                                 Industri
                             </label>
                             <select
                                 id="filter-industry"
-                                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-xs text-[#102B4B] outline-none focus:border-[#007F96] focus:bg-white"
+                                className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#007F96] focus:bg-white dark:focus:bg-[#071336]"
                             >
-                                <option value="">Semua Industri</option>
-                                <option value="it">Teknologi Informasi</option>
-                                <option value="service">
+                                <option value="" className="dark:bg-[#071336]">Semua Industri</option>
+                                <option value="it" className="dark:bg-[#071336]">Teknologi Informasi</option>
+                                <option value="service" className="dark:bg-[#071336]">
                                     Layanan Pelanggan
                                 </option>
-                                <option value="admin">
+                                <option value="admin" className="dark:bg-[#071336]">
                                     Administrasi & Keuangan
                                 </option>
-                                <option value="creative">
+                                <option value="creative" className="dark:bg-[#071336]">
                                     Desain & Kreatif
                                 </option>
                             </select>
@@ -699,11 +706,11 @@ export default function JobsIndex({
 
                         {/* Aksesibilitas */}
                         <div>
-                            <span className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B]">
-                                <Accessibility className="h-3.5 w-3.5 text-[#1674D1]" />
+                            <span className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B] dark:text-white">
+                                <Accessibility className="h-3.5 w-3.5 text-[#1674D1] dark:text-sky-400" />
                                 Aksesibilitas
                             </span>
-                            <div className="space-y-2 text-xs text-[#475569]">
+                            <div className="space-y-2 text-xs text-[#475569] dark:text-slate-300">
                                 {[
                                     {
                                         id: 'ramp_access',
@@ -744,7 +751,7 @@ export default function JobsIndex({
                                                     { preserveState: true },
                                                 );
                                             }}
-                                            className="h-4 w-4 rounded border-[#E2E8F0] text-[#123B5D] focus:ring-[#007F96]"
+                                            className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#007F96]"
                                         />
                                         <span>{item.label}</span>
                                     </label>
@@ -754,11 +761,11 @@ export default function JobsIndex({
 
                         {/* Model Kerja */}
                         <div>
-                            <span className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B]">
-                                <Compass className="h-3.5 w-3.5 text-[#1674D1]" />
+                            <span className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#102B4B] dark:text-white">
+                                <Compass className="h-3.5 w-3.5 text-[#1674D1] dark:text-sky-400" />
                                 Model Kerja
                             </span>
-                            <div className="space-y-2 text-xs text-[#475569]">
+                            <div className="space-y-2 text-xs text-[#475569] dark:text-slate-300">
                                 {[
                                     { id: 'onsite', label: 'Onsite (Kantor)' },
                                     { id: 'remote', label: 'Remote (WFH)' },
@@ -787,7 +794,7 @@ export default function JobsIndex({
                                                     { preserveState: true },
                                                 );
                                             }}
-                                            className="h-4 w-4 rounded border-[#E2E8F0] text-[#123B5D] focus:ring-[#007F96]"
+                                            className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#007F96]"
                                         />
                                         <span>{item.label}</span>
                                     </label>
@@ -797,8 +804,8 @@ export default function JobsIndex({
 
                         {/* Filter Khusus: Lowongan Favorit Saya (Khusus User Login) */}
                         {auth?.user && (
-                            <div className="border-t border-[#F1F5F9] pt-3">
-                                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-bold text-[#102B4B]">
+                            <div className="border-t border-[#F1F5F9] dark:border-white/10 pt-3">
+                                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-bold text-[#102B4B] dark:text-white">
                                     <input
                                         type="checkbox"
                                         checked={onlyFavorites}
@@ -816,7 +823,7 @@ export default function JobsIndex({
                                                 { preserveState: true },
                                             );
                                         }}
-                                        className="h-4 w-4 rounded border-[#E2E8F0] text-[#1769E0] focus:ring-[#1769E0]"
+                                        className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#1769E0] focus:ring-[#1769E0]"
                                     />
                                     <Bookmark className="h-3.5 w-3.5 text-[#1769E0] fill-[#1769E0]" />
                                     <span>Hanya Lowongan Favorit</span>
@@ -825,11 +832,11 @@ export default function JobsIndex({
                         )}
 
                         {/* Tombol Tutup / Minimize Khusus Tampilan HP */}
-                        <div className="border-t border-[#F1F5F9] pt-2 pb-1 lg:hidden">
+                        <div className="border-t border-[#F1F5F9] dark:border-white/10 pt-2 pb-1 lg:hidden">
                             <button
                                 type="button"
                                 onClick={() => setIsMobileFilterOpen(false)}
-                                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#F1F5F9] py-2.5 text-xs font-bold text-[#475569] transition hover:bg-[#E2E8F0]"
+                                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#F1F5F9] dark:bg-white/10 py-2.5 text-xs font-bold text-[#475569] dark:text-slate-300 transition hover:bg-[#E2E8F0] dark:hover:bg-white/20"
                             >
                                 <span>Tutup Filter</span>
                                 <ChevronDown className="h-4 w-4 rotate-180" />
@@ -843,10 +850,10 @@ export default function JobsIndex({
                     <div className="space-y-4 lg:col-span-5">
                         {/* Title & Subtitle */}
                         <div>
-                            <h1 className="text-2xl font-extrabold tracking-tight text-[#102B4B] sm:text-3xl">
+                            <h1 className="text-2xl font-extrabold tracking-tight text-[#102B4B] dark:text-white sm:text-3xl">
                                 Cari Pekerjaan
                             </h1>
-                            <p className="mt-1 text-xs text-[#64748B]">
+                            <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400">
                                 Temukan peluang karier yang sesuai dengan minat,
                                 keahlian, dan kebutuhanmu.
                             </p>
@@ -863,7 +870,7 @@ export default function JobsIndex({
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="cari nama pekerjaan, perusahaan, atau kata kunci..."
-                                className="min-h-[46px] w-full rounded-2xl border border-[#E2E8F0] bg-white py-3 pr-24 pl-10 text-xs text-[#102B4B] transition outline-none placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 sm:text-sm"
+                                className="min-h-[46px] w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] py-3 pr-24 pl-10 text-xs text-[#102B4B] dark:text-white transition outline-none placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 sm:text-sm"
                             />
                             <button
                                 type="submit"
@@ -875,17 +882,17 @@ export default function JobsIndex({
 
                         {/* Banner Notifikasi saat Rekomendasi Profil Aktif */}
                         {isRecommended && (
-                            <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-amber-50/90 via-sky-50/80 to-blue-50/90 p-3 border border-amber-200/80 text-xs">
+                            <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-amber-50/90 via-sky-50/80 to-blue-50/90 dark:from-amber-950/40 dark:via-sky-950/30 dark:to-blue-950/40 p-3 border border-amber-200/80 dark:border-amber-700/40 text-xs">
                                 <div className="flex items-center gap-2">
                                     <Sparkles className="h-4 w-4 text-amber-600 shrink-0 fill-amber-500" />
-                                    <span className="text-[#102B4B] font-medium">
+                                    <span className="text-[#102B4B] dark:text-white font-medium">
                                         Menampilkan lowongan yang dicocokkan dengan <strong>profil & keahlian Anda</strong> {applicantJobTitle ? `(${applicantJobTitle})` : ''}.
                                     </span>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={toggleRecommended}
-                                    className="shrink-0 text-xs font-bold text-[#1674D1] hover:underline cursor-pointer ml-2"
+                                    className="shrink-0 text-xs font-bold text-[#1674D1] dark:text-sky-400 hover:underline cursor-pointer ml-2"
                                 >
                                     Tampilkan Semua
                                 </button>
@@ -894,17 +901,17 @@ export default function JobsIndex({
 
                         {/* Count & Sorting Bar */}
                         <div className="flex items-center justify-between pt-1 text-xs">
-                            <span className="font-bold text-[#102B4B]">
+                            <span className="font-bold text-[#102B4B] dark:text-white">
                                 <strong className="font-extrabold">
                                     {totalCount}
                                 </strong>{' '}
                                 lowongan ditemukan
                             </span>
-                            <div className="flex items-center gap-1.5 text-slate-500">
+                            <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                                 <span>Urutan:</span>
-                                <select className="cursor-pointer border-none bg-transparent p-0 text-xs font-bold text-[#102B4B] outline-none">
-                                    <option value="newest">Terbaru</option>
-                                    <option value="relevant">
+                                <select className="cursor-pointer border-none bg-transparent p-0 text-xs font-bold text-[#102B4B] dark:text-white outline-none">
+                                    <option value="newest" className="dark:bg-[#071336]">Terbaru</option>
+                                    <option value="relevant" className="dark:bg-[#071336]">
                                         Paling Relevan
                                     </option>
                                 </select>
@@ -912,19 +919,23 @@ export default function JobsIndex({
                         </div>
 
                         {/* Vacancy Cards List */}
-                        {vacancies.data.length === 0 ? (
-                            <div className="rounded-3xl border border-dashed border-[#E2E8F0] bg-white p-12 text-center text-xs text-slate-400">
+                        {isFilteringJobs ? (
+                            <JobListSkeleton count={4} />
+                        ) : vacancies.data.length === 0 ? (
+                            <div className="rounded-3xl border border-dashed border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-12 text-center text-xs text-slate-400 dark:text-slate-500">
                                 Tidak ada lowongan yang sesuai kriteria filter.
                             </div>
                         ) : (
                             <div className="space-y-3">
-                                {vacancies.data.map((job) => {
+                                {vacancies.data.map((job, idx) => {
                                     const isSelected =
                                         selectedJob?.id === job.id;
 
                                     return (
-                                        <div
+                                        <MotionCard
                                             key={job.id}
+                                            index={idx}
+                                            immediate={idx < 4}
                                             onClick={() => {
                                                 setSelectedJob(job);
                                                 if (
@@ -937,20 +948,24 @@ export default function JobsIndex({
                                                     );
                                                 }
                                             }}
-                                            className={`relative cursor-pointer rounded-2xl border bg-white p-4 transition sm:p-5 overflow-hidden ${
+                                            data-tts-card="job"
+                                            data-tts-text={`Lowongan: ${job.title} di ${job.company_profile?.company_name || 'Perusahaan'}. Lokasi: ${job.location}, ${job.job_type}, ${job.work_model}. ${job.is_featured ? 'Lowongan Unggulan. ' : ''}${job.is_for_disability !== false ? 'Ramah Disabilitas. ' : 'Terbuka Umum. '}${job.is_profile_match ? 'Sesuai Profil Anda. ' : ''}${parseSkillList(job.skills_required).length > 0 ? `Keahlian: ${parseSkillList(job.skills_required).join(', ')}. ` : ''}${job.time_ago ? `Diunggah ${job.time_ago}.` : ''}`}
+                                            className={`relative cursor-pointer rounded-2xl border bg-white dark:bg-[#071336] p-4 transition sm:p-5 overflow-hidden ${
                                                 isSelected
                                                     ? 'border-[#20B8C1] shadow-md ring-2 ring-[#20B8C1]/30'
-                                                    : 'border-[#E2E8F0] shadow-2xs hover:border-slate-300'
+                                                    : 'border-[#E2E8F0] dark:border-white/10 shadow-2xs hover:border-slate-300 dark:hover:border-white/20'
                                             }`}
                                         >
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="flex items-start gap-3">
                                                     {/* Company Logo Badge */}
-                                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] text-sm font-extrabold text-[#16A36B] overflow-hidden">
+                                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#DCFCE7] dark:border-emerald-800/40 bg-[#F0FDF4] dark:bg-emerald-950/50 text-sm font-extrabold text-[#16A36B] dark:text-emerald-400 overflow-hidden">
                                                         {job.company_profile?.logo_url ? (
                                                             <img
                                                                 src={job.company_profile.logo_url}
                                                                 alt={job.company_profile.company_name}
+                                                                loading="lazy"
+                                                                decoding="async"
                                                                 className="h-full w-full object-cover object-center"
                                                             />
                                                         ) : (
@@ -976,33 +991,35 @@ export default function JobsIndex({
                                                                         );
                                                                     }
                                                                 }}
-                                                                className="line-clamp-1 text-sm font-bold text-[#102B4B] hover:text-[#007F96] sm:text-base"
+                                                                className="line-clamp-1 text-sm font-bold text-[#102B4B] dark:text-white hover:text-[#007F96] dark:hover:text-[#38BDF8] sm:text-base"
                                                             >
                                                                 {job.title}
                                                             </Link>
                                                             {job.is_featured && (
-                                                                <span className="inline-flex shrink-0 items-center rounded-md bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">
+                                                                <span className="inline-flex shrink-0 items-center rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
                                                                     ⭐ Unggulan
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <p className="mt-0.5 text-xs text-[#64748B]">
+                                                        <p className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">
                                                             {job.company_profile?.company_name || 'Perusahaan'}
                                                         </p>
                                                     </div>
                                                 </div>
 
                                                 {/* Actions (Speaker + Bookmark) */}
-                                                <div className="flex shrink-0 items-center gap-1">
+                                                <div className="flex shrink-0 items-center gap-1" data-no-tts="true">
                                                     <button
                                                         type="button"
-                                                        onClick={(e) =>
+                                                        data-no-tts="true"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
                                                             handleSpeak(
                                                                 e,
                                                                 job.id,
                                                                 `${job.title} di ${job.company_profile?.company_name || 'Perusahaan'}, lokasi ${job.location}`,
-                                                            )
-                                                        }
+                                                            );
+                                                        }}
                                                         aria-label={
                                                             speakingJobId ===
                                                             job.id
@@ -1012,8 +1029,8 @@ export default function JobsIndex({
                                                         className={`rounded-lg p-1.5 transition ${
                                                             speakingJobId ===
                                                             job.id
-                                                                ? 'bg-rose-100 text-rose-700'
-                                                                : 'text-slate-400 hover:bg-slate-50 hover:text-emerald-700'
+                                                                ? 'bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300'
+                                                                : 'text-slate-400 hover:bg-slate-50 dark:hover:bg-white/10 hover:text-emerald-700 dark:hover:text-emerald-400'
                                                         }`}
                                                     >
                                                         {speakingJobId ===
@@ -1025,12 +1042,16 @@ export default function JobsIndex({
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        onClick={(e) => handleToggleFavorite(e, job.id)}
+                                                        data-no-tts="true"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleToggleFavorite(e, job.id);
+                                                        }}
                                                         disabled={togglingId === job.id}
                                                         className={`p-1.5 transition rounded-lg cursor-pointer ${
                                                             savedIds.includes(job.id)
-                                                                ? 'text-[#1769E0] bg-blue-50 hover:bg-blue-100'
-                                                                : 'text-slate-400 hover:text-[#123B5D] hover:bg-slate-50'
+                                                                ? 'text-[#1769E0] bg-blue-50 dark:bg-sky-950/40 hover:bg-blue-100 dark:hover:bg-sky-900/40'
+                                                                : 'text-slate-400 hover:text-[#123B5D] dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10'
                                                         }`}
                                                         aria-label={savedIds.includes(job.id) ? "Hapus dari favorit" : "Simpan lowongan ke favorit"}
                                                         title={savedIds.includes(job.id) ? "Tersimpan di Favorit" : "Simpan ke Favorit"}
@@ -1041,7 +1062,7 @@ export default function JobsIndex({
                                             </div>
 
                                             {/* Location & Metadata Row */}
-                                            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#64748B]">
+                                            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#64748B] dark:text-slate-400">
                                                 <span className="flex items-center gap-1">
                                                     <MapPin className="h-3.5 w-3.5 text-slate-400" />
                                                     {job.location}
@@ -1052,20 +1073,27 @@ export default function JobsIndex({
                                                         {job.job_type}
                                                     </span>
                                                 </span>
-                                                <span className="text-[10px] font-semibold text-slate-700 uppercase">
+                                                <span className="text-[10px] font-semibold text-slate-700 dark:text-slate-300 uppercase">
                                                     ★ {job.work_model}
                                                 </span>
                                             </div>
 
                                             {/* Tags & Time */}
-                                            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-y-2.5 gap-x-3 border-t border-[#F1F5F9] pt-3">
+                                            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-y-2.5 gap-x-3 border-t border-[#F1F5F9] dark:border-white/10 pt-3">
                                                 <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
-                                                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#15803D]">
-                                                        <CheckCircle2 className="h-3 w-3 shrink-0" />
-                                                        <span>Ramah Disabilitas</span>
-                                                    </span>
+                                                    {job.is_for_disability !== false ? (
+                                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#DCFCE7] dark:bg-emerald-950/40 dark:border dark:border-emerald-800/40 px-2 py-0.5 text-[10px] font-bold text-[#15803D] dark:text-emerald-400">
+                                                            <CheckCircle2 className="h-3 w-3 shrink-0" />
+                                                            <span>Ramah Disabilitas</span>
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-700 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                                                            <Users className="h-3 w-3 shrink-0" />
+                                                            <span>Terbuka Umum</span>
+                                                        </span>
+                                                    )}
                                                     {job.is_profile_match && (
-                                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-50 border border-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/40 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
                                                             <Sparkles className="h-3 w-3 shrink-0 text-amber-500 fill-amber-400" />
                                                             <span>Sesuai Profil</span>
                                                         </span>
@@ -1076,14 +1104,14 @@ export default function JobsIndex({
                                                             <span
                                                                 key={i}
                                                                 title={s}
-                                                                className="inline-block max-w-[120px] sm:max-w-[150px] truncate rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-medium text-[#475569]"
+                                                                className="inline-block max-w-[120px] sm:max-w-[150px] truncate rounded-md bg-[#F1F5F9] dark:bg-white/10 px-2 py-0.5 text-[10px] font-medium text-[#475569] dark:text-slate-300"
                                                             >
                                                                 {s}
                                                             </span>
                                                         ))}
                                                 </div>
                                                 <div className="flex shrink-0 items-center gap-2 ml-auto pl-1">
-                                                    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-[#94A3B8] whitespace-nowrap">
+                                                    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-[#94A3B8] dark:text-slate-400 whitespace-nowrap">
                                                         <Clock className="h-3 w-3 shrink-0" />
                                                         <TimeAgo
                                                             date={job.created_at}
@@ -1092,17 +1120,18 @@ export default function JobsIndex({
                                                     </span>
                                                     <Link
                                                         href={`/jobs/${job.slug}`}
+                                                        data-no-tts="true"
                                                         onClick={(e) =>
                                                             e.stopPropagation()
                                                         }
-                                                        className="flex items-center gap-0.5 rounded-lg bg-[#EBF5FA] px-2 py-1 text-[10px] font-bold text-[#123B5D] transition hover:bg-[#D0E5F0] lg:hidden shrink-0"
+                                                        className="flex items-center gap-0.5 rounded-lg bg-[#EBF5FA] dark:bg-white/10 px-2 py-1 text-[10px] font-bold text-[#123B5D] dark:text-white transition hover:bg-[#D0E5F0] dark:hover:bg-white/20 lg:hidden shrink-0"
                                                     >
                                                         <span>Detail</span>
                                                         <ArrowRight className="h-2.5 w-2.5" />
                                                     </Link>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </MotionCard>
                                     );
                                 })}
                             </div>
@@ -1112,10 +1141,10 @@ export default function JobsIndex({
                     {/* ===================== 3. RIGHT COLUMN: PREVIEW LOWONGAN (4 COLS) ===================== */}
                     <div className="sticky top-24 hidden lg:col-span-4 lg:block">
                         {selectedJob ? (
-                            <div className="space-y-5 rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
+                            <div className="space-y-5 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-sm">
                                 {/* Company Header */}
-                                <div className="flex items-center gap-3 border-b border-[#F1F5F9] pb-4">
-                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#DCFCE7] bg-[#F0FDF4] text-base font-extrabold text-[#16A36B] overflow-hidden">
+                                <div className="flex items-center gap-3 border-b border-[#F1F5F9] dark:border-white/10 pb-4">
+                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#DCFCE7] dark:border-emerald-800/40 bg-[#F0FDF4] dark:bg-emerald-950/50 text-base font-extrabold text-[#16A36B] dark:text-emerald-400 overflow-hidden">
                                         {selectedJob.company_profile?.logo_url ? (
                                             <img
                                                 src={selectedJob.company_profile.logo_url}
@@ -1129,10 +1158,10 @@ export default function JobsIndex({
                                         )}
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-bold text-[#102B4B]">
+                                        <h3 className="text-sm font-bold text-[#102B4B] dark:text-white">
                                             {selectedJob.company_profile?.company_name || 'Perusahaan'}
                                         </h3>
-                                        <div className="mt-0.5 flex items-center gap-2 text-xs text-[#64748B]">
+                                        <div className="mt-0.5 flex items-center gap-2 text-xs text-[#64748B] dark:text-slate-400">
                                             <span>{selectedJob.location}</span>
                                             <span>•</span>
                                             <span className="capitalize">
@@ -1144,21 +1173,28 @@ export default function JobsIndex({
 
                                 {/* Job Title & Accessibility Badge */}
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-[#102B4B]">
+                                    <h2 className="text-xl font-extrabold text-[#102B4B] dark:text-white">
                                         {selectedJob.title}
                                     </h2>
                                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                                        <span className="inline-flex items-center gap-1 rounded-md bg-[#DCFCE7] px-2.5 py-1 text-xs font-bold text-[#15803D]">
-                                            <CheckCircle2 className="h-3.5 w-3.5" />
-                                            Ramah Disabilitas
-                                        </span>
+                                        {selectedJob.is_for_disability !== false ? (
+                                            <span className="inline-flex items-center gap-1 rounded-md bg-[#DCFCE7] dark:bg-emerald-950/40 dark:border dark:border-emerald-800/40 px-2.5 py-1 text-xs font-bold text-[#15803D] dark:text-emerald-400">
+                                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                                Ramah Disabilitas
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-300">
+                                                <Users className="h-3.5 w-3.5" />
+                                                Terbuka Umum
+                                            </span>
+                                        )}
                                         {selectedJob.is_featured && (
-                                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 border border-amber-300 px-2.5 py-1 text-xs font-bold text-amber-800 shadow-2xs">
+                                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800/40 px-2.5 py-1 text-xs font-bold text-amber-800 dark:text-amber-300 shadow-2xs">
                                                 ⭐ Lowongan Unggulan
                                             </span>
                                         )}
                                         {selectedJob.is_profile_match && (
-                                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 border border-amber-200/80 px-2.5 py-1 text-xs font-bold text-amber-700">
+                                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/40 px-2.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
                                                 <Sparkles className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
                                                 Sesuai Profil Anda
                                             </span>
@@ -1168,10 +1204,10 @@ export default function JobsIndex({
 
                                 {/* Detail Pekerjaan */}
                                 <div>
-                                    <h4 className="mb-1.5 text-xs font-bold text-[#102B4B]">
+                                    <h4 className="mb-1.5 text-xs font-bold text-[#102B4B] dark:text-white">
                                         Detail Pekerjaan
                                     </h4>
-                                    <p className="line-clamp-4 text-xs leading-relaxed text-[#64748B]">
+                                    <p className="line-clamp-4 text-xs leading-relaxed text-[#64748B] dark:text-slate-300">
                                         {selectedJob.description}
                                     </p>
                                 </div>
@@ -1179,10 +1215,10 @@ export default function JobsIndex({
                                 {/* Tanggung Jawab / Kualifikasi */}
                                 {parseRequirementsList(selectedJob.requirements).length > 0 && (
                                     <div>
-                                        <h4 className="mb-1.5 text-xs font-bold text-[#102B4B]">
+                                        <h4 className="mb-1.5 text-xs font-bold text-[#102B4B] dark:text-white">
                                             Kualifikasi Utama
                                         </h4>
-                                        <ul className="list-inside list-disc space-y-1 text-xs text-[#475569]">
+                                        <ul className="list-inside list-disc space-y-1 text-xs text-[#475569] dark:text-slate-300">
                                             {parseRequirementsList(selectedJob.requirements)
                                                 .slice(0, 3)
                                                 .map((r, i) => (
@@ -1193,12 +1229,12 @@ export default function JobsIndex({
                                 )}
 
                                 {/* Metadata List */}
-                                <div className="space-y-2.5 border-t border-[#F1F5F9] pt-3 text-xs">
-                                    <div className="flex items-center gap-2 text-[#475569]">
-                                        <Clock className="h-4 w-4 text-[#1674D1]" />
+                                <div className="space-y-2.5 border-t border-[#F1F5F9] dark:border-white/10 pt-3 text-xs">
+                                    <div className="flex items-center gap-2 text-[#475569] dark:text-slate-300">
+                                        <Clock className="h-4 w-4 text-[#1674D1] dark:text-sky-400" />
                                         <span>
                                             Diposting:{' '}
-                                            <strong className="text-[#102B4B]">
+                                            <strong className="text-[#102B4B] dark:text-white">
                                                 <TimeAgo
                                                     date={selectedJob.created_at}
                                                     fallback={selectedJob.time_ago}
@@ -1207,11 +1243,11 @@ export default function JobsIndex({
                                         </span>
                                     </div>
 
-                                    <div className="flex items-center gap-2 text-[#475569]">
-                                        <DollarSign className="h-4 w-4 text-[#1674D1]" />
+                                    <div className="flex items-center gap-2 text-[#475569] dark:text-slate-300">
+                                        <DollarSign className="h-4 w-4 text-[#1674D1] dark:text-sky-400" />
                                         <span>
                                             Gaji:{' '}
-                                            <strong className="text-[#102B4B]">
+                                            <strong className="text-[#102B4B] dark:text-white">
                                                 {selectedJob.is_salary_public &&
                                                 selectedJob.salary_min
                                                     ? `Rp ${selectedJob.salary_min.toLocaleString('id-ID')} - ${selectedJob.salary_max?.toLocaleString('id-ID')} / bulan`
@@ -1220,27 +1256,27 @@ export default function JobsIndex({
                                         </span>
                                     </div>
 
-                                    <div className="flex items-center gap-2 text-[#475569]">
-                                        <Calendar className="h-4 w-4 text-[#1674D1]" />
+                                    <div className="flex items-center gap-2 text-[#475569] dark:text-slate-300">
+                                        <Calendar className="h-4 w-4 text-[#1674D1] dark:text-sky-400" />
                                         <span>
                                             Batas Lamaran:{' '}
-                                            <strong className="text-[#102B4B]">
+                                            <strong className="text-[#102B4B] dark:text-white">
                                                 {selectedJob.deadline
                                                     ? new Date(
                                                           selectedJob.deadline,
                                                       ).toLocaleDateString(
                                                           'id-ID',
                                                       )
-                                                    : '30 Desember 2026'}
+                                                    : 'Tak Terbatas'}
                                             </strong>
                                         </span>
                                     </div>
 
-                                    <div className="flex items-center gap-2 text-[#475569]">
-                                        <MapPin className="h-4 w-4 text-[#1674D1]" />
+                                    <div className="flex items-center gap-2 text-[#475569] dark:text-slate-300">
+                                        <MapPin className="h-4 w-4 text-[#1674D1] dark:text-sky-400" />
                                         <span>
                                             Lokasi Kerja:{' '}
-                                            <strong className="text-[#102B4B]">
+                                            <strong className="text-[#102B4B] dark:text-white">
                                                 {selectedJob.location} (
                                                 {selectedJob.work_model})
                                             </strong>
@@ -1263,8 +1299,8 @@ export default function JobsIndex({
                                         disabled={togglingId === selectedJob.id}
                                         className={`flex h-12 w-12 items-center justify-center rounded-2xl border transition cursor-pointer shrink-0 ${
                                             savedIds.includes(selectedJob.id)
-                                                ? 'border-[#1769E0] bg-blue-50 text-[#1769E0]'
-                                                : 'border-[#E2E8F0] text-slate-400 hover:bg-slate-50 hover:text-[#123B5D]'
+                                                ? 'border-[#1769E0] bg-blue-50 dark:bg-sky-950/40 text-[#1769E0] dark:text-sky-400'
+                                                : 'border-[#E2E8F0] dark:border-white/10 text-slate-400 hover:bg-slate-50 dark:hover:bg-white/10 hover:text-[#123B5D] dark:hover:text-white'
                                         }`}
                                         title={savedIds.includes(selectedJob.id) ? "Tersimpan di Favorit" : "Simpan ke Favorit"}
                                         aria-label="Simpan lowongan ke favorit"
@@ -1274,7 +1310,7 @@ export default function JobsIndex({
                                 </div>
                             </div>
                         ) : (
-                            <div className="rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center text-xs text-slate-400">
+                            <div className="rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-8 text-center text-xs text-slate-400 dark:text-slate-500">
                                 Pilih lowongan di sebelah kiri untuk melihat
                                 rincian pratinjau.
                             </div>
@@ -1287,7 +1323,7 @@ export default function JobsIndex({
                     href="/app/ai-assistant"
                     aria-label="Buka AI Career Assistant"
                     title="AI Career Assistant"
-                    className="fixed right-6 bottom-[6.5rem] z-40 flex h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] bg-white p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95"
+                    className="fixed right-6 bottom-[6.5rem] z-40 flex h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] dark:border-white/10 bg-white dark:bg-[#071336] p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95"
                 >
                     <img
                         src="/images/logos/logo_profabel_ai.svg"
