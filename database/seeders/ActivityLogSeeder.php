@@ -20,7 +20,7 @@ class ActivityLogSeeder extends Seeder
         $admin = User::where('role', 'admin')->first() ?: User::first();
         $adminId = $admin?->id;
         $adminName = $admin?->name ?? 'Admin Super';
-        $adminEmail = $admin?->email ?? 'admin@profabel.id';
+        $adminEmail = $admin?->email ?? 'admin@prosera.id';
 
         $now = Carbon::now();
 
@@ -168,7 +168,7 @@ class ActivityLogSeeder extends Seeder
                 'description' => 'Admin memperbarui konfigurasi email notifikasi dan preferensi tema aplikasi',
                 'subject_type' => 'SystemSettings',
                 'subject_id' => 1,
-                'subject_label' => 'Pengaturan Platform: Profabel',
+                'subject_label' => 'Pengaturan Platform: Prosera',
                 'properties' => [
                     'diff' => [
                         'email_verification' => ['old' => false, 'new' => true],

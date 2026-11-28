@@ -34,7 +34,7 @@ class VacancyDeadlineReminderNotification extends Notification
             'vacancy_title' => $this->vacancy->title,
             'company_name' => $companyName,
             'days_left' => (string) $this->daysLeft,
-        ], "[Pengingat Profabel] Segera Berakhir: Lowongan {$this->vacancy->title} di {$companyName}");
+        ], "[Pengingat Prosera] Segera Berakhir: Lowongan {$this->vacancy->title} di {$companyName}");
 
         \App\Models\EmailLog::log(
             'vacancy_deadline_reminder',

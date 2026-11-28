@@ -163,20 +163,19 @@
 
     /* ==========================================================================
        ACCESSIBILITY: ENHANCED HIGH CONTRAST (WCAG AAA)
-       Preserves brand identity & vibes while maximizing clarity and sharpness.
-       Adapts automatically based on whether user is in Light or Dark Mode.
+       Preserves rounded corners & brand identity while maximizing readability.
+       Keeps white/light text on dark or colored surfaces pure crisp #FFFFFF.
        ========================================================================== */
 
     /* --------------------------------------------------------------------------
        1. HIGH CONTRAST - LIGHT MODE (Default / Light Theme)
-       Keeps clean white/blue Profabel vibes, but sharpens borders & text contrast
        -------------------------------------------------------------------------- */
     body.high-contrast {
         background-color: #F4F8FD !important;
         color: #0F172A !important;
     }
 
-    /* Headings & Text: Deep, crisp, ultra-readable */
+    /* Headings & Text on light surfaces: Deep, crisp, ultra-readable */
     body.high-contrast h1,
     body.high-contrast h2,
     body.high-contrast h3,
@@ -192,12 +191,11 @@
     body.high-contrast dt,
     body.high-contrast dd,
     body.high-contrast td,
-    body.high-contrast th,
     body.high-contrast label {
         color: #0F172A !important;
     }
 
-    /* Strengthen muted/faint text (eliminating washed-out gray text) */
+    /* Strengthen muted/faint text on light surfaces */
     body.high-contrast .text-slate-400,
     body.high-contrast .text-slate-500,
     body.high-contrast .text-slate-600,
@@ -208,7 +206,25 @@
         font-weight: 600 !important;
     }
 
-    /* Solidify Cards, Panels, Modals, Drawers & Containers */
+    /* Reinforce pure white on explicit white text & solid dark/colored surfaces ("yang putih makin putih") */
+    body.high-contrast .text-white,
+    body.high-contrast .text-white *:not(.bg-white):not(.bg-white *),
+    body.high-contrast [data-banner-root="true"] :is(.text-white, .text-blue-100, .text-slate-200),
+    body.high-contrast .bg-\[\#023D87\] :is(h1, h2, h3, h4, h5, h6, p, li, label, .text-blue-100, .text-blue-200\/80),
+    body.high-contrast .bg-\[\#123B5D\] :is(h1, h2, h3, h4, h5, h6, p, li, label),
+    body.high-contrast .bg-\[\#0C2742\] :is(h1, h2, h3, h4, h5, h6, p, li, label),
+    body.high-contrast .bg-\[\#0B1528\] :is(h1, h2, h3, h4, h5, h6, p, li, label),
+    body.high-contrast .bg-\[\#102B4B\] :is(h1, h2, h3, h4, h5, h6, p, li, label),
+    body.high-contrast .bg-\[\#15527E\] :is(h1, h2, h3, h4, h5, h6, p, li, label),
+    body.high-contrast .bg-\[\#1769E0\] :is(h1, h2, h3, h4, h5, h6, p, li, label),
+    body.high-contrast .bg-\[\#1D64EC\] :is(h1, h2, h3, h4, h5, h6, p, li, label),
+    body.high-contrast .from-\[\#0B1E33\] :is(h1, h2, h3, h4, h5, h6, p, li, label),
+    body.high-contrast .from-black\/85 :is(h1, h2, h3, h4, h5, h6, p, span, .text-slate-200),
+    body.high-contrast footer :is(h1, h2, h3, p, span, a, .text-blue-100, .text-blue-200\/80) {
+        color: #FFFFFF !important;
+    }
+
+    /* Solidify card/container border contrast without altering border-radius */
     body.high-contrast article,
     body.high-contrast section,
     body.high-contrast aside,
@@ -228,16 +244,26 @@
         border-color: #94A3B8 !important;
     }
 
-    /* Tables: Crisp headers and clear row borders */
+    /* Tables: Crisp headers and clear row borders (keep dark navy headers crisp white) */
     body.high-contrast table {
         border-color: #94A3B8 !important;
     }
 
-    body.high-contrast th {
+    body.high-contrast th:not(.text-white):not(.bg-\[\#023D87\]):not(.bg-\[\#123B5D\]):not(.bg-\[\#0C2742\]) {
         background-color: #E2ECF8 !important;
         color: #06152B !important;
         font-weight: 700 !important;
         border-bottom: 2px solid #94A3B8 !important;
+    }
+
+    body.high-contrast thead.bg-\[\#023D87\] th,
+    body.high-contrast thead.bg-\[\#123B5D\] th,
+    body.high-contrast tr.bg-\[\#023D87\] th,
+    body.high-contrast tr.bg-\[\#123B5D\] th,
+    body.high-contrast th.text-white,
+    body.high-contrast th.bg-\[\#023D87\],
+    body.high-contrast th.bg-\[\#123B5D\] {
+        color: #FFFFFF !important;
     }
 
     body.high-contrast tr {
@@ -248,45 +274,74 @@
         background-color: #EBF3FD !important;
     }
 
-    /* Form Inputs & Controls: Solid border & clear distinction */
-    body.high-contrast input,
-    body.high-contrast select,
-    body.high-contrast textarea {
+    /* Form Inputs & Controls: Solid border for boxed inputs; preserve rounded transparent search inputs */
+    body.high-contrast input:not(.bg-transparent):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    body.high-contrast select:not(.bg-transparent),
+    body.high-contrast textarea:not(.bg-transparent) {
         background-color: #FFFFFF !important;
         color: #0F172A !important;
         border: 2px solid #334155 !important;
         font-weight: 500 !important;
     }
 
-    body.high-contrast input::placeholder,
-    body.high-contrast textarea::placeholder {
+    /* Keep transparent search inputs inside dark rounded search bars transparent & rounded */
+    body.high-contrast form.rounded-2xl:has(> input.bg-transparent) {
+        border: 2px solid #06152B !important;
+    }
+
+    body.high-contrast input.bg-transparent,
+    body.high-contrast select.bg-transparent,
+    body.high-contrast textarea.bg-transparent {
+        border: none !important;
+    }
+
+    body.high-contrast .bg-\[\#0C2742\] input.bg-transparent,
+    body.high-contrast .bg-\[\#023D87\] input.bg-transparent,
+    body.high-contrast .bg-\[\#123B5D\] input.bg-transparent {
+        background-color: transparent !important;
+        color: #FFFFFF !important;
+    }
+
+    body.high-contrast .bg-\[\#0C2742\] input.bg-transparent::placeholder,
+    body.high-contrast .bg-\[\#023D87\] input.bg-transparent::placeholder,
+    body.high-contrast .bg-\[\#123B5D\] input.bg-transparent::placeholder {
+        color: #FFFFFF !important;
+        opacity: 0.92 !important;
+    }
+
+    body.high-contrast input:not(.bg-transparent)::placeholder,
+    body.high-contrast textarea:not(.bg-transparent)::placeholder {
         color: #475569 !important;
         opacity: 1 !important;
     }
 
-    body.high-contrast input:focus,
-    body.high-contrast select:focus,
-    body.high-contrast textarea:focus {
+    body.high-contrast input:not(.bg-transparent):focus,
+    body.high-contrast select:not(.bg-transparent):focus,
+    body.high-contrast textarea:not(.bg-transparent):focus {
         border-color: #0C4DB3 !important;
         outline: 3px solid #1769E0 !important;
         outline-offset: 2px !important;
     }
 
-    /* Buttons: Strong solid Profabel Blue & clear outline buttons */
+    /* Buttons: Strong solid Prosera Navy/Blue & keep all solid dark/colored button text pure white */
+    body.high-contrast button.bg-\[\#1769E0\],
+    body.high-contrast .bg-blue-600,
+    body.high-contrast .bg-primary,
+    body.high-contrast .bg-blue-700,
+    body.high-contrast :is(button, a):is(.bg-\[\#123B5D\], .bg-\[\#023D87\], .bg-\[\#0C2742\], .bg-\[\#0B1528\], .bg-\[\#15527E\], .bg-\[\#1D64EC\], .bg-\[\#00BFD1\], .bg-emerald-600, .bg-rose-600, .bg-red-600) {
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+    }
+
     body.high-contrast button.bg-\[\#1769E0\],
     body.high-contrast .bg-blue-600,
     body.high-contrast .bg-primary,
     body.high-contrast .bg-blue-700 {
         background-color: #0D5ECC !important;
-        color: #FFFFFF !important;
         border: 2px solid #083B82 !important;
-        font-weight: 700 !important;
     }
 
-    body.high-contrast button.bg-\[\#1769E0\] *,
-    body.high-contrast .bg-blue-600 *,
-    body.high-contrast .bg-primary *,
-    body.high-contrast .bg-blue-700 * {
+    body.high-contrast :is(button.bg-\[\#1769E0\], .bg-blue-600, .bg-primary, .bg-blue-700, button.bg-\[\#123B5D\], a.bg-\[\#123B5D\], button.bg-\[\#023D87\], a.bg-\[\#023D87\], button.bg-\[\#0C2742\], a.bg-\[\#0C2742\], button.bg-\[\#0B1528\], a.bg-\[\#0B1528\], button.bg-\[\#15527E\], a.bg-\[\#15527E\], button.bg-\[\#00BFD1\], a.bg-\[\#00BFD1\], button.bg-emerald-600, button.bg-rose-600, button.bg-red-600) * {
         color: #FFFFFF !important;
     }
 
@@ -296,12 +351,17 @@
         background-color: #083B82 !important;
     }
 
-    body.high-contrast button.bg-white,
-    body.high-contrast button.border-slate-200,
-    body.high-contrast button.border-slate-300 {
+    body.high-contrast button.bg-white:not(.text-white),
+    body.high-contrast button.border-slate-200:not(.text-white):not(.bg-\[\#023D87\]):not(.bg-\[\#123B5D\]):not(.bg-\[\#0C2742\]),
+    body.high-contrast button.border-slate-300:not(.text-white):not(.bg-\[\#023D87\]):not(.bg-\[\#123B5D\]):not(.bg-\[\#0C2742\]) {
         border: 1.5px solid #475569 !important;
         color: #0F172A !important;
         font-weight: 600 !important;
+    }
+
+    /* Keep white buttons inside dark containers legible with dark text */
+    body.high-contrast .bg-white:not(.text-white) {
+        color: #0F172A !important;
     }
 
     /* Links: Clear underline and high contrast blue */
@@ -322,67 +382,69 @@
         text-decoration: underline !important;
     }
 
-    /* Badges & Status Chips: Distinct backgrounds with solid borders */
+    /* Badges & Status Chips: Pastel background chips only (never override solid -600/-700 buttons) */
     body.high-contrast .bg-emerald-50,
-    body.high-contrast [class*="bg-emerald-"] {
+    body.high-contrast .bg-emerald-100,
+    body.high-contrast .bg-\[\#DCFCE7\] {
         background-color: #DCFCE7 !important;
         border: 1.5px solid #059669 !important;
         color: #064E3B !important;
         font-weight: 800 !important;
     }
     body.high-contrast .bg-emerald-50 *,
-    body.high-contrast [class*="bg-emerald-"] * {
+    body.high-contrast .bg-emerald-100 *,
+    body.high-contrast .bg-\[\#DCFCE7\] * {
         color: #064E3B !important;
     }
 
     body.high-contrast .bg-amber-50,
-    body.high-contrast [class*="bg-amber-"] {
+    body.high-contrast .bg-amber-100 {
         background-color: #FEF3C7 !important;
         border: 1.5px solid #D97706 !important;
         color: #78350F !important;
         font-weight: 800 !important;
     }
     body.high-contrast .bg-amber-50 *,
-    body.high-contrast [class*="bg-amber-"] * {
+    body.high-contrast .bg-amber-100 * {
         color: #78350F !important;
     }
 
     body.high-contrast .bg-rose-50,
+    body.high-contrast .bg-rose-100,
     body.high-contrast .bg-red-50,
-    body.high-contrast [class*="bg-rose-"],
-    body.high-contrast [class*="bg-red-"] {
+    body.high-contrast .bg-red-100 {
         background-color: #FFE4E6 !important;
         border: 1.5px solid #E11D48 !important;
         color: #881337 !important;
         font-weight: 800 !important;
     }
     body.high-contrast .bg-rose-50 *,
+    body.high-contrast .bg-rose-100 *,
     body.high-contrast .bg-red-50 *,
-    body.high-contrast [class*="bg-rose-"] *,
-    body.high-contrast [class*="bg-red-"] * {
+    body.high-contrast .bg-red-100 * {
         color: #881337 !important;
     }
 
     body.high-contrast .bg-blue-50,
-    body.high-contrast [class*="bg-blue-50"] {
+    body.high-contrast .bg-blue-100 {
         background-color: #DBEAFE !important;
         border: 1.5px solid #2563EB !important;
         color: #1E3A8A !important;
         font-weight: 800 !important;
     }
     body.high-contrast .bg-blue-50 *,
-    body.high-contrast [class*="bg-blue-50"] * {
+    body.high-contrast .bg-blue-100 * {
         color: #1E3A8A !important;
     }
 
     /* --------------------------------------------------------------------------
        2. HIGH CONTRAST - DARK MODE (When user uses Dark Theme)
-       Keeps deep navy/black vibes with luminous crisp text and bright borders
+       Keeps deep navy/black vibes with luminous crisp #FFFFFF text and bright borders
        -------------------------------------------------------------------------- */
     html.dark body.high-contrast,
     body.high-contrast[data-contrast-theme="dark"] {
         background-color: #060C16 !important;
-        color: #F8FAFC !important;
+        color: #FFFFFF !important;
     }
 
     html.dark body.high-contrast h1,
@@ -391,31 +453,21 @@
     html.dark body.high-contrast h4,
     html.dark body.high-contrast h5,
     html.dark body.high-contrast h6,
+    html.dark body.high-contrast .text-white,
     body.high-contrast[data-contrast-theme="dark"] h1,
     body.high-contrast[data-contrast-theme="dark"] h2,
     body.high-contrast[data-contrast-theme="dark"] h3,
     body.high-contrast[data-contrast-theme="dark"] h4,
     body.high-contrast[data-contrast-theme="dark"] h5,
-    body.high-contrast[data-contrast-theme="dark"] h6 {
+    body.high-contrast[data-contrast-theme="dark"] h6,
+    body.high-contrast[data-contrast-theme="dark"] .text-white {
         color: #FFFFFF !important;
         font-weight: 800 !important;
     }
 
-    html.dark body.high-contrast p,
-    html.dark body.high-contrast li,
-    html.dark body.high-contrast dt,
-    html.dark body.high-contrast dd,
-    html.dark body.high-contrast td,
-    html.dark body.high-contrast th,
-    html.dark body.high-contrast label,
-    body.high-contrast[data-contrast-theme="dark"] p,
-    body.high-contrast[data-contrast-theme="dark"] li,
-    body.high-contrast[data-contrast-theme="dark"] dt,
-    body.high-contrast[data-contrast-theme="dark"] dd,
-    body.high-contrast[data-contrast-theme="dark"] td,
-    body.high-contrast[data-contrast-theme="dark"] th,
-    body.high-contrast[data-contrast-theme="dark"] label {
-        color: #F1F5F9 !important;
+    html.dark body.high-contrast :is(p, li, dt, dd, td, th, label):not([data-keep-light] *),
+    body.high-contrast[data-contrast-theme="dark"] :is(p, li, dt, dd, td, th, label):not([data-keep-light] *) {
+        color: #FFFFFF !important;
     }
 
     html.dark body.high-contrast .text-slate-400,
@@ -426,19 +478,19 @@
     body.high-contrast[data-contrast-theme="dark"] .text-slate-500,
     body.high-contrast[data-contrast-theme="dark"] .text-slate-600,
     body.high-contrast[data-contrast-theme="dark"] .text-muted-foreground {
-        color: #CBD5E1 !important;
+        color: #E2E8F0 !important;
         font-weight: 600 !important;
     }
 
     html.dark body.high-contrast article,
     html.dark body.high-contrast section,
     html.dark body.high-contrast aside,
-    html.dark body.high-contrast .bg-white,
+    html.dark body.high-contrast .bg-white:not([data-keep-light]),
     html.dark body.high-contrast [role="dialog"],
     body.high-contrast[data-contrast-theme="dark"] article,
     body.high-contrast[data-contrast-theme="dark"] section,
     body.high-contrast[data-contrast-theme="dark"] aside,
-    body.high-contrast[data-contrast-theme="dark"] .bg-white,
+    body.high-contrast[data-contrast-theme="dark"] .bg-white:not([data-keep-light]),
     body.high-contrast[data-contrast-theme="dark"] [role="dialog"] {
         background-color: #0A1628 !important;
         border-color: #475569 !important;
@@ -461,23 +513,23 @@
         background-color: #13233F !important;
     }
 
-    html.dark body.high-contrast input,
-    html.dark body.high-contrast select,
-    html.dark body.high-contrast textarea,
-    body.high-contrast[data-contrast-theme="dark"] input,
-    body.high-contrast[data-contrast-theme="dark"] select,
-    body.high-contrast[data-contrast-theme="dark"] textarea {
+    html.dark body.high-contrast input:not(.bg-transparent):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    html.dark body.high-contrast select:not(.bg-transparent),
+    html.dark body.high-contrast textarea:not(.bg-transparent),
+    body.high-contrast[data-contrast-theme="dark"] input:not(.bg-transparent):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    body.high-contrast[data-contrast-theme="dark"] select:not(.bg-transparent),
+    body.high-contrast[data-contrast-theme="dark"] textarea:not(.bg-transparent) {
         background-color: #07101E !important;
         color: #FFFFFF !important;
         border: 2px solid #64748B !important;
     }
 
-    html.dark body.high-contrast input:focus,
-    html.dark body.high-contrast select:focus,
-    html.dark body.high-contrast textarea:focus,
-    body.high-contrast[data-contrast-theme="dark"] input:focus,
-    body.high-contrast[data-contrast-theme="dark"] select:focus,
-    body.high-contrast[data-contrast-theme="dark"] textarea:focus {
+    html.dark body.high-contrast input:not(.bg-transparent):focus,
+    html.dark body.high-contrast select:not(.bg-transparent):focus,
+    html.dark body.high-contrast textarea:not(.bg-transparent):focus,
+    body.high-contrast[data-contrast-theme="dark"] input:not(.bg-transparent):focus,
+    body.high-contrast[data-contrast-theme="dark"] select:not(.bg-transparent):focus,
+    body.high-contrast[data-contrast-theme="dark"] textarea:not(.bg-transparent):focus {
         border-color: #38BDF8 !important;
         outline: 3px solid #38BDF8 !important;
     }
@@ -502,21 +554,28 @@
     }
 
     html.dark body.high-contrast .bg-emerald-50,
-    body.high-contrast[data-contrast-theme="dark"] .bg-emerald-50 {
+    html.dark body.high-contrast .bg-emerald-100,
+    html.dark body.high-contrast .bg-\[\#DCFCE7\],
+    body.high-contrast[data-contrast-theme="dark"] .bg-emerald-50,
+    body.high-contrast[data-contrast-theme="dark"] .bg-emerald-100 {
         background-color: #064E3B !important;
         border: 1.5px solid #34D399 !important;
         color: #A7F3D0 !important;
     }
 
     html.dark body.high-contrast .bg-amber-50,
-    body.high-contrast[data-contrast-theme="dark"] .bg-amber-50 {
+    html.dark body.high-contrast .bg-amber-100,
+    body.high-contrast[data-contrast-theme="dark"] .bg-amber-50,
+    body.high-contrast[data-contrast-theme="dark"] .bg-amber-100 {
         background-color: #78350F !important;
         border: 1.5px solid #FBBF24 !important;
         color: #FDE68A !important;
     }
 
     html.dark body.high-contrast .bg-rose-50,
-    body.high-contrast[data-contrast-theme="dark"] .bg-rose-50 {
+    html.dark body.high-contrast .bg-rose-100,
+    body.high-contrast[data-contrast-theme="dark"] .bg-rose-50,
+    body.high-contrast[data-contrast-theme="dark"] .bg-rose-100 {
         background-color: #881337 !important;
         border: 1.5px solid #F43F5E !important;
         color: #FECDD3 !important;
@@ -877,7 +936,6 @@ html.dark .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
 }
 
 /* Brand Blue / Cyan Accents in Dark Mode */
-html.dark .text-\[\#007F96\],
 html.dark .text-\[\#1674D1\],
 html.dark .text-\[\#1769E0\] {
     color: #38BDF8 !important;
@@ -1086,7 +1144,6 @@ html.dark .logo-dark {
     outline: 3px solid #00BFD1 !important;
     outline-offset: 3px !important;
     box-shadow: 0 0 0 5px rgba(0, 191, 209, 0.25) !important;
-    border-radius: 6px;
     transition: outline 0.12s ease-in-out, box-shadow 0.12s ease-in-out !important;
 }
 

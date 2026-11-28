@@ -34,14 +34,14 @@ export default function AdminLayout({
     };
 
     return (
-        <div className="min-h-screen min-w-full pt-[72px] bg-[#F4F8FC] text-[#023D87] dark:bg-[#020B3C] dark:text-[#F8FAFC]">
+        <div className="min-h-screen min-w-full pt-[72px] bg-[#F5F9FF] dark:bg-[#020B3C]">
             <AdminHeader
                 onMenuClick={toggleSidebar}
                 menuExpanded={mobileOpen}
             />
             <div className="flex min-h-[calc(100vh-72px)]">
                 <aside
-                    className={`fixed bottom-0 left-0 top-[72px] z-30 hidden shrink-0 overflow-hidden border-r border-white/10 bg-[#023D87] dark:bg-[#071336] transition-[width] duration-200 lg:block ${
+                    className={`fixed bottom-0 left-0 top-[72px] z-30 hidden shrink-0 overflow-hidden border-r border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] transition-[width] duration-200 lg:block ${
                         desktopCollapsed ? 'w-[72px]' : 'w-64'
                     }`}
                 >
@@ -51,13 +51,13 @@ export default function AdminLayout({
                 {mobileOpen && (
                     <button
                         type="button"
-                        className="fixed inset-0 top-[72px] z-30 bg-[#023D87]/40 lg:hidden"
+                        className="fixed inset-0 top-[72px] z-30 bg-[#101B4D]/35 lg:hidden"
                         onClick={() => setMobileOpen(false)}
                         aria-label="Tutup menu admin"
                     />
                 )}
                 <aside
-                    className={`fixed bottom-0 left-0 top-[72px] z-40 w-[min(84vw,280px)] bg-[#023D87] dark:bg-[#071336] shadow-2xl transition-transform duration-200 lg:hidden ${
+                    className={`fixed bottom-0 left-0 top-[72px] z-40 w-[min(84vw,280px)] bg-white dark:bg-[#071336] shadow-2xl transition-transform duration-200 lg:hidden ${
                         mobileOpen ? 'translate-x-0' : '-translate-x-full'
                     }`}
                     aria-hidden={!mobileOpen}

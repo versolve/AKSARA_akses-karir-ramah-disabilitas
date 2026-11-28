@@ -45,10 +45,10 @@ class HandleInertiaRequests extends Middleware
                 $settings = \App\Http\Controllers\Admin\SettingController::readSystemSettings();
 
                 return [
-                    'app_name' => $settings['app_name'] ?? 'Profabel',
+                    'app_name' => $settings['app_name'] ?? 'Prosera',
                     'logo_light_url' => $settings['logo_light_url'] ?? ($settings['logo_url'] ?? '/images/logos/logo_biru.svg'),
                     'logo_dark_url' => $settings['logo_dark_url'] ?? '/images/logos/logo_putih.svg',
-                    'favicon_url' => $settings['favicon_url'] ?? '/images/logos/logo_profabel.svg',
+                    'favicon_url' => $settings['favicon_url'] ?? '/images/logos/logo_prosera.svg',
                 ];
             },
             'authBanner' => fn () => $request->is('login', 'register', 'forgot-password', 'reset-password*', 'two-factor-challenge', 'email/verify*')
@@ -65,8 +65,6 @@ class HandleInertiaRequests extends Middleware
                 ]) : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'currentTeam' => fn () => $user?->currentTeam ? $user->toUserTeam($user->currentTeam) : null,
-            'teams' => fn () => $user?->toUserTeams(includeCurrent: true) ?? [],
             'adminNotifications' => fn () => ($user && $user->role === 'admin')
                 ? array_slice(\App\Http\Controllers\Admin\NotificationController::collectAdminNotifications($user), 0, 6)
                 : [],

@@ -18,7 +18,7 @@ class EmailVerificationCodeTest extends TestCase
 
         $response = $this->post('/register', [
             'name' => 'Kandidat Baru',
-            'email' => 'kandidat@profabel.test',
+            'email' => 'kandidat@prosera.test',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'pelamar',
@@ -26,7 +26,7 @@ class EmailVerificationCodeTest extends TestCase
 
         $response->assertRedirect(route('verification.notice'));
 
-        $user = User::where('email', 'kandidat@profabel.test')->first();
+        $user = User::where('email', 'kandidat@prosera.test')->first();
         $this->assertNotNull($user);
         $this->assertNull($user->email_verified_at);
         $this->assertFalse($user->is_verified);
@@ -35,7 +35,7 @@ class EmailVerificationCodeTest extends TestCase
         $this->assertNotNull($user->verification_code_expires_at);
 
         Mail::assertSent(VerifyEmailCodeMail::class, function ($mail) use ($user) {
-            return $mail->hasTo('kandidat@profabel.test') && $mail->code === $user->verification_code;
+            return $mail->hasTo('kandidat@prosera.test') && $mail->code === $user->verification_code;
         });
     }
 
@@ -131,7 +131,7 @@ class EmailVerificationCodeTest extends TestCase
         Mail::fake();
 
         $user = User::factory()->create([
-            'email' => 'resend@profabel.test',
+            'email' => 'resend@prosera.test',
             'role' => 'pelamar',
             'email_verified_at' => null,
             'verification_code' => '111111',
@@ -148,7 +148,7 @@ class EmailVerificationCodeTest extends TestCase
         $this->assertEquals(6, strlen($user->verification_code));
 
         Mail::assertSent(VerifyEmailCodeMail::class, function ($mail) use ($user) {
-            return $mail->hasTo('resend@profabel.test') && $mail->code === $user->verification_code;
+            return $mail->hasTo('resend@prosera.test') && $mail->code === $user->verification_code;
         });
     }
 }

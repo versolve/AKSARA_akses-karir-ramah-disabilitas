@@ -16,7 +16,7 @@ class BannerSeeder extends Seeder
         Banner::firstOrCreate(
             ['title' => 'Halo, {name}!'],
             [
-                'subtitle' => 'Terus semangat dalam mencari peluang karier terbaik bersama Profabel. Setiap langkahmu berarti.',
+                'subtitle' => 'Terus semangat dalam mencari peluang karier terbaik bersama Prosera. Setiap langkahmu berarti.',
                 'type' => 'interactive',
                 'search_placeholder' => 'Cari lowongan pekerjaan, posisi atau perusahaan',
                 'bg_gradient' => 'blue',

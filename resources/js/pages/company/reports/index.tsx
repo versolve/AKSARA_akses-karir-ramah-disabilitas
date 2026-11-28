@@ -190,7 +190,7 @@ export default function CompanyReportsIndex({
 
     return (
         <CompanyLayout>
-            <Head title="Laporan Rekrutmen - Profabel Perusahaan" />
+            <Head title="Laporan Rekrutmen - Prosera Perusahaan" />
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
                 {/* Header Title & Subtitle */}
@@ -432,11 +432,11 @@ export default function CompanyReportsIndex({
                                 onClick={() => handleSelectType('rekap_lamaran')}
                                 className={`rounded-2xl p-5 border transition cursor-pointer flex flex-col justify-between ${
                                     selectedType === 'rekap_lamaran'
-                                        ? 'bg-purple-50/70 dark:bg-purple-950/60 border-purple-500 dark:border-purple-400 ring-2 ring-purple-500/20'
-                                        : 'bg-purple-50/40 dark:bg-purple-950/20 border-purple-100/60 dark:border-white/10 hover:bg-purple-50/80 dark:hover:bg-purple-950/40 hover:border-purple-200 dark:hover:border-purple-500/50'
+                                        ? 'bg-[#E0F9FB]/70 dark:bg-cyan-950/60 border-cyan-600 dark:border-cyan-400 ring-2 ring-cyan-500/20'
+                                        : 'bg-[#E0F9FB]/35 dark:bg-cyan-950/20 border-cyan-100/80 dark:border-white/10 hover:bg-[#E0F9FB]/70 dark:hover:bg-cyan-950/40 hover:border-cyan-300 dark:hover:border-cyan-500/50'
                                 }`}
                             >
-                                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-purple-100 dark:bg-purple-900/60 text-purple-600 dark:text-purple-300">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E0F9FB] dark:bg-cyan-900/60 text-[#008899] dark:text-cyan-300">
                                     <FileText className="h-5 w-5" />
                                 </div>
                                 <div className="mt-3">
@@ -575,7 +575,7 @@ export default function CompanyReportsIndex({
                                                         report.type === 'rekap_lowongan'
                                                             ? 'bg-blue-50 dark:bg-blue-950/60 text-[#1769E0] dark:text-[#38BDF8]'
                                                             : report.type === 'rekap_lamaran'
-                                                            ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300'
+                                                            ? 'bg-[#E0F9FB] dark:bg-cyan-950/60 text-[#023D87] dark:text-cyan-300'
                                                             : report.type === 'hasil_seleksi'
                                                             ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300'
                                                             : 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-300'

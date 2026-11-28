@@ -160,7 +160,7 @@
         <div class="header">
             <div class="header-left">
                 <h1>{{ $company->company_name }}</h1>
-                <p>Dokumen Laporan Rekrutmen Resmi &mdash; Profabel Indonesia</p>
+                <p>Dokumen Laporan Rekrutmen Resmi &mdash; Prosera Indonesia</p>
             </div>
             <div class="header-right">
                 <span class="badge badge-blue">DOKUMEN RESMI</span>
@@ -317,7 +317,7 @@
         @endif
 
         <div class="footer">
-            <span>Diterbitkan secara otomatis oleh Profabel Platform &bull; {{ date('Y') }}</span>
+            <span>Diterbitkan secara otomatis oleh Prosera Platform &bull; {{ date('Y') }}</span>
             <span>Halaman 1 dari 1</span>
         </div>
     </div>

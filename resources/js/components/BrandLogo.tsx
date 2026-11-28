@@ -25,7 +25,7 @@ export function BrandLogo({
     alt,
 }: BrandLogoProps): ReactElement {
     const { branding } = usePage<{ branding?: BrandingSharedProps }>().props;
-    const label = alt || branding?.app_name || 'Profabel';
+    const label = alt || branding?.app_name || 'Prosera';
     const lightSrc = branding?.logo_light_url || '/images/logos/logo_biru.svg';
     const darkSrc = branding?.logo_dark_url || '/images/logos/logo_putih.svg';
 

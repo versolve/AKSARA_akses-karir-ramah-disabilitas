@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useInitials } from '@/hooks/use-initials';
 import AdminLayout from '@/layouts/admin-layout';
@@ -143,6 +144,7 @@ export default function AdminSettingsIndex({
 
   const [tab, setTab] = useState<string>(initialTab);
   const [settings, setSettings] = useState<SystemSettings>(initialSettings);
+  const [savedSettingsSnapshot, setSavedSettingsSnapshot] = useState<string>(() => JSON.stringify(initialSettings));
   const [isSaving, setIsSaving] = useState(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
@@ -167,6 +169,9 @@ export default function AdminSettingsIndex({
   const [profileName, setProfileName] = useState(authUser.name || '');
   const [profileEmail, setProfileEmail] = useState(authUser.email || '');
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
+  const [savedProfileSnapshot, setSavedProfileSnapshot] = useState<string>(() =>
+    JSON.stringify({ name: profileName, email: profileEmail })
+  );
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
 
@@ -203,20 +208,33 @@ export default function AdminSettingsIndex({
   };
 
   // Save system settings
-  const handleSaveSystemSettings = (partialData?: Partial<SystemSettings>) => {
+  const saveSystemSettingsAsync = (partialData?: Partial<SystemSettings>): Promise<boolean> => {
     setIsSaving(true);
     const dataToSave = { ...settings, ...(partialData || {}) };
 
-    router.post('/admin/settings', dataToSave, {
-      preserveScroll: true,
-      onSuccess: () => {
-        setIsSaving(false);
-        showNotification('Perubahan pengaturan sistem berhasil disimpan.');
-      },
-      onError: () => {
-        setIsSaving(false);
-      },
+    return new Promise<boolean>((resolve) => {
+      router.post('/admin/settings', dataToSave, {
+        preserveScroll: true,
+        onSuccess: () => {
+          setIsSaving(false);
+          setSavedSettingsSnapshot(JSON.stringify(dataToSave));
+          showNotification('Perubahan pengaturan sistem berhasil disimpan.');
+          resolve(true);
+        },
+        onError: () => {
+          setIsSaving(false);
+          resolve(false);
+        },
+        onCancel: () => {
+          setIsSaving(false);
+          resolve(false);
+        },
+      });
     });
+  };
+
+  const handleSaveSystemSettings = (partialData?: Partial<SystemSettings>) => {
+    void saveSystemSettingsAsync(partialData);
   };
 
   // Upload Logo (Mode Terang atau Mode Gelap)
@@ -274,7 +292,7 @@ export default function AdminSettingsIndex({
     });
   };
 
-  // Reset Logo / Favicon ke bawaan Profabel
+  // Reset Logo / Favicon ke bawaan Prosera
   const handleResetBranding = (
     key: 'reset_logo_light' | 'reset_logo_dark' | 'reset_favicon',
     label: string,
@@ -323,24 +341,37 @@ export default function AdminSettingsIndex({
   };
 
   // Save Admin Profile
+  const saveProfileAsync = (): Promise<boolean> => {
+    setIsUpdatingProfile(true);
+    return new Promise<boolean>((resolve) => {
+      router.patch(
+        '/admin/settings/admin-profile',
+        { name: profileName, email: profileEmail },
+        {
+          preserveScroll: true,
+          preserveState: true,
+          onSuccess: () => {
+            setIsUpdatingProfile(false);
+            setSavedProfileSnapshot(JSON.stringify({ name: profileName, email: profileEmail }));
+            showNotification('Profil admin berhasil diperbarui.');
+            resolve(true);
+          },
+          onError: () => {
+            setIsUpdatingProfile(false);
+            resolve(false);
+          },
+          onCancel: () => {
+            setIsUpdatingProfile(false);
+            resolve(false);
+          },
+        }
+      );
+    });
+  };
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsUpdatingProfile(true);
-    router.patch(
-      '/admin/settings/admin-profile',
-      { name: profileName, email: profileEmail },
-      {
-        preserveScroll: true,
-        preserveState: true,
-        onSuccess: () => {
-          setIsUpdatingProfile(false);
-          showNotification('Profil admin berhasil diperbarui.');
-        },
-        onError: () => {
-          setIsUpdatingProfile(false);
-        },
-      }
-    );
+    void saveProfileAsync();
   };
 
   // Upload Avatar
@@ -412,9 +443,30 @@ export default function AdminSettingsIndex({
     );
   };
 
+  const isSettingsDirty = JSON.stringify(settings) !== savedSettingsSnapshot;
+  const isProfileDirty = JSON.stringify({ name: profileName, email: profileEmail }) !== savedProfileSnapshot;
+  const isPasswordDirty = Boolean(currentPassword || newPassword || confirmPassword);
+  const isFormDirty = isSettingsDirty || isProfileDirty || isPasswordDirty;
+
+  const handleGuardSave = async (): Promise<boolean> => {
+    let ok = true;
+    if (isSettingsDirty) {
+      ok = (await saveSystemSettingsAsync()) && ok;
+    }
+    if (isProfileDirty) {
+      ok = (await saveProfileAsync()) && ok;
+    }
+    return ok && !isPasswordDirty;
+  };
+
   return (
     <AdminLayout>
-      <Head title="Pengaturan Sistem - Profabel" />
+      <UnsavedChangesGuard
+        isDirty={isFormDirty}
+        isSubmitting={isSaving || isUpdatingProfile || isUpdatingPassword}
+        onSave={isSettingsDirty || isProfileDirty ? handleGuardSave : undefined}
+      />
+      <Head title="Pengaturan Sistem - Prosera" />
 
       {/* Toast Alert */}
       {successToast && (
@@ -456,7 +508,7 @@ export default function AdminSettingsIndex({
           {/* Page Header */}
           <div>
             <h1 className="text-2xl font-black tracking-tight text-[#102B4B] sm:text-3xl">Pengaturan</h1>
-            <p className="mt-1 text-xs text-slate-500 sm:text-sm">Kelola konfigurasi sistem Profabel.</p>
+            <p className="mt-1 text-xs text-slate-500 sm:text-sm">Kelola konfigurasi sistem Prosera.</p>
           </div>
 
           {/* Tabs */}
@@ -605,7 +657,7 @@ export default function AdminSettingsIndex({
                       value={settings.official_email}
                       onChange={(e) => setSettings({ ...settings, official_email: e.target.value })}
                       className="mt-1.5 h-10 rounded-xl text-xs"
-                      placeholder="info@profabel.id"
+                      placeholder="info@prosera.id"
                     />
                   </div>
 
@@ -775,7 +827,7 @@ export default function AdminSettingsIndex({
                       Favicon (Ikon Tab Browser)
                     </span>
                     {settings.favicon_url &&
-                      settings.favicon_url !== '/images/logos/logo_profabel.svg' && (
+                      settings.favicon_url !== '/images/logos/logo_prosera.svg' && (
                         <button
                           type="button"
                           onClick={() => handleResetBranding('reset_favicon', 'Favicon')}
@@ -793,12 +845,12 @@ export default function AdminSettingsIndex({
                   <div className="mb-3 rounded-xl border border-slate-200 bg-slate-100/80 p-2">
                     <div className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-1.5 shadow-2xs border border-slate-200/80 max-w-full">
                       <img
-                        src={settings.favicon_url || '/images/logos/logo_profabel.svg'}
+                        src={settings.favicon_url || '/images/logos/logo_prosera.svg'}
                         alt="Preview Tab Browser"
                         className="h-4 w-4 shrink-0 object-contain"
                       />
                       <span className="text-[11px] font-semibold text-slate-700 truncate max-w-[180px]">
-                        {settings.app_name || 'Profabel'} - Portal Karier
+                        {settings.app_name || 'Prosera'} - Portal Karier
                       </span>
                     </div>
                   </div>
@@ -806,7 +858,7 @@ export default function AdminSettingsIndex({
                   <div className="flex items-center gap-4">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#F4F8FC] p-2">
                       <img
-                        src={settings.favicon_url || '/images/logos/logo_profabel.svg'}
+                        src={settings.favicon_url || '/images/logos/logo_prosera.svg'}
                         alt="Favicon"
                         className="h-8 w-8 object-contain"
                       />
@@ -1229,7 +1281,7 @@ export default function AdminSettingsIndex({
                       value={settings.support_email}
                       onChange={(e) => setSettings({ ...settings, support_email: e.target.value })}
                       className="mt-1.5 h-10 rounded-xl text-xs"
-                      placeholder="support@profabel.id"
+                      placeholder="support@prosera.id"
                     />
                   </div>
 
@@ -1563,7 +1615,7 @@ export default function AdminSettingsIndex({
               <div>
                 <h2 className="text-sm font-bold text-[#102B4B]">Tema Tampilan</h2>
                 <p className="text-[11px] text-slate-400">
-                  Pilih mode tampilan antarmuka Profabel yang paling nyaman untuk Anda.
+                  Pilih mode tampilan antarmuka Prosera yang paling nyaman untuk Anda.
                 </p>
               </div>
             </div>
@@ -1656,7 +1708,7 @@ export default function AdminSettingsIndex({
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-[#102B4B]">Kelola Warna Tema</DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              Pilih warna preset atau masukkan kode HEX warna kustom untuk branding platform Profabel.
+              Pilih warna preset atau masukkan kode HEX warna kustom untuk branding platform Prosera.
             </DialogDescription>
           </DialogHeader>
 
@@ -1730,7 +1782,7 @@ export default function AdminSettingsIndex({
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-[#102B4B]">Kelola Bahasa Platform</DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              Atur status aktif bahasa dan prioritas tampilan translasi di platform Profabel.
+              Atur status aktif bahasa dan prioritas tampilan translasi di platform Prosera.
             </DialogDescription>
           </DialogHeader>
 
@@ -1826,7 +1878,7 @@ export default function AdminSettingsIndex({
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-[#102B4B]">Riwayat Pencadangan Data</DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              Daftar pencadangan database dan berkas sistem Profabel terakhir.
+              Daftar pencadangan database dan berkas sistem Prosera terakhir.
             </DialogDescription>
           </DialogHeader>
 

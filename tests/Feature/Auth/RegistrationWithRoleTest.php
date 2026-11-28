@@ -118,19 +118,4 @@ class RegistrationWithRoleTest extends TestCase
         $this->assertTrue($user->fresh()->is_verified);
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
     }
-
-    public function test_registration_creates_personal_team(): void
-    {
-        $this->post('/register', [
-            'name' => 'Team User',
-            'email' => 'team@maker.id',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'role' => 'pelamar',
-        ]);
-
-        /** @var \App\Models\User */
-        $user = \App\Models\User::where('email', 'team@maker.id')->first();
-        $this->assertEquals($user->id, $user->current_team_id);
-    }
 }

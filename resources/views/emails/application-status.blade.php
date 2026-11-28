@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembaruan Status Lamaran - Profabel</title>
+    <title>Pembaruan Status Lamaran - Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -148,7 +148,7 @@
         <div class="content">
             <h2>Pembaruan Status Lamaran Pekerjaan 📬</h2>
             <p>Halo, <strong>{{ $user->name }}</strong>!</p>
-            <p>Ada kabar terbaru mengenai lamaran pekerjaan yang telah Anda kirimkan melalui platform Profabel:</p>
+            <p>Ada kabar terbaru mengenai lamaran pekerjaan yang telah Anda kirimkan melalui platform Prosera:</p>
 
             <div class="job-card">
                 <div class="job-title">{{ $vacancyTitle }}</div>

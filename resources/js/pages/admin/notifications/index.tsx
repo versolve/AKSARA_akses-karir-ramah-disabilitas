@@ -119,10 +119,10 @@ export default function AdminNotificationsIndex({
         };
       case 'user':
         return {
-          icon: <UserPlus className="h-5 w-5 text-purple-600 dark:text-purple-400" />,
-          bgColor: 'bg-purple-50 dark:bg-purple-950/40',
-          borderColor: 'border-purple-200 dark:border-purple-900/40',
-          badgeBg: 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/40',
+          icon: <UserPlus className="h-5 w-5 text-[#008899] dark:text-cyan-400" />,
+          bgColor: 'bg-[#E0F9FB] dark:bg-cyan-950/40',
+          borderColor: 'border-cyan-200 dark:border-cyan-900/40',
+          badgeBg: 'bg-[#E0F9FB] dark:bg-cyan-950/40 text-[#023D87] dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/40',
           badgeText: 'Pengguna Baru',
           actionText: 'Kelola Pengguna',
         };
@@ -140,7 +140,7 @@ export default function AdminNotificationsIndex({
 
   return (
     <AdminLayout>
-      <Head title="Notifikasi Administrator - Profabel" />
+      <Head title="Notifikasi Administrator - Prosera" />
 
       <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6 pb-16">
         {/* Header */}
@@ -155,7 +155,7 @@ export default function AdminNotificationsIndex({
               Notifikasi Sistem
             </h1>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
-              Pantau permohonan verifikasi perusahaan, moderasi lowongan, pendaftaran pengguna, dan status sistem Profabel.
+              Pantau permohonan verifikasi perusahaan, moderasi lowongan, pendaftaran pengguna, dan status sistem Prosera.
             </p>
           </div>
 

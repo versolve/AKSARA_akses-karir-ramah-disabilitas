@@ -97,4 +97,50 @@ class JobApplicationTest extends TestCase
 
         $response->assertInvalid('cv');
     }
+
+    public function test_pelamar_can_apply_using_saved_profile_cv(): void
+    {
+        Storage::fake('public');
+
+        $profileCvPath = UploadedFile::fake()
+            ->create('cv-profil.pdf', 400, 'application/pdf')
+            ->store('cvs/profile', 'public');
+
+        $user = User::factory()->create(['role' => 'pelamar']);
+        $seeker = JobSeekerProfile::factory()->create([
+            'user_id' => $user->id,
+            'cv_path' => $profileCvPath,
+        ]);
+        $vacancy = Vacancy::factory()->create(['status' => 'active']);
+
+        $response = $this->actingAs($user)->post('/app/vacancies/' . $vacancy->id . '/apply', [
+            'cv_source' => 'profile',
+        ]);
+
+        $response->assertRedirect();
+        $application = Application::firstOrFail();
+        $this->assertSame($seeker->id, $application->job_seeker_profile_id);
+        $this->assertNotSame($profileCvPath, $application->cv_path);
+        $this->assertNull($application->cover_letter);
+        Storage::disk('public')->assertExists($application->cv_path);
+    }
+
+    public function test_apply_using_profile_cv_fails_when_profile_has_no_cv(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['role' => 'pelamar']);
+        JobSeekerProfile::factory()->create([
+            'user_id' => $user->id,
+            'cv_path' => null,
+        ]);
+        $vacancy = Vacancy::factory()->create(['status' => 'active']);
+
+        $response = $this->actingAs($user)->post('/app/vacancies/' . $vacancy->id . '/apply', [
+            'cv_source' => 'profile',
+        ]);
+
+        $response->assertInvalid('cv');
+        $this->assertDatabaseCount('applications', 0);
+    }
 }

@@ -340,7 +340,7 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
 
   return (
     <AdminLayout>
-      <Head title="Kelola Lowongan - Profabel" />
+      <Head title="Kelola Lowongan - Prosera" />
       <main className="min-h-screen bg-[#F5F9FD] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px]">
           {flash?.status && (
@@ -362,7 +362,7 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
               Kelola lowongan
             </h1>
             <p className="mt-2 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
-              Tinjau dan kelola seluruh lowongan kerja yang dibuat mitra perusahaan di Profabel.
+              Tinjau dan kelola seluruh lowongan kerja yang dibuat mitra perusahaan di Prosera.
             </p>
           </header>
 
@@ -653,7 +653,7 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
       {/* Detail Lowongan Drawer (Full Height Above Header with Backdrop Blur) */}
       {selectedVacancy && (
         <div
-          className="fixed inset-0 z-[60] flex justify-end bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-[60] flex justify-end bg-slate-900/50 animate-in fade-in duration-200"
           onClick={() => setSelectedVacancy(null)}
           aria-hidden="true"
         >

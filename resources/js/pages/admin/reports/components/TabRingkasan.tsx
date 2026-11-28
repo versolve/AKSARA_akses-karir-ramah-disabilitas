@@ -257,8 +257,8 @@ export function TabRingkasan({ summary }: TabRingkasanProps): ReactElement {
                                     <p className="text-[11px] text-slate-500">Jumlah perusahaan terdaftar naik 27% dibanding tahun lalu.</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-3 rounded-xl bg-violet-50/60 p-2.5 text-xs">
-                                <Award className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" />
+                            <div className="flex items-start gap-3 rounded-xl bg-cyan-50/70 p-2.5 text-xs">
+                                <Award className="mt-0.5 h-4 w-4 shrink-0 text-[#008899]" />
                                 <div>
                                     <p className="font-bold text-[#101B4D]">Kesadaran inklusi meningkat</p>
                                     <p className="text-[11px] text-slate-500">Perusahaan mencantumkan fasilitas aksesibilitas naik 32%.</p>

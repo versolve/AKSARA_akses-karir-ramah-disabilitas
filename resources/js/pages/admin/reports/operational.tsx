@@ -391,8 +391,8 @@ export default function ReportingIndex({
                     value: activeData.complete ?? 0,
                     growth: activeData.growth_complete ?? 14,
                     icon: FileCheck,
-                    iconBg: 'bg-purple-50',
-                    iconColor: 'text-purple-600',
+                    iconBg: 'bg-[#E0F9FB]',
+                    iconColor: 'text-[#008899]',
                 },
                 {
                     label: 'Butuh Tinjauan',
@@ -617,8 +617,8 @@ export default function ReportingIndex({
                 value: activeData.hired ?? 0,
                 growth: activeData.growth_hired ?? -30,
                 icon: Users,
-                iconBg: 'bg-purple-50',
-                iconColor: 'text-purple-600',
+                iconBg: 'bg-[#E0F9FB]',
+                iconColor: 'text-[#008899]',
             },
             {
                 label: 'Ditolak',
@@ -1571,7 +1571,7 @@ export default function ReportingIndex({
 
     return (
         <AdminLayout>
-            <Head title="Laporan - Profabel" />
+            <Head title="Laporan - Prosera" />
 
             <div className="min-h-screen bg-[#F4F8FC] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-7xl space-y-6">

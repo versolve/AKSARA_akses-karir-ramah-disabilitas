@@ -1,6 +1,7 @@
 import { AccessibilityToolbar } from '@/components/accessibility/AccessibilityToolbar';
 import { AppHeader } from '@/components/app-header';
 import { MotionCard, useLandingSmoothScroll, WordReveal } from '@/components/motion/MotionPrimitives';
+import { TestimonialsCarousel } from '@/components/welcome/TestimonialsCarousel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Head, Link, router } from '@inertiajs/react';
@@ -15,9 +16,7 @@ import {
   Globe,
   Search,
   ShieldCheck,
-  Sparkles,
   Users,
-  Zap,
 } from 'lucide-react';
 import { useRef, useState, type FormEvent, type ReactElement } from 'react';
 
@@ -111,7 +110,7 @@ export default function Welcome({
 
   return (
     <>
-      <Head title="Profabel - Portal Akses Karier Ramah Disabilitas" />
+      <Head title="Prosera - Profesi Setara, Portal Karier Inklusif" />
       <div className="min-h-screen bg-[#F4F8FC] text-[#023D87] flex flex-col font-sans selection:bg-[#00BFD1]/20 selection:text-[#023D87] dark:bg-[#020B3C] dark:text-white selection:dark:bg-blue-900 selection:dark:text-white">
         {/* Header Konsisten Pelamar / Platform */}
         <AppHeader isWelcome />
@@ -169,12 +168,12 @@ export default function Welcome({
                   <div
                     className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold ${
                       isLightOverlayHero
-                        ? 'bg-white/15 text-white border border-white/25 backdrop-blur-xs'
+                        ? 'bg-[#023D87]/85 text-white border border-white/25'
                         : 'bg-[#023D87]/8 text-[#023D87] dark:bg-[#0D2352]/90 dark:border dark:border-[#1E3A8A]/70 dark:text-[#60A5FA]'
                     }`}
                   >
                     <Users className={`h-3.5 w-3.5 ${isLightOverlayHero ? 'text-[#00BFD1]' : 'text-[#00A4B4] dark:text-[#00BFD1]'}`} />
-                    <span>Platform Rekrutmen Inklusif</span>
+                    <span>Prosera • Profesi Setara</span>
                   </div>
 
                   {/* Main Headline */}
@@ -202,14 +201,14 @@ export default function Welcome({
                       isLightOverlayHero ? 'text-blue-100' : 'text-[#475569] dark:text-slate-300'
                     }`}
                   >
-                    Profabel menghubungkan perusahaan dengan talenta terbaik, termasuk penyandang disabilitas, melalui proses rekrutmen yang inklusif, adil, dan mudah diakses.
+                    Prosera (Profesi Setara) menghubungkan pencari kerja umum dan talenta disabilitas dengan perusahaan inklusif yang menyediakan akomodasi kerja nyata.
                   </p>
 
                   {/* Hero CTA Buttons */}
                   <div className="mt-8 flex flex-wrap items-center gap-4">
                     <Link
                       href="/jobs"
-                      className="inline-flex items-center gap-2.5 rounded-xl bg-[#00BFD1] px-7 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-[#00A8B8] transition min-h-[44px]"
+                      className="inline-flex items-center gap-2.5 rounded-xl bg-[#00BFD1] px-7 py-3.5 text-sm font-extrabold text-[#023D87] shadow-md hover:bg-[#10CFE0] transition min-h-[44px]"
                     >
                       <Search className="h-4 w-4" />
                       <span>Cari Lowongan</span>
@@ -270,7 +269,7 @@ export default function Welcome({
                   {/* Item 3: Mudah Digunakan */}
                   <div className="flex items-center gap-4.5 pt-4 md:pt-0 md:pl-8">
                     <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#023D87]">
-                      <Zap className="size-7 text-[#00A4B4]" strokeWidth={2.2} />
+                      <CheckCircle2 className="size-7 text-[#00A4B4]" strokeWidth={2.2} />
                     </div>
                     <div>
                       <h2 className="text-xl font-black tracking-tight text-[#023D87]">
@@ -329,7 +328,7 @@ export default function Welcome({
                 </div>
                 <Button
                   type="submit"
-                  className="bg-[#00BFD1] hover:bg-[#00A8B8] text-white font-extrabold px-6 min-h-[44px] rounded-xl cursor-pointer"
+                  className="bg-[#00BFD1] hover:bg-[#10CFE0] text-[#023D87] font-extrabold px-6 min-h-[44px] rounded-xl cursor-pointer"
                 >
                   Cari Lowongan
                 </Button>
@@ -417,11 +416,11 @@ export default function Welcome({
                 <div className="flex flex-col justify-between gap-4 mb-10 sm:flex-row sm:items-end">
                   <div>
                     <span
-                      className={`text-xs font-extrabold uppercase tracking-wider ${
+                      className={`text-xs font-bold ${
                         isLightOverlayShowcase ? 'text-[#00BFD1]' : 'text-[#008C9B] dark:text-[#00BFD1]'
                       }`}
                     >
-                      Jelajahi Berdasarkan Kebutuhan
+                      Jelajahi berdasarkan kebutuhan
                     </span>
                     <WordReveal
                       as="h2"
@@ -451,7 +450,7 @@ export default function Welcome({
                         data-tts-card="category"
                         data-tts-text={`Kategori ${cat.label}: Tersedia ${cat.count} lowongan. ${cat.description}`}
                         href={`/jobs?accessibility=${cat.key}`}
-                        className="group flex h-full flex-col justify-between rounded-2xl border border-white/70 bg-white/92 backdrop-blur-md p-6 shadow-[0_12px_32px_-10px_rgba(2,61,135,0.12)] transition hover:border-[#00BFD1] hover:shadow-lg dark:border-slate-800 dark:bg-[#071336]/92 dark:hover:border-[#38BDF8]"
+                        className="group flex h-full flex-col justify-between rounded-2xl border border-[#DCE7F4] bg-white p-6 shadow-[0_12px_32px_-10px_rgba(2,61,135,0.12)] transition hover:border-[#00BFD1] hover:shadow-lg dark:border-slate-800 dark:bg-[#071336] dark:hover:border-[#38BDF8]"
                       >
                         <div>
                           <span className="rounded-full bg-[#E0F9FB] px-2.5 py-1 text-[11px] font-bold text-[#023D87] inline-block mb-3.5 dark:bg-blue-950/80 dark:text-blue-300">
@@ -477,12 +476,12 @@ export default function Welcome({
               <div className="mt-16 sm:mt-20">
                 <MotionCard
                   hoverLift={false}
-                  className="rounded-3xl border border-white/75 bg-white/94 backdrop-blur-md p-8 sm:p-12 shadow-[0_20px_50px_-15px_rgba(2,61,135,0.16)] dark:border-slate-800 dark:bg-gradient-to-br dark:from-[#061138]/95 dark:via-[#081545]/95 dark:to-[#040C2E]/95"
+                  className="rounded-3xl border border-[#DCE7F4] bg-white p-8 sm:p-12 shadow-[0_20px_50px_-15px_rgba(2,61,135,0.16)] dark:border-slate-800 dark:bg-[#071336]"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <div className="lg:col-span-7">
                       <div className="inline-flex items-center gap-2 rounded-full bg-[#E0F9FB] px-3.5 py-1.5 text-xs font-bold text-[#023D87] mb-4 dark:bg-blue-950/80 dark:text-blue-300">
-                        <Sparkles className="h-3.5 w-3.5 text-[#00A4B4]" />
+                        <Bot className="h-3.5 w-3.5 text-[#00A4B4]" />
                         <span>Bertenaga Google Gemini AI</span>
                       </div>
                       <WordReveal
@@ -491,7 +490,7 @@ export default function Welcome({
                         segments={[{ text: 'AI Career Assistant: Panduan Karier Inklusif Anda' }]}
                       />
                       <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed dark:text-slate-300">
-                        Optimalkan perjalanan karier Anda dengan analisis otomatis kecocokan kompetensi, pemetaan kesenjangan keahlian, dan audit keramahan CV ATS ramah disabilitas.
+                        Bandingkan keahlian dan kebutuhan akomodasi Anda dengan syarat lowongan, petakan keterampilan yang perlu dipelajari, dan periksa kesiapan CV ATS sebelum melamar.
                       </p>
 
                       <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -512,7 +511,7 @@ export default function Welcome({
                       <div className="mt-8">
                         <Link
                           href="/app/ai-assistant"
-                          className="inline-flex items-center gap-2 rounded-xl bg-[#00BFD1] px-6 py-3 text-sm font-extrabold text-white shadow hover:bg-[#00A8B8] transition min-h-[44px]"
+                          className="inline-flex items-center gap-2 rounded-xl bg-[#00BFD1] px-6 py-3 text-sm font-extrabold text-[#023D87] shadow hover:bg-[#10CFE0] transition min-h-[44px]"
                         >
                           <Bot className="h-4 w-4" />
                           <span>Coba AI Career Assistant</span>
@@ -525,7 +524,7 @@ export default function Welcome({
                         <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800">
                           <div className="flex items-center gap-2.5">
                             <div className="size-8 rounded-lg bg-[#023D87] flex items-center justify-center text-[#00BFD1] dark:bg-blue-900/60 dark:text-blue-300">
-                              <Sparkles className="size-4" />
+                              <ShieldCheck className="size-4" />
                             </div>
                             <span className="font-bold text-xs text-[#023D87] dark:text-white">Skor Kecocokan AI</span>
                           </div>
@@ -571,22 +570,25 @@ export default function Welcome({
             </div>
           </section>
 
+          {/* Testimonials Carousel Section */}
+          <TestimonialsCarousel />
+
           {/* Join CTA Section (30% Navy Blue #023D87 + 10% Turquoise #00BFD1) */}
           <section className="bg-[#023D87] py-16 sm:py-20 text-white dark:bg-[#030919]">
             <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
               <WordReveal
                 as="h2"
                 className="text-3xl font-black sm:text-4xl tracking-tight text-white"
-                segments={[{ text: 'Buka Peluang Kerja Tanpa Batas Hari Ini' }]}
+                segments={[{ text: 'Mulai Melamar atau Rekrut Talenta Hari Ini' }]}
               />
               <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-blue-100 leading-relaxed">
-                Apakah Anda pencari kerja penyandang disabilitas atau perusahaan yang siap membuka kesempatan inklusif, Profabel hadir mendampingi setiap langkah Anda.
+                Pencari kerja umum, talenta disabilitas, maupun perusahaan dapat membuat akun dan langsung menggunakan seluruh fitur Prosera.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                 <Link
                   href="/register"
-                  className="rounded-xl bg-[#00BFD1] px-7 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-[#00A8B8] transition min-h-[44px] flex items-center"
+                  className="rounded-xl bg-[#00BFD1] px-7 py-3.5 text-sm font-extrabold text-[#023D87] shadow-md hover:bg-[#10CFE0] transition min-h-[44px] flex items-center"
                 >
                   Daftar sebagai Pencari Kerja
                 </Link>
@@ -605,9 +607,9 @@ export default function Welcome({
         <footer className="border-t border-white/15 bg-[#023D87] py-10 text-xs text-blue-100 dark:border-slate-800/80 dark:bg-[#01061E]">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
             <div className="flex items-center gap-2">
-              <span className="font-black text-white text-sm">Profabel</span>
+              <span className="font-black text-white text-sm">Prosera</span>
               <span className="text-[#00BFD1]">•</span>
-              <span className="font-medium text-blue-100">Portal Akses Karier Ramah Disabilitas</span>
+              <span className="font-medium text-blue-100">Profesi Setara, Portal Karier Inklusif</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-6 font-semibold">
@@ -625,7 +627,7 @@ export default function Welcome({
               </Link>
             </div>
 
-            <p className="text-blue-200/80">© 2026 Profabel. Pemrograman Web Enterprise.</p>
+            <p className="text-blue-200/80">© 2026 Prosera. Pemrograman Web Enterprise.</p>
           </div>
         </footer>
 

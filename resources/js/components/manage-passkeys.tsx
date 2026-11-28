@@ -13,7 +13,7 @@ export type Props = {
 const EmptyState = () => {
     return (
         <div className="p-8 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EBF5FA] text-[#007F96]">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EBF5FA] text-[#123B5D]">
                 <KeyRound className="h-6 w-6" />
             </div>
             <p className="text-sm font-bold text-[#102B4B]">
@@ -48,7 +48,7 @@ export default function ManagePasskeys(props: Props) {
         <div className="space-y-6">
             <div className="border-b border-[#F1F5F9] pb-4">
                 <div className="flex items-center gap-2.5">
-                    <KeyRound className="h-5 w-5 text-[#007F96]" />
+                    <KeyRound className="h-5 w-5 text-[#123B5D]" />
                     <h2 className="text-base font-bold text-[#102B4B] sm:text-lg">
                         Kunci Sandi (Passkeys)
                     </h2>

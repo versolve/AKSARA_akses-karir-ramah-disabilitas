@@ -40,7 +40,7 @@
 
         @php
             $branding = \App\Http\Controllers\Admin\SettingController::readSystemSettings();
-            $faviconHref = $branding['favicon_url'] ?? '/images/logos/logo_profabel.svg';
+            $faviconHref = $branding['favicon_url'] ?? '/images/logos/logo_prosera.svg';
             $faviconExt = strtolower(pathinfo(parse_url($faviconHref, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
             $faviconMime = match ($faviconExt) {
                 'svg' => 'image/svg+xml',

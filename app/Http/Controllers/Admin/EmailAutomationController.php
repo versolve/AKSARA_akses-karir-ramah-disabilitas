@@ -265,7 +265,7 @@ class EmailAutomationController extends Controller
             'deadline_date' => now()->addDays(5)->translatedFormat('d F Y'),
             'location' => 'Bandung, Jawa Barat (Remote / WFH)',
             'action_url' => url('/'),
-            'app_name' => config('app.name', 'Profabel'),
+            'app_name' => config('app.name', 'Prosera'),
         ];
 
         $viewData = match ($automation->key) {

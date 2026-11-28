@@ -1,2 +1,2 @@
-*
-!.gitignore
+# Media publik (gambar, logo, ikon, banner, avatar, sertifikat, dan contoh CV) diikutsertakan di Git agar siap pakai saat instalasi.
+!*

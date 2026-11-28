@@ -149,7 +149,7 @@ export default function SeekerFavorites({
 
   return (
     <AppLayout>
-      <Head title="Lowongan Favorit - Profabel" />
+      <Head title="Lowongan Favorit - Prosera" />
 
       <div className="py-6 sm:py-8 space-y-6">
         {/* Page Title & Breadcrumb Header */}

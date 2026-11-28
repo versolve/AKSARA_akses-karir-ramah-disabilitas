@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lamaran Masuk Baru - Profabel</title>
+    <title>Lamaran Masuk Baru - Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -104,7 +104,7 @@
         <div class="content">
             <h2>Lamaran Pekerjaan Baru Masuk 📄</h2>
             <p>Halo Tim Rekruter <strong>{{ $user->name }}</strong>!</p>
-            <p>Ada kandidat baru yang baru saja mengirimkan berkas lamaran untuk lowongan pekerjaan perusahaan Anda di Profabel:</p>
+            <p>Ada kandidat baru yang baru saja mengirimkan berkas lamaran untuk lowongan pekerjaan perusahaan Anda di Prosera:</p>
 
             <div class="candidate-card">
                 <div class="candidate-name">👤 {{ $applicantName }}</div>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Konfirmasi Lamaran Terkirim - Profabel</title>
+    <title>Konfirmasi Lamaran Terkirim - Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -149,7 +149,7 @@
         <div class="content">
             <h2>Lamaran Anda Berhasil Terkirim! 🎉</h2>
             <p>Halo, <strong>{{ $user->name }}</strong>!</p>
-            <p>Terima kasih telah mempercayakan langkah karir Anda bersama <strong>Profabel</strong>. Berkas lamaran Anda telah berhasil kami kirimkan ke tim rekruter perusahaan:</p>
+            <p>Terima kasih telah mempercayakan langkah karir Anda bersama <strong>Prosera</strong>. Berkas lamaran Anda telah berhasil kami kirimkan ke tim rekruter perusahaan:</p>
 
             <div class="job-card">
                 <div class="job-title">{{ $vacancyTitle }}</div>
@@ -170,7 +170,7 @@
                 Tim rekruter perusahaan akan meninjau berkas CV dan informasi profil Anda. Jika profil Anda sesuai dengan kualifikasi, perusahaan akan menghubungi Anda untuk tahapan wawancara atau asesmen. Pastikan email dan kontak Anda tetap aktif.
             </div>
 
-            <p>Anda dapat memantau perkembangan status lamaran ini secara langsung melalui dashboard akun Profabel Anda:</p>
+            <p>Anda dapat memantau perkembangan status lamaran ini secara langsung melalui dashboard akun Prosera Anda:</p>
 
             <div style="text-align: center;">
                 <a href="{{ $actionUrl }}" class="btn-action">Pantau Status Lamaran Saya</a>

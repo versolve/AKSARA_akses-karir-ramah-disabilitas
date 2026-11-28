@@ -44,7 +44,7 @@ const applyTheme = (appearance: Appearance): void => {
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 
     if (typeof window !== 'undefined' && document.body) {
-        const isHighContrast = localStorage.getItem('profabel-high-contrast') === 'true';
+        const isHighContrast = localStorage.getItem('prosera-high-contrast') === 'true';
         if (isHighContrast) {
             document.body.classList.add('high-contrast');
             document.body.setAttribute('data-contrast-theme', isDark ? 'dark' : 'light');

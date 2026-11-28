@@ -2,12 +2,10 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail } from 'lucide-react';
 import { useState, type FormEvent, type ReactElement } from 'react';
-import type { TeamInvitationContext } from '@/types';
 
 type Props = {
     status?: string;
     canResetPassword?: boolean;
-    teamInvitation?: TeamInvitationContext | null;
 };
 
 function GoogleIcon({ className = 'h-5 w-5' }: { className?: string }) {
@@ -60,7 +58,7 @@ export default function Login({ status, canResetPassword = true }: Props): React
 
     return (
         <>
-            <Head title="Masuk ke Profabel" />
+            <Head title="Masuk ke Prosera" />
 
             {status && (
                 <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center text-xs font-semibold text-emerald-800">
@@ -68,9 +66,15 @@ export default function Login({ status, canResetPassword = true }: Props): React
                 </div>
             )}
 
+            {(errors as Record<string, string>).google && (
+                <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+                    {(errors as Record<string, string>).google}
+                </div>
+            )}
+
             <div className="mb-8">
                 <h1 className="text-3xl sm:text-4xl font-extrabold text-[#102B4B] tracking-tight">
-                    Masuk ke Profabel
+                    Masuk ke Prosera
                 </h1>
                 <p className="mt-2 text-sm text-[#64748B] leading-relaxed">
                     Lanjutkan perjalanan kariermu dengan peluang yang lebih inklusif dan setara.
@@ -99,7 +103,7 @@ export default function Login({ status, canResetPassword = true }: Props): React
                             autoFocus
                             autoComplete="email"
                             placeholder="nama@email.com"
-                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-4 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 outline-none transition min-h-[48px]"
+                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-4 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[48px]"
                         />
                     </div>
                     {emailBlurred && data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) && (
@@ -124,7 +128,7 @@ export default function Login({ status, canResetPassword = true }: Props): React
                             required
                             autoComplete="current-password"
                             placeholder="Masukkan password Anda"
-                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-11 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 outline-none transition min-h-[48px]"
+                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-11 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[48px]"
                         />
                         <button
                             type="button"
@@ -171,40 +175,39 @@ export default function Login({ status, canResetPassword = true }: Props): React
                 </div>
 
                 {/* Google Sign In Button */}
-                <button
-                    type="button"
-                    onClick={() => alert('Fitur Masuk dengan Google terhubung via OAuth')}
+                <a
+                    href="/auth/google/redirect?intent=login"
                     className="w-full rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#102B4B] font-bold py-3 px-4 flex items-center justify-center gap-2.5 text-sm shadow-xs transition min-h-[48px] cursor-pointer"
                 >
                     <GoogleIcon className="h-5 w-5" />
-                    <span>Masuk dengan google</span>
-                </button>
+                    <span>Masuk dengan Google</span>
+                </a>
 
                 {/* Quick Demo Accounts for Grading / Presentations */}
                 <div className="rounded-xl border border-[#E2E8F0] bg-[#F7FAFD] p-3.5 text-xs mt-4">
                     <div className="flex items-center gap-1.5 font-bold text-[#102B4B] mb-2">
-                        <KeyRound className="h-3.5 w-3.5 text-[#007F96]" />
+                        <KeyRound className="h-3.5 w-3.5 text-[#123B5D]" />
                         <span>Akun Demo Cepat (Klik untuk Isi):</span>
                     </div>
                     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
                         <button
                             type="button"
-                            onClick={() => fillDemoAccount('budi.netra@profabel.id')}
-                            className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#007F96] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
+                            onClick={() => fillDemoAccount('budi.netra@prosera.id')}
+                            className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#123B5D] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
                         >
                             <strong>Budi</strong> (Netra)
                         </button>
                         <button
                             type="button"
                             onClick={() => fillDemoAccount('hr@inklusiftech.id')}
-                            className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#007F96] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
+                            className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#123B5D] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
                         >
                             <strong>HR</strong> Inklusif Tech
                         </button>
                         <button
                             type="button"
-                            onClick={() => fillDemoAccount('admin@profabel.id')}
-                            className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#007F96] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
+                            onClick={() => fillDemoAccount('admin@prosera.id')}
+                            className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#123B5D] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
                         >
                             <strong>Admin</strong> Sistem
                         </button>

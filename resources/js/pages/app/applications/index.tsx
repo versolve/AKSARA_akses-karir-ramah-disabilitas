@@ -107,7 +107,7 @@ export default function ApplicationsIndex({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `riwayat_lamaran_profabel_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `riwayat_lamaran_prosera_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -142,7 +142,7 @@ export default function ApplicationsIndex({
 
   return (
     <AppLayout>
-      <Head title="Lamaran Saya - Profabel" />
+      <Head title="Lamaran Saya - Prosera" />
 
       <div className="py-6 sm:py-8 space-y-6">
         {/* Title Header */}
@@ -171,8 +171,8 @@ export default function ApplicationsIndex({
 
           {/* 2. Dalam Proses */}
           <div className="flex items-center gap-4 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-xs">
-            <div className="flex h-13 w-13 items-center justify-center rounded-full bg-[#F3E8FF] dark:bg-purple-950/40 text-[#7E22CE] dark:text-purple-300 shrink-0">
-              <Clock className="h-6 w-6 text-[#7E22CE] dark:text-purple-300" />
+            <div className="flex h-13 w-13 items-center justify-center rounded-full bg-[#FEF9C3] dark:bg-amber-950/40 text-[#A16207] dark:text-amber-300 shrink-0">
+              <Clock className="h-6 w-6 text-[#A16207] dark:text-amber-300" />
             </div>
             <div>
               <span className="block text-xs font-medium text-[#64748B] dark:text-slate-400">Dalam Proses</span>
@@ -217,7 +217,7 @@ export default function ApplicationsIndex({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari posisi, Perusahaan, atau status"
-                className="w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] pl-10 pr-4 py-2.5 text-xs text-[#102B4B] dark:text-white placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 outline-none transition min-h-[44px]"
+                className="w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] pl-10 pr-4 py-2.5 text-xs text-[#102B4B] dark:text-white placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[44px]"
               />
             </form>
 
@@ -234,7 +234,7 @@ export default function ApplicationsIndex({
                   );
                 }}
                 aria-label="Filter berdasarkan status"
-                className="w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] px-3.5 py-2.5 text-xs text-[#102B4B] dark:text-white focus:border-[#007F96] outline-none min-h-[44px] cursor-pointer"
+                className="w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] px-3.5 py-2.5 text-xs text-[#102B4B] dark:text-white focus:border-[#123B5D] outline-none min-h-[44px] cursor-pointer"
               >
                 <option value="" className="dark:bg-[#071336]">Semua Status</option>
                 <option value="submitted" className="dark:bg-[#071336]">Terkirim</option>
@@ -258,7 +258,7 @@ export default function ApplicationsIndex({
                   );
                 }}
                 aria-label="Urutan data"
-                className="w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] px-3.5 py-2.5 text-xs text-[#102B4B] dark:text-white focus:border-[#007F96] outline-none min-h-[44px] cursor-pointer"
+                className="w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] px-3.5 py-2.5 text-xs text-[#102B4B] dark:text-white focus:border-[#123B5D] outline-none min-h-[44px] cursor-pointer"
               >
                 <option value="newest" className="dark:bg-[#071336]">Urutkan Terbaru</option>
                 <option value="oldest" className="dark:bg-[#071336]">Urutkan Terlama</option>

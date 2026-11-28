@@ -302,14 +302,14 @@ export default function AdminUsersIndex({
 
   return (
     <AdminLayout>
-      <Head title="Kelola Pengguna - Profabel" />
+      <Head title="Kelola Pengguna - Prosera" />
       <main className="min-h-screen bg-[#F8FBFE] dark:bg-[#020B3C] px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px] space-y-6">
           {/* Header */}
           <div>
             <h1 className="text-2xl font-black tracking-tight text-[#102B4B] dark:text-white sm:text-3xl">Kelola Pengguna</h1>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
-              Kelola data pengguna yang terdaftar di Profabel, baik pelamar maupun perusahaan.
+              Kelola data pengguna yang terdaftar di Prosera, baik pelamar maupun perusahaan.
             </p>
           </div>
 
@@ -373,11 +373,8 @@ export default function AdminUsersIndex({
                 </p>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-black text-[#102B4B] dark:text-white">{numberFormat.format(totalUsersCount)}</span>
-                  <span className="inline-flex items-center text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    <TrendingUp className="mr-0.5 h-3 w-3" /> 12%
-                  </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-400">Dari bulan sebelumnya</p>
+                <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-400">Seluruh akun terdaftar</p>
               </div>
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-[#1769E0] dark:text-[#38BDF8]">
                 <Users className="h-6 w-6" />
@@ -390,9 +387,6 @@ export default function AdminUsersIndex({
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Akun Aktif</p>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-black text-[#102B4B] dark:text-white">{numberFormat.format(activeCount)}</span>
-                  <span className="inline-flex items-center text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    <TrendingUp className="mr-0.5 h-3 w-3" /> 10%
-                  </span>
                 </div>
                 <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-400">{activePct}% dari total {activeRole || 'pengguna'}</p>
               </div>
@@ -407,9 +401,6 @@ export default function AdminUsersIndex({
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Akun Nonaktif</p>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-black text-[#102B4B] dark:text-white">{numberFormat.format(disabledCount)}</span>
-                  <span className="inline-flex items-center text-[11px] font-bold text-rose-500 dark:text-rose-400">
-                    <TrendingDown className="mr-0.5 h-3 w-3" /> 5%
-                  </span>
                 </div>
                 <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-400">{disabledPct}% dari total {activeRole || 'pengguna'}</p>
               </div>
@@ -424,13 +415,10 @@ export default function AdminUsersIndex({
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Pengguna Baru</p>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-black text-[#102B4B] dark:text-white">{numberFormat.format(newCount)}</span>
-                  <span className="inline-flex items-center text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    <TrendingUp className="mr-0.5 h-3 w-3" /> 18%
-                  </span>
                 </div>
                 <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-400">Dalam 30 hari terakhir</p>
               </div>
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] dark:bg-cyan-950/50 text-[#008899] dark:text-cyan-300">
                 <UserPlus className="h-6 w-6" />
               </div>
             </article>
@@ -816,7 +804,7 @@ export default function AdminUsersIndex({
       {/* Right Detail Drawer (Full Height Above Header with Backdrop Blur) */}
       {selectedUser && !action && (
         <div
-          className="fixed inset-0 z-[60] flex justify-end bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-[60] flex justify-end bg-slate-900/50 animate-in fade-in duration-200"
           onClick={closeDetails}
           aria-hidden="true"
         >
@@ -1052,8 +1040,15 @@ export default function AdminUsersIndex({
                     <dl className="space-y-2.5">
                       <div className="flex justify-between items-center gap-4">
                         <dt className="text-slate-500">Status</dt>
-                        <dd className="font-bold text-emerald-600">
-                          {selectedUser.is_disabled ? 'Nonaktif' : '● Aktif'}
+                        <dd className="inline-flex items-center gap-1.5 font-bold text-emerald-600">
+                          {selectedUser.is_disabled ? (
+                            'Nonaktif'
+                          ) : (
+                            <>
+                              <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                              <span>Aktif</span>
+                            </>
+                          )}
                         </dd>
                       </div>
                       <div className="flex justify-between gap-4">
@@ -1117,7 +1112,10 @@ export default function AdminUsersIndex({
                             </span>
                             <div>
                               <p className="font-bold text-slate-800 text-xs">
-                                {selectedUser.job_seeker_profile?.cv_path?.split('/').pop() || `cv_${selectedUser.name.toLowerCase().replace(/\s+/g, '_')}.pdf`}
+                                {(() => {
+                                  const ext = selectedUser.job_seeker_profile?.cv_path?.split('.').pop()?.toLowerCase() || 'pdf';
+                                  return `Curriculum Vitae (CV) - ${selectedUser.name}.${ext}`;
+                                })()}
                               </p>
                               <p className="text-[11px] text-slate-400">Dokumen Resume / CV Terlampir</p>
                             </div>
@@ -1148,7 +1146,7 @@ export default function AdminUsersIndex({
                         </div>
                         <p className="font-bold text-slate-700 text-xs">Belum Ada Dokumen CV</p>
                         <p className="text-slate-400 text-[11px] max-w-xs mx-auto">
-                          Pengguna ini belum mengunggah berkas Curriculum Vitae (CV) ke dalam akun Profabel mereka.
+                          Pengguna ini belum mengunggah berkas Curriculum Vitae (CV) ke dalam akun Prosera mereka.
                         </p>
                       </div>
                     )}
@@ -1257,7 +1255,7 @@ export default function AdminUsersIndex({
               {action === 'destroy'
                 ? `Akun ${selectedUser?.name} (${selectedUser?.email}) akan dihapus secara permanen dari database. Email ini akan dapat didaftarkan kembali jika diinginkan.`
                 : action === 'activate'
-                ? `Akun ${selectedUser?.name} akan diaktifkan kembali dan dapat masuk ke platform Profabel.`
+                ? `Akun ${selectedUser?.name} akan diaktifkan kembali dan dapat masuk ke platform Prosera.`
                 : `Akun ${selectedUser?.name} hanya akan dinonaktifkan sementara (suspend) selama 30 hari. Data dan email tetap tersimpan di database.`}
             </DialogDescription>
           </DialogHeader>

@@ -320,7 +320,7 @@ export default function CompanyApplicationsIndex({
                 return {
                     label: 'Jadwalkan Wawancara',
                     kind: 'interview',
-                    buttonClass: 'bg-purple-600 hover:bg-purple-700 text-white',
+                    buttonClass: 'bg-cyan-700 hover:bg-cyan-800 text-white',
                 };
             case 'interview':
             case 'offering':
@@ -358,7 +358,7 @@ export default function CompanyApplicationsIndex({
                 'Berkas lamaran & CV memenuhi kualifikasi awal, lanjut ke peninjauan tim HR.',
                 'Profil dan pengalaman relevan dengan kebutuhan posisi, masuk tahap screening.',
             ],
-            confirmLabel: 'Loloskan Screening →',
+            confirmLabel: 'Loloskan Screening',
             btnClass: 'bg-[#1769E0] hover:bg-[#1258c2] text-white',
         },
         assessment: {
@@ -371,7 +371,7 @@ export default function CompanyApplicationsIndex({
                 'Kandidat diundang mengikuti tes kemampuan / asesmen teknis sesuai panduan terlampir.',
                 'Silakan selesaikan studi kasus asesmen dalam 3 hari kerja dan kirimkan melalui fitur Pesan.',
             ],
-            confirmLabel: 'Kirim ke Tahap Tes →',
+            confirmLabel: 'Kirim ke Tahap Tes',
             btnClass: 'bg-amber-600 hover:bg-amber-700 text-white',
         },
         offering: {
@@ -384,7 +384,7 @@ export default function CompanyApplicationsIndex({
                 'Selamat! Anda lolos wawancara dan kami mengirimkan surat penawaran kerja (offering) untuk posisi ini.',
                 'Detail kompensasi dan jadwal mulai kerja penawaran telah dikirimkan melalui pesan/email.',
             ],
-            confirmLabel: 'Kirim Penawaran →',
+            confirmLabel: 'Kirim Penawaran',
             btnClass: 'bg-cyan-600 hover:bg-cyan-700 text-white',
         },
         hire: {
@@ -700,7 +700,7 @@ export default function CompanyApplicationsIndex({
         }
         if (lower.includes('wawancara') || lower.includes('interview')) {
             return (
-                <span className="inline-flex items-center gap-1 rounded-xl bg-purple-50 px-2.5 py-1 text-xs font-bold text-purple-600">
+                <span className="inline-flex items-center gap-1 rounded-xl bg-[#E0F9FB] px-2.5 py-1 text-xs font-bold text-[#023D87]">
                     <Users className="h-3 w-3" />
                     <span>Wawancara</span>
                 </span>
@@ -731,7 +731,7 @@ export default function CompanyApplicationsIndex({
 
     return (
         <CompanyLayout>
-            <Head title="Lamaran Masuk - Profabel Perusahaan" />
+            <Head title="Lamaran Masuk - Prosera Perusahaan" />
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
                 {/* Header Title */}
@@ -878,18 +878,18 @@ export default function CompanyApplicationsIndex({
                         onClick={() => handleTabChange('in_process')}
                         className={`group text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
                             activeTab === 'in_process'
-                                ? 'border-purple-400 bg-purple-50/20 ring-2 ring-purple-400/20'
+                                ? 'border-cyan-500 bg-cyan-50/40 ring-2 ring-cyan-500/20'
                                 : 'border-slate-100 bg-white hover:border-slate-200'
                         }`}
                     >
                         <div className="flex items-center justify-between gap-2">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#008899]">
                                 <Layers className="h-6 w-6" />
                             </div>
                             <span
                                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
                                     activeTab === 'in_process'
-                                        ? 'bg-purple-600 text-white'
+                                        ? 'bg-cyan-700 text-white'
                                         : 'bg-slate-100 text-slate-500 opacity-0 group-hover:opacity-100'
                                 }`}
                             >
@@ -1070,8 +1070,8 @@ export default function CompanyApplicationsIndex({
                                 id: 'interview',
                                 title: '3. Wawancara & Offering',
                                 subtitle: 'Sesi wawancara, tes opsional & penawaran',
-                                badgeColor: 'bg-purple-100 text-purple-700',
-                                borderTop: 'border-t-purple-500',
+                                badgeColor: 'bg-[#E0F9FB] text-[#023D87]',
+                                borderTop: 'border-t-cyan-600',
                                 items: appList.filter((a) => a.status === 'interview'),
                             },
                             {
@@ -1527,7 +1527,7 @@ export default function CompanyApplicationsIndex({
                                                                     }}
                                                                     className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0] cursor-pointer"
                                                                 >
-                                                                    <Send className="h-4 w-4 text-purple-600" />
+                                                                    <Send className="h-4 w-4 text-[#008899]" />
                                                                     <span>Kirim Notifikasi</span>
                                                                 </DropdownMenuItem>
 
@@ -2565,7 +2565,7 @@ export default function CompanyApplicationsIndex({
                                                 {projects.map((proj, idx) => (
                                                     <div key={`p-${idx}`} className="text-slate-700">
                                                         • <strong>{proj.name || proj.title || 'Proyek'}</strong>
-                                                        {proj.description ? ` — ${proj.description}` : ''}
+                                                        {proj.description ? `: ${proj.description}` : ''}
                                                     </div>
                                                 ))}
                                             </div>
@@ -2690,7 +2690,7 @@ export default function CompanyApplicationsIndex({
                                                                 required
                                                                 value={ivDate}
                                                                 onChange={(e) => setIvDate(e.target.value)}
-                                                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 focus:border-purple-600 focus:outline-none"
+                                                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 focus:border-[#1769E0] focus:outline-none"
                                                             />
                                                         </div>
                                                         <div>
@@ -2702,7 +2702,7 @@ export default function CompanyApplicationsIndex({
                                                                 required
                                                                 value={ivTime}
                                                                 onChange={(e) => setIvTime(e.target.value)}
-                                                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 focus:border-purple-600 focus:outline-none"
+                                                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 focus:border-[#1769E0] focus:outline-none"
                                                             />
                                                         </div>
                                                     </div>
@@ -2717,7 +2717,7 @@ export default function CompanyApplicationsIndex({
                                                                 onClick={() => setIvMode('online')}
                                                                 className={`h-9 rounded-xl border text-xs font-bold transition cursor-pointer ${
                                                                     ivMode === 'online'
-                                                                        ? 'border-purple-600 bg-purple-50 text-purple-700 ring-1 ring-purple-600'
+                                                                        ? 'border-cyan-700 bg-[#E0F9FB] text-[#023D87] ring-1 ring-cyan-700'
                                                                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                                                 }`}
                                                             >
@@ -2728,7 +2728,7 @@ export default function CompanyApplicationsIndex({
                                                                 onClick={() => setIvMode('onsite')}
                                                                 className={`h-9 rounded-xl border text-xs font-bold transition cursor-pointer ${
                                                                     ivMode === 'onsite'
-                                                                        ? 'border-purple-600 bg-purple-50 text-purple-700 ring-1 ring-purple-600'
+                                                                        ? 'border-cyan-700 bg-[#E0F9FB] text-[#023D87] ring-1 ring-cyan-700'
                                                                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                                                 }`}
                                                             >
@@ -2749,9 +2749,9 @@ export default function CompanyApplicationsIndex({
                                                             placeholder={
                                                                 ivMode === 'online'
                                                                     ? 'Contoh: https://meet.google.com/abc-defg-hij'
-                                                                    : 'Contoh: Gedung Profabel Lt. 3, Ruang Inklusi'
+                                                                    : 'Contoh: Gedung Prosera Lt. 3, Ruang Inklusi'
                                                             }
-                                                            className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-purple-600 focus:outline-none"
+                                                            className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
                                                         />
                                                     </div>
 
@@ -2809,7 +2809,7 @@ export default function CompanyApplicationsIndex({
                                                             value={ivExtraNotes}
                                                             onChange={(e) => setIvExtraNotes(e.target.value)}
                                                             placeholder="Contoh: Harap siapkan portofolio desain untuk dipresentasikan 10 menit."
-                                                            className="w-full rounded-xl border border-slate-200 p-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-purple-600 focus:outline-none"
+                                                            className="w-full rounded-xl border border-slate-200 p-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
                                                         />
                                                     </div>
                                                 </div>
@@ -2889,7 +2889,7 @@ export default function CompanyApplicationsIndex({
                                                     </div>
                                                 ) : (
                                                     <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
-                                                        Email tidak akan dikirim. Status lamaran tetap diperbarui di dashboard Profabel pelamar dan riwayat HR.
+                                                        Email tidak akan dikirim. Status lamaran tetap diperbarui di dashboard Prosera pelamar dan riwayat HR.
                                                     </p>
                                                 )}
                                             </div>
@@ -2913,7 +2913,7 @@ export default function CompanyApplicationsIndex({
                                                     disabled={isUpdatingStatus}
                                                     className={`rounded-xl px-4 py-2 text-xs font-bold transition shadow-xs cursor-pointer ${
                                                         activeWorkflow.kind === 'interview'
-                                                            ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                                                            ? 'bg-cyan-700 hover:bg-cyan-800 text-white'
                                                             : activeWorkflow.kind === 'rejected'
                                                             ? 'bg-rose-600 hover:bg-rose-700 text-white'
                                                             : FLOW_META[activeWorkflow.action].btnClass
@@ -2923,8 +2923,8 @@ export default function CompanyApplicationsIndex({
                                                         ? 'Memproses...'
                                                         : activeWorkflow.kind === 'interview'
                                                         ? sendEmailNotif
-                                                            ? 'Jadwalkan & Kirim Email →'
-                                                            : 'Simpan Jadwal Wawancara →'
+                                                            ? 'Jadwalkan & Kirim Email'
+                                                            : 'Simpan Jadwal Wawancara'
                                                         : activeWorkflow.kind === 'rejected'
                                                         ? sendEmailNotif
                                                             ? 'Simpan & Kirim Email'

@@ -1,3 +1,4 @@
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
@@ -5,6 +6,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import {
   Accessibility,
   CheckCircle2,
+  ChevronLeft,
   HeartHandshake,
   Info,
   Save,
@@ -53,7 +55,7 @@ interface Props {
 }
 
 export default function AccessibilityProfile({ accessibility }: Props): ReactElement {
-  const { data, setData, post, processing, errors } = useForm<AccessibilityData>({
+  const { data, setData, post, processing, errors, isDirty, setDefaults } = useForm<AccessibilityData>({
     disability_types: accessibility.disability_types ?? [],
     accommodations_needed: accessibility.accommodations_needed ?? [],
     notes: accessibility.notes ?? '',
@@ -73,32 +75,41 @@ export default function AccessibilityProfile({ accessibility }: Props): ReactEle
 
   const handleSubmit = (e: FormEvent): void => {
     e.preventDefault();
-    post('/app/accessibility-profile');
+    post('/app/accessibility-profile', {
+      onSuccess: () => setDefaults(),
+    });
   };
 
   return (
     <AppLayout>
-      <Head title="Profil Kebutuhan Aksesibilitas - Profabel" />
+      <Head title="Profil Kebutuhan Aksesibilitas - Prosera" />
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        isSubmitting={processing}
+        onSave={() =>
+          new Promise<boolean>((resolve) => {
+            post('/app/accessibility-profile', {
+              onSuccess: () => {
+                setDefaults();
+                resolve(true);
+              },
+              onError: () => resolve(false),
+            });
+          })
+        }
+      />
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex items-center gap-2 text-emerald-800 mb-1">
-              <Accessibility className="h-4 w-4" />
-              <span className="text-xs font-bold uppercase tracking-wider">Inklusivitas & Kesetaraan</span>
-            </div>
-            <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">
-              Profil Kebutuhan Aksesibilitas
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Informasi ini akan dicocokkan otomatis oleh AI dengan fasilitas yang disediakan mitra perusahaan.
-            </p>
+        <div className="mb-6">
+          <div className="flex items-center gap-2 text-emerald-800 mb-1">
+            <Accessibility className="h-4 w-4" />
+            <span className="text-xs font-bold uppercase tracking-wider">Inklusivitas & Kesetaraan</span>
           </div>
-          <Link
-            href="/app/profile"
-            className="text-xs font-semibold text-emerald-700 hover:underline min-h-[44px] flex items-center"
-          >
-            ← Kembali ke Profil Umum
-          </Link>
+          <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">
+            Profil Kebutuhan Aksesibilitas
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Informasi ini akan dicocokkan otomatis oleh AI dengan fasilitas yang disediakan mitra perusahaan.
+          </p>
         </div>
 
         {/* Info Box */}
@@ -112,9 +123,19 @@ export default function AccessibilityProfile({ accessibility }: Props): ReactEle
         <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
           {/* Disability Types Section */}
           <fieldset>
-            <legend className="text-sm font-bold text-slate-900 mb-1">
-              1. Ragam Disabilitas (Bisa pilih lebih dari satu)
-            </legend>
+            <div className="mb-1 flex items-center gap-3">
+              <Link
+                href="/app/profile"
+                aria-label="Kembali ke Profil Umum"
+                title="Kembali ke Profil Umum"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#102B4B] transition hover:border-[#123B5D] hover:bg-[#EBF5FA]"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </Link>
+              <legend className="text-sm font-bold text-slate-900">
+                1. Ragam Disabilitas (Bisa pilih lebih dari satu)
+              </legend>
+            </div>
             <p className="text-xs text-slate-500 mb-3">
               Pilih kategori yang paling menggambarkan kondisi Anda untuk penyesuaian fasilitas kerja.
             </p>

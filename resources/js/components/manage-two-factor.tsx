@@ -47,7 +47,7 @@ export default function ManageTwoFactor(props: Props) {
         <div className="space-y-6">
             <div className="border-b border-[#F1F5F9] pb-4">
                 <div className="flex items-center gap-2.5">
-                    <Smartphone className="h-5 w-5 text-[#007F96]" />
+                    <Smartphone className="h-5 w-5 text-[#123B5D]" />
                     <h2 className="text-base font-bold text-[#102B4B] sm:text-lg">
                         Autentikasi Dua Faktor (2FA)
                     </h2>

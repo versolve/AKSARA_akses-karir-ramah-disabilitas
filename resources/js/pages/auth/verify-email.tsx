@@ -141,7 +141,7 @@ export default function VerifyEmail({ userEmail, status, devCode }: Props): Reac
 
     return (
         <>
-            <Head title="Verifikasi Email - Profabel" />
+            <Head title="Verifikasi Email - Prosera" />
 
             {/* Icon Badge */}
             <div className="w-14 h-14 rounded-full bg-[#EBF5FA] flex items-center justify-center text-[#123B5D] mb-4">

@@ -17,12 +17,12 @@ class ProfileController extends Controller
         $user = $request->user();
         $company = $user->companyProfile()->firstOrNew(['user_id' => $user->id]);
 
-        $companyName = $company->company_name ?: ($user->name ?? 'PT Profabel Karya Indonesia');
+        $companyName = $company->company_name ?: ($user->name ?? 'PT Prosera Karya Indonesia');
         $industry = $company->industry ?: 'Teknologi Informasi';
-        $description = $company->description ?: 'Profabel adalah platform rekrutmen inklusif yang menghubungkan perusahaan dengan talenta terbaik, termasuk penyandang disabilitas, untuk menciptakan lingkungan kerja yang setara dan berdaya.';
+        $description = $company->description ?: 'Prosera adalah platform rekrutmen inklusif yang menghubungkan perusahaan dengan talenta terbaik, termasuk penyandang disabilitas, untuk menciptakan lingkungan kerja yang setara dan berdaya.';
         $location = $company->location ?: 'Jakarta Selatan, DKI Jakarta';
         $address = $company->address ?: 'Jl. TB Simatupang No. 88, Cilandak, Jakarta Selatan, DKI Jakarta 12430';
-        $website = $company->website ?: 'https://www.profabel.co.id';
+        $website = $company->website ?: 'https://www.prosera.co.id';
         $workplaceAccessibility = $company->workplace_accessibility ?: 'Tersedia akses kursi roda, lift, toilet ramah disabilitas, area kerja yang dapat diakses, serta dukungan teknologi bantu sesuai kebutuhan individu.';
         $companySize = $company->company_size ?: '51 – 200 karyawan';
         $foundedYear = $company->founded_year ?: '2020';

@@ -199,7 +199,7 @@ class AiModelCatalog
             // --- Offline Local Mock Engine ---
             [
                 'id' => 'rule-based-mock-v1',
-                'name' => 'Profabel Heuristic Mock Engine',
+                'name' => 'Prosera Heuristic Mock Engine',
                 'provider' => 'mock',
                 'category' => 'Offline Heuristic Engine',
                 'rpm' => 300,

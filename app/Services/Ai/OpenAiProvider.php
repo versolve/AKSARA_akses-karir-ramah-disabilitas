@@ -37,8 +37,8 @@ class OpenAiProvider implements AiProviderInterface
         $accProfile = $seeker->user?->accessibilityProfile ?? $seeker->accessibilityProfile;
 
         $prompt = <<<PROMPT
-Anda adalah asisten AI rekrutmen inklusif untuk portal kerja Profabel (Akses Karier Ramah Disabilitas).
-Tugas Anda: Evaluasi kecocokan antara profil pencari kerja penyandang disabilitas dengan lowongan pekerjaan.
+Anda adalah asisten AI rekrutmen inklusif untuk portal karier Prosera (Profesi Setara) yang melayani seluruh pencari kerja sekaligus mendukung penuh kebutuhan aksesibilitas pelamar disabilitas.
+Tugas Anda: Evaluasi kecocokan antara profil pencari kerja dengan lowongan pekerjaan secara adil dan inklusif.
 
 DATA PELAMAR:
 - Judul Pekerjaan / Keahlian: {$seeker->current_job_title}
@@ -109,7 +109,7 @@ PROMPT;
         $targetSkillsStr = $this->formatJson($vacancySkills);
 
         $prompt = <<<PROMPT
-Anda adalah AI Career Coach untuk penyandang disabilitas di Profabel.
+Anda adalah AI Career Coach inklusif di Prosera (Profesi Setara) untuk seluruh talenta, termasuk penyandang disabilitas.
 Bandingkan keterampilan pelamar dengan keterampilan yang dibutuhkan posisi pekerjaan target.
 
 Keterampilan Pelamar: {$mySkillsStr}
@@ -164,7 +164,7 @@ PROMPT;
         $targetSkillsStr = empty($targetSkills) ? 'Umum / Relevan dengan profil' : implode(', ', $targetSkills);
 
         $prompt = <<<PROMPT
-Anda adalah ATS CV Reviewer & Career Coach untuk pelamar penyandang disabilitas di Profabel.
+Anda adalah ATS CV Reviewer & Career Coach inklusif di Prosera (Profesi Setara) yang membantu seluruh pelamar termasuk penyandang disabilitas.
 Analisis isi CV berikut untuk efektivitas sistem ATS dan keterbacaan rekruter:
 
 KETERAMPILAN TARGET: {$targetSkillsStr}
@@ -239,7 +239,7 @@ PROMPT;
                 'messages' => [
                     [
                         'role' => 'system',
-                        'content' => 'Anda adalah asisten AI profesional untuk portal karier disabilitas Profabel. Selalu berikan respons dalam JSON murni tanpa markdown.',
+                        'content' => 'Anda adalah asisten AI profesional untuk portal karier inklusif Prosera (Profesi Setara). Selalu berikan respons dalam JSON murni tanpa markdown.',
                     ],
                     [
                         'role' => 'user',

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Undangan Wawancara Kerja - Profabel</title>
+    <title>Undangan Wawancara Kerja - Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -167,7 +167,7 @@
             @endif
 
             <div class="accessibility-box">
-                <strong>♿ Komitmen Aksesibilitas Profabel:</strong><br>
+                <strong>♿ Komitmen Aksesibilitas Prosera:</strong><br>
                 Jika Anda memerlukan akomodasi khusus (seperti penerjemah bahasa isyarat, materi ramah screen reader, atau akses ruangan khusus), jangan ragu untuk menyampaikan melalui fitur pesan ke rekruter sebelum jadwal dimulai.
             </div>
 

@@ -1,5 +1,6 @@
 import { FormEvent, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import {
   Dialog,
   DialogContent,
@@ -25,8 +26,10 @@ import {
   Info,
   Layers,
   Layout,
+  Lightbulb,
   Mail,
   MailCheck,
+  MapPin,
   Palette,
   Pencil,
   RefreshCw,
@@ -157,26 +160,21 @@ export default function EmailAutomationsIndex({
   const [quickTestEmail, setQuickTestEmail] = useState('');
 
   // Branding Settings Form (Tab 2 & 3)
-  const [formData, setFormData] = useState<EmailSettingsData>({
-    ...settings,
-    footer_social_links: settings.footer_social_links || [
-      { platform: 'website', url: 'https://profabel.org' },
-      { platform: 'instagram', url: 'https://instagram.com/profabel.id' },
-      { platform: 'linkedin', url: 'https://linkedin.com/company/profabel' },
+  const normalizeBrandingSettings = (source: EmailSettingsData): EmailSettingsData => ({
+    ...source,
+    footer_social_links: source.footer_social_links || [
+      { platform: 'website', url: 'https://prosera.org' },
+      { platform: 'instagram', url: 'https://instagram.com/prosera.id' },
+      { platform: 'linkedin', url: 'https://linkedin.com/company/prosera' },
     ],
   });
+
+  const [formData, setFormData] = useState<EmailSettingsData>(() => normalizeBrandingSettings(settings));
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [copiedVariable, setCopiedVariable] = useState<string | null>(null);
 
   useEffect(() => {
-    setFormData({
-      ...settings,
-      footer_social_links: settings.footer_social_links || [
-        { platform: 'website', url: 'https://profabel.org' },
-        { platform: 'instagram', url: 'https://instagram.com/profabel.id' },
-        { platform: 'linkedin', url: 'https://linkedin.com/company/profabel' },
-      ],
-    });
+    setFormData(normalizeBrandingSettings(settings));
   }, [settings]);
 
   // Open Edit Modal
@@ -306,27 +304,39 @@ export default function EmailAutomationsIndex({
   };
 
   // Save Header & Footer Settings
+  const saveBrandingAsync = (): Promise<boolean> => {
+    setIsSavingSettings(true);
+    return new Promise<boolean>((resolve) => {
+      router.post(
+        '/admin/email-automations/settings/header-footer',
+        formData as any,
+        {
+          preserveScroll: true,
+          onSuccess: () => {
+            setIsSavingSettings(false);
+            resolve(true);
+          },
+          onError: () => {
+            setIsSavingSettings(false);
+            resolve(false);
+          },
+          onCancel: () => {
+            setIsSavingSettings(false);
+            resolve(false);
+          },
+        }
+      );
+    });
+  };
+
   const handleSaveBranding = (e: FormEvent) => {
     e.preventDefault();
-    setIsSavingSettings(true);
-    router.post(
-      '/admin/email-automations/settings/header-footer',
-      formData as any,
-      {
-        preserveScroll: true,
-        onSuccess: () => {
-          setIsSavingSettings(false);
-        },
-        onError: () => {
-          setIsSavingSettings(false);
-        },
-      }
-    );
+    void saveBrandingAsync();
   };
 
   // Reset to Defaults
   const handleResetDefaults = () => {
-    if (confirm('Apakah Anda yakin ingin mengembalikan seluruh desain header dan footer ke setelan default Profabel?')) {
+    if (confirm('Apakah Anda yakin ingin mengembalikan seluruh desain header dan footer ke setelan default Prosera?')) {
       router.post(
         '/admin/email-automations/settings/reset',
         {},
@@ -386,7 +396,7 @@ export default function EmailAutomationsIndex({
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-md bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/40 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300">
+          <span className="inline-flex items-center gap-1 rounded-md bg-[#E0F9FB] dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800/40 px-2 py-0.5 text-[10px] font-bold text-[#023D87] dark:text-cyan-300">
             <Zap className="h-3 w-3" />
             Sistem
           </span>
@@ -394,9 +404,22 @@ export default function EmailAutomationsIndex({
     }
   };
 
+  const isBrandingDirty =
+    JSON.stringify(formData) !== JSON.stringify(normalizeBrandingSettings(settings));
+  const isModalDirty = Boolean(
+    editingAutomation &&
+      (editSubject !== editingAutomation.subject || editTrigger !== editingAutomation.trigger_event)
+  );
+  const isFormDirty = isBrandingDirty || isModalDirty;
+
   return (
     <AdminLayout>
-      <Head title="Kelola Otomatisasi & Desain Email - Profabel Admin" />
+      <UnsavedChangesGuard
+        isDirty={isFormDirty}
+        isSubmitting={isSavingSettings}
+        onSave={isBrandingDirty && !isModalDirty ? saveBrandingAsync : undefined}
+      />
+      <Head title="Kelola Otomatisasi & Desain Email - Prosera Admin" />
 
       <div className="min-h-screen bg-[#F5F9FF] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8 pb-16">
         <div className="mx-auto max-w-[1440px] space-y-6">
@@ -482,7 +505,7 @@ export default function EmailAutomationsIndex({
           <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-4 shadow-xs">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span className="text-xs font-semibold">Email Terkirim</span>
-              <MailCheck className="h-4 w-4 text-indigo-600" />
+              <MailCheck className="h-4 w-4 text-[#1769E0]" />
             </div>
             <div className="mt-2 text-2xl font-black text-[#102B4B] dark:text-white">
               {stats.total_sent}
@@ -495,12 +518,12 @@ export default function EmailAutomationsIndex({
           <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-4 shadow-xs">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span className="text-xs font-semibold">Branding Template</span>
-              <Palette className="h-4 w-4 text-purple-600" />
+              <Palette className="h-4 w-4 text-[#008899]" />
             </div>
             <div className="mt-2 text-2xl font-black text-[#102B4B] dark:text-white">
               Aktif
             </div>
-            <div className="mt-0.5 text-[11px] font-medium text-purple-600">
+            <div className="mt-0.5 text-[11px] font-medium text-[#008899]">
               Header & Footer Terpusat
             </div>
           </div>
@@ -764,7 +787,7 @@ export default function EmailAutomationsIndex({
                   <span>Kustomisasi Desain Header Email</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Pengaturan ini akan diterapkan secara serentak ke seluruh 11 template email yang dikirimkan oleh sistem Profabel.
+                  Pengaturan ini akan diterapkan secara serentak ke seluruh 11 template email yang dikirimkan oleh sistem Prosera.
                 </p>
               </div>
 
@@ -1060,7 +1083,7 @@ export default function EmailAutomationsIndex({
                           lineHeight: 1.2,
                         }}
                       >
-                        {formData.header_logo_text || 'Profabel'}
+                        {formData.header_logo_text || 'Prosera'}
                       </h1>
                     )}
 
@@ -1095,8 +1118,9 @@ export default function EmailAutomationsIndex({
                   </div>
                 </div>
 
-                <p className="mt-3 text-[11px] text-slate-400 text-center">
-                  💡 Tips: Gunakan kontras warna yang nyaman dibaca agar lolos standar aksesibilitas WCAG.
+                <p className="mt-3 text-[11px] text-slate-400 text-center flex items-center justify-center gap-1.5">
+                  <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+                  <span>Tips: Gunakan kontras warna yang nyaman dibaca agar lolos standar aksesibilitas WCAG.</span>
                 </p>
               </div>
             </div>
@@ -1129,7 +1153,7 @@ export default function EmailAutomationsIndex({
                   rows={2}
                   value={formData.footer_disclaimer || ''}
                   onChange={(e) => setFormData({ ...formData, footer_disclaimer: e.target.value })}
-                  placeholder="Email ini dikirim secara otomatis oleh sistem Profabel..."
+                  placeholder="Email ini dikirim secara otomatis oleh sistem Prosera..."
                   className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 p-3 text-xs font-medium text-slate-800 dark:text-white focus:border-[#1769E0] focus:outline-none"
                 />
               </div>
@@ -1158,7 +1182,7 @@ export default function EmailAutomationsIndex({
                     type="email"
                     value={formData.footer_support_email || ''}
                     onChange={(e) => setFormData({ ...formData, footer_support_email: e.target.value })}
-                    placeholder="support@profabel.org"
+                    placeholder="support@prosera.org"
                     className="h-10 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-3.5 text-xs font-medium text-slate-800 dark:text-white focus:border-[#1769E0] focus:outline-none"
                   />
                 </div>
@@ -1200,7 +1224,7 @@ export default function EmailAutomationsIndex({
                     type="text"
                     value={formData.footer_copyright}
                     onChange={(e) => setFormData({ ...formData, footer_copyright: e.target.value })}
-                    placeholder="© {{year}} Profabel. Seluruh hak cipta dilindungi."
+                    placeholder="© {{year}} Prosera. Seluruh hak cipta dilindungi."
                     className="h-10 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-3.5 text-xs font-medium text-slate-800 dark:text-white focus:border-[#1769E0] focus:outline-none"
                     required
                   />
@@ -1332,7 +1356,8 @@ export default function EmailAutomationsIndex({
 
                     {formData.footer_address && (
                       <p style={{ margin: '0 0 8px 0', fontSize: '11px', color: '#94A3B8' }}>
-                        📍 {formData.footer_address}
+                        <MapPin className="inline h-3 w-3 mr-1 align-text-bottom" aria-hidden="true" />
+                        {formData.footer_address}
                       </p>
                     )}
 
@@ -1342,8 +1367,9 @@ export default function EmailAutomationsIndex({
                   </div>
                 </div>
 
-                <p className="mt-3 text-[11px] text-slate-400 text-center">
-                  💡 Tips: Seluruh email sistem akan otomatis memuat identitas footer ini secara konsisten.
+                <p className="mt-3 text-[11px] text-slate-400 text-center flex items-center justify-center gap-1.5">
+                  <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+                  <span>Tips: Seluruh email sistem akan otomatis memuat identitas footer ini secara konsisten.</span>
                 </p>
               </div>
             </div>

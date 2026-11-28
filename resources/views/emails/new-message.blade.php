@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pesan Baru Masuk - Profabel</title>
+    <title>Pesan Baru Masuk - Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -129,7 +129,7 @@
             </div>
 
             <p>
-                Untuk membalas pesan dan melanjutkan percakapan, silakan klik tombol di bawah untuk langsung menuju ruang pesan di Profabel:
+                Untuk membalas pesan dan melanjutkan percakapan, silakan klik tombol di bawah untuk langsung menuju ruang pesan di Prosera:
             </p>
 
             <div style="text-align: center;">

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peringatan Keamanan Akun - Profabel</title>
+    <title>Peringatan Keamanan Akun - Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -254,7 +254,7 @@
             </div>
 
             <p style="font-size: 13px; color: #64748B; margin-top: 24px;">
-                Tim Keamanan Profabel berkomitmen menjaga kerahasiaan dan privasi data Anda. Jika butuh bantuan darurat, hubungi <a href="mailto:profabel.admin@gmail.com" style="color: #1769E0;">profabel.admin@gmail.com</a>.
+                Tim Keamanan Prosera berkomitmen menjaga kerahasiaan dan privasi data Anda. Jika butuh bantuan darurat, hubungi <a href="mailto:prosera.admin@gmail.com" style="color: #1769E0;">prosera.admin@gmail.com</a>.
             </p>
         </div>
 

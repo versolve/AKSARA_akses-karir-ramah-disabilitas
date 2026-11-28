@@ -1,8 +1,6 @@
 <?php
 
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\Teams\TeamInvitationController;
-use App\Http\Middleware\EnsureTeamMembership;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -12,11 +10,15 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/google/redirect', [\App\Http\Controllers\Auth\GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [\App\Http\Controllers\Auth\GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+});
+
 Route::get('/jobs', [\App\Http\Controllers\JobListingController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{slug}', [\App\Http\Controllers\JobListingController::class, 'show'])->name('jobs.show');
 
-// Role-scoped dashboard routes — must be registered BEFORE the {current_team}
-// catch-all below, otherwise /app/dashboard is captured as team "app".
+// Role-scoped dashboard routes
 Route::prefix('app')
     ->middleware(['auth', 'role:pelamar'])
     ->group(function () {
@@ -151,11 +153,9 @@ Route::prefix('admin')
         Route::post('/email-automations/settings/reset', [\App\Http\Controllers\Admin\EmailAutomationController::class, 'resetHeaderFooter'])->name('admin.emailAutomations.reset');
     });
 
-Route::prefix('{current_team}')
-    ->middleware(['auth', 'verified', EnsureTeamMembership::class])
-    ->group(function () {
-        Route::get('dashboard', DashboardController::class)->name('dashboard');
-    });
+Route::get('/dashboard', fn (Request $request) => redirect($request->user()->getDashboardRoute()))
+    ->middleware(['auth'])
+    ->name('dashboard');
 
 Route::middleware(['auth'])->group(function () {
     Route::post('/email/verify-code', [\App\Http\Controllers\Auth\EmailVerificationCodeController::class, 'verify'])->name('verification.verify-code');
@@ -167,8 +167,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/messages/reply-admin', [\App\Http\Controllers\ApplicationMessageController::class, 'replyAdmin'])->name('messages.replyAdmin');
     Route::get('/applications/{application}/messages', [\App\Http\Controllers\ApplicationMessageController::class, 'index'])->name('applications.messages.index');
     Route::post('/applications/{application}/messages', [\App\Http\Controllers\ApplicationMessageController::class, 'store'])->name('applications.messages.store');
-    Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
-    Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
     Route::get('/company/verification/document/{verification}/{field}', [\App\Http\Controllers\Company\VerificationDocumentController::class, 'viewDocument'])->name('verification.document.view');
 });
 

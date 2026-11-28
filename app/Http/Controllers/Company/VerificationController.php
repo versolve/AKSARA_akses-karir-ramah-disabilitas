@@ -407,6 +407,6 @@ class VerificationController extends Controller
             return redirect()->route('company.verification.show')->with('status', 'Draft profil dan berkas verifikasi berhasil disimpan! Anda dapat melengkapinya kapan saja.');
         }
 
-        return redirect()->route('company.verification.show')->with('status', 'Berkas pendaftaran verifikasi berhasil dikirim. Tim Profabel akan meninjau dokumen Anda.');
+        return redirect()->route('company.verification.show')->with('status', 'Berkas pendaftaran verifikasi berhasil dikirim. Tim Prosera akan meninjau dokumen Anda.');
     }
 }

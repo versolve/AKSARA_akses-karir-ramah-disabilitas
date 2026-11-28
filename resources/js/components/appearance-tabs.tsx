@@ -39,7 +39,7 @@ export default function AppearanceToggleTab({
             label: 'Otomatis (Sistem)',
             desc: 'Menyesuaikan otomatis dengan setelan tema sistem operasi perangkat Anda.',
             iconBg: 'bg-[#EBF5FA] dark:bg-blue-950/60',
-            iconColor: 'text-[#007F96] dark:text-[#38BDF8]',
+            iconColor: 'text-[#123B5D] dark:text-[#38BDF8]',
         },
     ];
 
@@ -56,7 +56,7 @@ export default function AppearanceToggleTab({
                             onClick={() => updateAppearance(value)}
                             className={`relative flex flex-col justify-between rounded-2xl border p-5 text-left transition-all ${
                                 isSelected
-                                    ? 'border-[#007F96] bg-[#F0F8FC] shadow-sm ring-2 ring-[#007F96]/20 dark:border-[#38BDF8] dark:bg-[#0D2352] dark:ring-[#38BDF8]/20'
+                                    ? 'border-[#123B5D] bg-[#F0F8FC] shadow-sm ring-2 ring-[#123B5D]/20 dark:border-[#38BDF8] dark:bg-[#0D2352] dark:ring-[#38BDF8]/20'
                                     : 'border-[#E2E8F0] bg-white hover:border-slate-300 hover:bg-slate-50/60 dark:border-white/10 dark:bg-[#0B1736] dark:hover:border-slate-700 dark:hover:bg-[#0F1E42]'
                             }`}
                         >
@@ -68,7 +68,7 @@ export default function AppearanceToggleTab({
                                         <Icon className={`h-5 w-5 ${iconColor}`} />
                                     </div>
                                     {isSelected && (
-                                        <span className="flex items-center gap-1 text-xs font-bold text-[#007F96] dark:text-[#38BDF8]">
+                                        <span className="flex items-center gap-1 text-xs font-bold text-[#123B5D] dark:text-[#38BDF8]">
                                             <CheckCircle2 className="h-4 w-4" />
                                             <span>Aktif</span>
                                         </span>

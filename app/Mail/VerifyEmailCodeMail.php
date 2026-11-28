@@ -26,8 +26,8 @@ class VerifyEmailCodeMail extends Mailable
         $subject = \App\Models\EmailAutomation::getSubject('verify_email', [
             'code' => $this->code,
             'user_name' => $this->user->name,
-            'app_name' => config('app.name', 'Profabel'),
-        ], 'Kode Verifikasi Akun Profabel: ' . $this->code);
+            'app_name' => config('app.name', 'Prosera'),
+        ], 'Kode Verifikasi Akun Prosera: ' . $this->code);
 
         return new Envelope(
             subject: $subject,

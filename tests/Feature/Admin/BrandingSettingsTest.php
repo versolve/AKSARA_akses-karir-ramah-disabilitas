@@ -79,6 +79,6 @@ class BrandingSettingsTest extends TestCase
         $reset = json_decode(File::get($this->settingsPath), true);
         $this->assertSame('/images/logos/logo_biru.svg', $reset['logo_light_url']);
         $this->assertSame('/images/logos/logo_putih.svg', $reset['logo_dark_url']);
-        $this->assertSame('/images/logos/logo_profabel.svg', $reset['favicon_url']);
+        $this->assertSame('/images/logos/logo_prosera.svg', $reset['favicon_url']);
     }
 }

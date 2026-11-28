@@ -4,7 +4,6 @@ use App\Http\Middleware\CheckUserRole;
 use App\Http\Middleware\EnsureRoleRedirect;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
-use App\Http\Middleware\SetTeamUrlDefaults;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -32,7 +31,6 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
-            SetTeamUrlDefaults::class,
             \App\Http\Middleware\EnsureUserIsVerified::class,
         ]);
     })
@@ -40,4 +38,32 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $exception, Request $request) {
+            $status = $response->getStatusCode();
+
+            if (! $request->is('api/*') && ! $request->wantsJson()) {
+                if (in_array($status, [403, 404, 503], true) || ($status === 500 && ! app()->environment(['local', 'testing']))) {
+                    $defaultMessage = match ($status) {
+                        403 => 'Maaf, akun Anda tidak memiliki izin untuk mengakses halaman atau sumber daya ini.',
+                        404 => 'Halaman atau data yang Anda cari tidak ditemukan atau sudah dipindahkan.',
+                        503 => 'Platform Prosera sedang menjalani pemeliharaan berkala. Silakan coba beberapa saat lagi.',
+                        default => 'Terjadi gangguan pada server kami. Tim Prosera sedang menanganinya.',
+                    };
+
+                    return \Inertia\Inertia::render('errors/error', [
+                        'status' => $status,
+                        'message' => $defaultMessage,
+                    ])->toResponse($request)->setStatusCode($status);
+                }
+
+                if ($status === 419) {
+                    return back()->with([
+                        'error' => 'Sesi halaman telah berakhir. Silakan muat ulang dan coba kembali.',
+                    ]);
+                }
+            }
+
+            return $response;
+        });
     })->create();

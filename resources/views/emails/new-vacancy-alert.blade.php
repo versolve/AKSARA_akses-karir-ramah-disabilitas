@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lowongan Baru Tersedia - Profabel</title>
+    <title>Lowongan Baru Tersedia - Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -156,7 +156,7 @@
                 <span class="badge">LOWONGAN BARU</span>
                 <div style="font-weight: 700; font-size: 15px; margin-top: 4px;">Peluang Karir Inklusif Baru Menanti Anda!</div>
                 <div style="font-size: 13px; margin-top: 4px; opacity: 0.95;">
-                    Mitra perusahaan kami baru saja mempublikasikan lowongan kerja inklusif yang ramah disabilitas di Profabel.
+                    Mitra perusahaan kami baru saja mempublikasikan lowongan kerja inklusif yang ramah disabilitas di Prosera.
                 </div>
             </div>
 
@@ -187,7 +187,7 @@
             </div>
 
             <p style="font-size: 12px; color: #94A3B8; text-align: center; margin-top: 20px;">
-                Anda menerima email ini sebagai bagian dari buletin lowongan pekerjaan Profabel.
+                Anda menerima email ini sebagai bagian dari buletin lowongan pekerjaan Prosera.
             </p>
         </div>
 

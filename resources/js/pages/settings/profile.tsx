@@ -1,6 +1,7 @@
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import InputError from '@/components/input-error';
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,7 +27,7 @@ export default function Profile({
 
     return (
         <div className="space-y-6">
-            <Head title="Profil Akun - Pengaturan Profabel" />
+            <Head title="Profil Akun - Pengaturan Prosera" />
 
             {/* Kartu Informasi Akun */}
             <div className="space-y-6 rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-xs sm:p-8 dark:border-white/10 dark:bg-[#071336]">
@@ -35,7 +36,7 @@ export default function Profile({
                         Informasi Identitas & Akun
                     </h2>
                     <p className="mt-1 text-xs text-[#64748B] sm:text-sm dark:text-slate-400">
-                        Perbarui nama lengkap dan alamat email yang terhubung dengan akun Profabel Anda.
+                        Perbarui nama lengkap dan alamat email yang terhubung dengan akun Prosera Anda.
                     </p>
                 </div>
 
@@ -53,8 +54,9 @@ export default function Profile({
                     }}
                     className="space-y-5"
                 >
-                    {({ processing, errors }) => (
+                    {({ processing, errors, isDirty }) => (
                         <>
+                            <UnsavedChangesGuard isDirty={isDirty} isSubmitting={processing} />
                             {/* Input Nama Lengkap */}
                             <div className="space-y-1.5">
                                 <Label
@@ -72,7 +74,7 @@ export default function Profile({
                                         required
                                         autoComplete="name"
                                         placeholder="Nama lengkap Anda"
-                                        className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pr-3.5 pl-10 text-xs text-[#102B4B] transition outline-none placeholder:text-slate-400 focus:border-[#007F96] focus:bg-white focus:ring-2 focus:ring-[#007F96]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
+                                        className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pr-3.5 pl-10 text-xs text-[#102B4B] transition outline-none placeholder:text-slate-400 focus:border-[#123B5D] focus:bg-white focus:ring-2 focus:ring-[#123B5D]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
                                     />
                                 </div>
                                 <InputError
@@ -99,7 +101,7 @@ export default function Profile({
                                         required
                                         autoComplete="username"
                                         placeholder="nama@email.com"
-                                        className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pr-3.5 pl-10 text-xs text-[#102B4B] transition outline-none placeholder:text-slate-400 focus:border-[#007F96] focus:bg-white focus:ring-2 focus:ring-[#007F96]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
+                                        className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pr-3.5 pl-10 text-xs text-[#102B4B] transition outline-none placeholder:text-slate-400 focus:border-[#123B5D] focus:bg-white focus:ring-2 focus:ring-[#123B5D]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
                                     />
                                 </div>
                                 <InputError
@@ -157,7 +159,7 @@ export default function Profile({
             {isPelamar && (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-xs dark:border-white/10 dark:bg-[#071336]">
                     <div className="flex items-start gap-3.5">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EBF5FA] text-[#007F96] dark:bg-sky-950/40 dark:text-sky-400">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EBF5FA] text-[#123B5D] dark:bg-sky-950/40 dark:text-sky-400">
                             <Accessibility className="h-5 w-5" />
                         </div>
                         <div>
@@ -171,9 +173,9 @@ export default function Profile({
                     </div>
                     <Link
                         href="/app/profile/edit"
-                        className="inline-flex shrink-0 min-h-[40px] items-center justify-center rounded-xl border border-[#007F96] px-5 py-2 text-xs font-bold text-[#007F96] transition hover:bg-[#007F96] hover:text-white dark:border-sky-400 dark:text-sky-400 dark:hover:bg-sky-500 dark:hover:text-white"
+                        className="inline-flex shrink-0 min-h-[40px] items-center justify-center rounded-xl border border-[#123B5D] px-5 py-2 text-xs font-bold text-[#123B5D] transition hover:bg-[#123B5D] hover:text-white dark:border-sky-400 dark:text-sky-400 dark:hover:bg-sky-500 dark:hover:text-white"
                     >
-                        Kelola di Profil Saya →
+                        Kelola di Profil Saya
                     </Link>
                 </div>
             )}

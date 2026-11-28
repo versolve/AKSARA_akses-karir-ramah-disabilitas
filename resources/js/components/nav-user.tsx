@@ -18,7 +18,6 @@ import { useIsMobile } from '@/hooks/use-mobile';
 export function NavUser() {
     const page = usePage();
     const auth = (page.props as any).auth;
-    const currentTeam = (page.props as any).currentTeam;
     const { state } = useSidebar();
     const isMobile = useIsMobile();
 
@@ -51,7 +50,7 @@ export function NavUser() {
                             className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
                             data-test="sidebar-menu-button"
                         >
-                            <UserInfo user={auth.user} team={currentTeam} />
+                            <UserInfo user={auth.user} />
                             <ChevronsUpDown className="ml-auto size-4" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>

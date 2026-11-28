@@ -1,4 +1,5 @@
-import { useState, useRef, type ReactElement, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ChangeEvent, type FormEvent } from 'react';
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import CompanyLayout from '@/layouts/company-layout';
 import { Head, router } from '@inertiajs/react';
 import {
@@ -177,6 +178,7 @@ export default function CompanyVerificationPage({
 }: Props): ReactElement {
     const [currentStep, setCurrentStep] = useState<number>(1);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [savedRevision, setSavedRevision] = useState(0);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -408,6 +410,10 @@ export default function CompanyVerificationPage({
     };
 
     const handleSave = (saveMode: 'draft' | 'submit') => {
+        void submitVerification(saveMode);
+    };
+
+    const submitVerification = (saveMode: 'draft' | 'submit'): Promise<boolean> => {
         setErrorMessage(null);
         setSuccessMessage(null);
 
@@ -415,27 +421,27 @@ export default function CompanyVerificationPage({
             if (!isStep1Complete()) {
                 setErrorMessage('Profil Perusahaan belum lengkap. Mohon lengkapi seluruh kolom bertanda bintang di Langkah 1.');
                 setCurrentStep(1);
-                return;
+                return Promise.resolve(false);
             }
             if (!isStep2Complete()) {
                 setErrorMessage('Dokumen Legalitas Usaha belum lengkap. Mohon lengkapi nomor dan berkas wajib di Langkah 2.');
                 setCurrentStep(2);
-                return;
+                return Promise.resolve(false);
             }
             if (!isStep3Complete()) {
                 setErrorMessage('Data PIC / Penanggung Jawab belum lengkap. Mohon lengkapi identitas dan surat kuasa jika ada di Langkah 3.');
                 setCurrentStep(3);
-                return;
+                return Promise.resolve(false);
             }
             if (!isStep4Complete()) {
                 setErrorMessage('Fasilitas Aksesibilitas belum lengkap. Pilih minimal 1 fasilitas dan lampirkan foto buktinya di Langkah 4.');
                 setCurrentStep(4);
-                return;
+                return Promise.resolve(false);
             }
             if (!agreementChecked) {
                 setErrorMessage('Anda harus mencentang pernyataan keabsahan dokumen sebelum mengirim verifikasi.');
                 setCurrentStep(5);
-                return;
+                return Promise.resolve(false);
             }
         }
 
@@ -500,24 +506,76 @@ export default function CompanyVerificationPage({
             }
         });
 
-        router.post('/company/verification', formData, {
-            forceFormData: true,
-            preserveScroll: true,
-            onSuccess: () => {
-                setIsSubmitting(false);
-                if (saveMode === 'draft') {
-                    setSuccessMessage('Draft profil dan berkas verifikasi berhasil disimpan! Anda dapat melanjutkannya kapan saja.');
-                }
-            },
-            onError: (errors) => {
-                setIsSubmitting(false);
-                const firstKey = Object.keys(errors)[0];
-                if (firstKey) {
-                    setErrorMessage(errors[firstKey]);
-                }
-            },
+        return new Promise<boolean>((resolve) => {
+            router.post('/company/verification', formData, {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => {
+                    setIsSubmitting(false);
+                    setSavedRevision((prev) => prev + 1);
+                    if (saveMode === 'draft') {
+                        setSuccessMessage('Draft profil dan berkas verifikasi berhasil disimpan! Anda dapat melanjutkannya kapan saja.');
+                    }
+                    resolve(true);
+                },
+                onError: (errors) => {
+                    setIsSubmitting(false);
+                    const firstKey = Object.keys(errors)[0];
+                    if (firstKey) {
+                        setErrorMessage(errors[firstKey]);
+                    }
+                    resolve(false);
+                },
+                onCancel: () => {
+                    setIsSubmitting(false);
+                    resolve(false);
+                },
+            });
         });
     };
+
+    const currentSnapshot = JSON.stringify({
+        companyName,
+        industry,
+        companyType,
+        companySize,
+        website,
+        address,
+        description,
+        hasLogoFile: Boolean(logoFile),
+        businessType,
+        nibNumber,
+        hasNibFile: Boolean(nibFile),
+        npwpNumber,
+        hasNpwpFile: Boolean(npwpFile),
+        hasAktaFile: Boolean(aktaFile),
+        hasOperationalLicenseFile: Boolean(operationalLicenseFile),
+        hasOwnerKtpFile: Boolean(ownerKtpFile),
+        hasOwnerNpwpFile: Boolean(ownerNpwpFile),
+        hasBusinessPhoto1: Boolean(businessPhoto1),
+        hasBusinessPhoto2: Boolean(businessPhoto2),
+        businessLocationUrl,
+        picName,
+        picPosition,
+        picEmail,
+        picPhone,
+        hasPicIdCardFile: Boolean(picIdCardFile),
+        hasPicAuthLetterFile: Boolean(picAuthLetterFile),
+        facilities,
+        facilityProofs: facilityProofList.map((fp) => ({
+            key: fp.facility_key,
+            caption: fp.caption,
+            hasFile: Boolean(fp.file),
+        })),
+        agreementChecked,
+    });
+    const [savedSnapshot, setSavedSnapshot] = useState<string>(currentSnapshot);
+    useEffect(() => {
+        if (savedRevision > 0) {
+            setSavedSnapshot(currentSnapshot);
+        }
+    }, [savedRevision]);
+    const isDirty = currentSnapshot !== savedSnapshot;
 
     const status = company.verification_status || (company.is_approved ? 'verified' : 'unsubmitted');
     const isVerified = company.is_approved || status === 'verified';
@@ -532,7 +590,13 @@ export default function CompanyVerificationPage({
 
     return (
         <CompanyLayout>
-            <Head title="Verifikasi Akun Perusahaan - Profabel" />
+            <UnsavedChangesGuard
+                isDirty={isDirty}
+                isSubmitting={isSubmitting}
+                saveLabel="Simpan Draft & Lanjutkan"
+                onSave={() => submitVerification('draft')}
+            />
+            <Head title="Verifikasi Akun Perusahaan - Prosera" />
             <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
                 {/* Header */}
                 <div className="mb-8">
@@ -576,7 +640,8 @@ export default function CompanyVerificationPage({
                                 <div className="space-y-1">
                                     <div className="flex items-center gap-2">
                                         <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-xs">
-                                            ⚠️ Peringatan: Akun Belum Terverifikasi
+                                            <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                            <span>Peringatan: Akun Belum Terverifikasi</span>
                                         </span>
                                         <span className="text-[11px] font-extrabold text-rose-700 dark:text-rose-400">
                                             (Publikasi Lowongan Dibatasi)
@@ -618,7 +683,7 @@ export default function CompanyVerificationPage({
                                         Perusahaan Anda Telah Resmi Terverifikasi!
                                     </h3>
                                     <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-                                        Akun {company.company_name} telah memenuhi standar legalitas dan aksesibilitas inklusif Profabel. Semua fitur publikasi lowongan dan rekrutmen aktif sepenuhnya.
+                                        Akun {company.company_name} telah memenuhi standar legalitas dan aksesibilitas inklusif Prosera. Semua fitur publikasi lowongan dan rekrutmen aktif sepenuhnya.
                                     </p>
 
                                     <div className="mt-4 flex flex-wrap gap-2.5">
@@ -635,8 +700,8 @@ export default function CompanyVerificationPage({
                                             </span>
                                         )}
                                         {company.badge_inclusive_remote && (
-                                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-purple-100 dark:bg-purple-900/40 border border-purple-300 dark:border-purple-700/50 px-3 py-1.5 text-xs font-bold text-purple-800 dark:text-purple-300">
-                                                <Building2 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#E0F9FB] dark:bg-cyan-950/50 border border-cyan-300 dark:border-cyan-700/50 px-3 py-1.5 text-xs font-bold text-[#023D87] dark:text-cyan-300">
+                                                <Building2 className="h-4 w-4 text-[#008899] dark:text-cyan-400" />
                                                 Inclusive Remote Workplace
                                             </span>
                                         )}
@@ -765,7 +830,7 @@ export default function CompanyVerificationPage({
                                             {step.title}
                                         </p>
                                         <p
-                                            className={`text-[11px] font-semibold truncate ${
+                                            className={`inline-flex items-center gap-1 text-[11px] font-semibold truncate ${
                                                 isActive
                                                     ? 'text-blue-600 dark:text-blue-400'
                                                     : isDone
@@ -773,7 +838,19 @@ export default function CompanyVerificationPage({
                                                     : 'text-amber-700 dark:text-amber-400'
                                             }`}
                                         >
-                                            {isDone ? '✓ Lengkap' : isActive ? 'Sedang Diisi' : '⚠️ Belum Lengkap'}
+                                            {isDone ? (
+                                                <>
+                                                    <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                    <span>Lengkap</span>
+                                                </>
+                                            ) : isActive ? (
+                                                <span>Sedang Diisi</span>
+                                            ) : (
+                                                <>
+                                                    <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                    <span>Belum Lengkap</span>
+                                                </>
+                                            )}
                                         </p>
                                     </div>
                                 </button>
@@ -947,12 +1024,15 @@ export default function CompanyVerificationPage({
                                             </option>
                                         ))}
                                     </select>
-                                    <p className="text-[11px] text-slate-400">
-                                        {isCorporate
-                                            ? 'ℹ️ Berbadan hukum resmi (otomatis terkunci ke verifikasi NIB/NPWP Badan di Langkah 2).'
-                                            : companyType === 'UMKM / Usaha Perorangan'
-                                            ? 'ℹ️ Usaha perorangan (otomatis diarahkan ke verifikasi UMKM di Langkah 2).'
-                                            : 'ℹ️ Dapat memilih jalur badan usaha atau UMKM di Langkah 2.'}
+                                    <p className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                                        <Info className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+                                        <span>
+                                            {isCorporate
+                                                ? 'Berbadan hukum resmi (otomatis terkunci ke verifikasi NIB/NPWP Badan di Langkah 2).'
+                                                : companyType === 'UMKM / Usaha Perorangan'
+                                                ? 'Usaha perorangan (otomatis diarahkan ke verifikasi UMKM di Langkah 2).'
+                                                : 'Dapat memilih jalur badan usaha atau UMKM di Langkah 2.'}
+                                        </span>
                                     </p>
                                 </div>
 
@@ -1804,7 +1884,7 @@ export default function CompanyVerificationPage({
                             {/* Kategori C: Akomodasi Inklusif */}
                             <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-white/10">
                                 <h3 className="text-sm font-extrabold text-[#102B4B] dark:text-white flex items-center gap-2">
-                                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/50 text-purple-700 text-xs font-bold">C</span>
+                                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#E0F9FB] dark:bg-cyan-950/50 text-[#023D87] dark:text-cyan-300 text-xs font-bold">C</span>
                                     Akomodasi Kerja Inklusif & Kebijakan Remote
                                 </h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1816,7 +1896,7 @@ export default function CompanyVerificationPage({
                                                 key={f.key}
                                                 className={`rounded-2xl border-2 transition p-4 space-y-3.5 ${
                                                     isChecked
-                                                        ? 'border-purple-500 bg-purple-50/25 dark:bg-purple-950/20 shadow-xs'
+                                                        ? 'border-cyan-600 bg-cyan-50/30 dark:bg-cyan-950/20 shadow-xs'
                                                         : 'border-slate-200 dark:border-white/10 hover:border-slate-300 bg-white dark:bg-[#071336]'
                                                 }`}
                                             >
@@ -1826,7 +1906,7 @@ export default function CompanyVerificationPage({
                                                         type="checkbox"
                                                         checked={isChecked}
                                                         onChange={() => toggleFacility(f.key, f.name, f.category)}
-                                                        className="mt-1 h-4 w-4 rounded text-purple-600 focus:ring-purple-600"
+                                                        className="mt-1 h-4 w-4 rounded text-cyan-600 focus:ring-cyan-600"
                                                     />
                                                     <div className="flex-1">
                                                         <div className="flex items-center justify-between gap-2">
@@ -1834,7 +1914,7 @@ export default function CompanyVerificationPage({
                                                                 {f.name}
                                                             </p>
                                                             {isChecked && (
-                                                                <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/40 px-2 py-0.5 rounded-md shrink-0">
+                                                                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#023D87] dark:text-cyan-300 bg-[#E0F9FB] dark:bg-cyan-950/50 px-2 py-0.5 rounded-md shrink-0">
                                                                     Aktif
                                                                 </span>
                                                             )}
@@ -1847,7 +1927,7 @@ export default function CompanyVerificationPage({
 
                                                 {/* In-Card Upload & Preview */}
                                                 {isChecked && (
-                                                    <div className="pt-3 border-t border-purple-100 dark:border-purple-900/40 space-y-3">
+                                                    <div className="pt-3 border-t border-cyan-100 dark:border-cyan-900/40 space-y-3">
                                                         {proofItem?.photo_url ? (
                                                             <div className="flex items-center gap-3 bg-white dark:bg-[#050E2E] p-2.5 rounded-xl border border-slate-200 dark:border-white/10">
                                                                 <img
@@ -1861,7 +1941,7 @@ export default function CompanyVerificationPage({
                                                                         <span>{proofItem.file ? 'Foto Baru Dipilih' : 'Foto Tersimpan di Draft'}</span>
                                                                     </div>
                                                                     <div className="mt-1 flex items-center gap-2">
-                                                                        <label className="text-[11px] font-bold text-purple-600 hover:underline cursor-pointer">
+                                                                        <label className="text-[11px] font-bold text-[#008899] dark:text-cyan-300 hover:underline cursor-pointer">
                                                                             Ganti Foto
                                                                             <input
                                                                                 type="file"
@@ -1890,7 +1970,7 @@ export default function CompanyVerificationPage({
                                                                     type="file"
                                                                     accept=".jpg,.jpeg,.png"
                                                                     onChange={(e) => handleFacilityFileChange(f.key, e.target.files?.[0] || null)}
-                                                                    className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-purple-100 file:text-purple-800 hover:file:bg-purple-200 dark:file:bg-purple-950/60 dark:file:text-purple-300"
+                                                                    className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#E0F9FB] file:text-[#023D87] hover:file:bg-cyan-100 dark:file:bg-cyan-950/60 dark:file:text-cyan-300"
                                                                 />
                                                                 <p className="text-[10px] text-slate-400">Format JPG atau PNG, Maks. 5 MB.</p>
                                                             </div>
@@ -1959,7 +2039,7 @@ export default function CompanyVerificationPage({
                                         5. Ringkasan & Konfirmasi Pengiriman Verifikasi
                                     </h2>
                                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                        Periksa status kelengkapan data sebelum mengirim permohonan verifikasi ke tim Profabel.
+                                        Periksa status kelengkapan data sebelum mengirim permohonan verifikasi ke tim Prosera.
                                     </p>
                                 </div>
                                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-white/5 px-3 py-1 rounded-full">
@@ -2124,7 +2204,7 @@ export default function CompanyVerificationPage({
                                             Pernyataan Keabsahan Dokumen & Kepatuhan Inklusif
                                         </p>
                                         <p>
-                                            Dengan ini saya menyatakan bahwa seluruh profil, dokumen legalitas, dan foto fasilitas kerja yang diunggah adalah asli, sah, dan sesuai kondisi nyata perusahaan. Saya memahami bahwa data ini akan diverifikasi oleh tim Profabel dan informasi palsu dapat membatalkan verifikasi akun.
+                                            Dengan ini saya menyatakan bahwa seluruh profil, dokumen legalitas, dan foto fasilitas kerja yang diunggah adalah asli, sah, dan sesuai kondisi nyata perusahaan. Saya memahami bahwa data ini akan diverifikasi oleh tim Prosera dan informasi palsu dapat membatalkan verifikasi akun.
                                         </p>
                                     </div>
                                 </label>

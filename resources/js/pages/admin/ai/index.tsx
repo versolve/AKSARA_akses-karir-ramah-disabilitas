@@ -304,7 +304,7 @@ const DEFAULT_CATALOG: CatalogModelItem[] = [
   },
   {
     id: 'rule-based-mock-v1',
-    name: 'Profabel Heuristic Mock Engine',
+    name: 'Prosera Heuristic Mock Engine',
     provider: 'mock',
     category: 'Offline Heuristic Engine',
     rpm: 300,
@@ -512,10 +512,10 @@ export default function AiManagementIndex({
     if (isUnlimited || max <= 0) {
       return (
         <div className="flex items-center gap-2 font-mono text-xs" title="Batas tidak dibatasi (Unlimited)">
-          <div className="w-12 h-1.5 rounded-full bg-indigo-100 overflow-hidden shrink-0">
-            <div className="h-full w-full rounded-full bg-indigo-400/70" />
+          <div className="w-12 h-1.5 rounded-full bg-sky-100 dark:bg-sky-950/60 overflow-hidden shrink-0">
+            <div className="h-full w-full rounded-full bg-[#1769E0]/70" />
           </div>
-          <span className="text-indigo-700 font-semibold text-[11px] whitespace-nowrap">
+          <span className="text-[#15527E] dark:text-sky-300 font-semibold text-[11px] whitespace-nowrap">
             {current > 0 ? `${formatCompact ? formatCompactNumber(current) : current} / ∞` : 'Unlimited'}
           </span>
         </div>
@@ -997,8 +997,8 @@ export default function AiManagementIndex({
     switch (provider) {
       case 'gemini':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-50 to-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EAF4FF] text-[#023D87] border border-blue-200/80 shadow-xs">
+            <Cpu className="w-3.5 h-3.5 text-[#1769E0]" />
             Google Gemini
           </span>
         );
@@ -1011,8 +1011,8 @@ export default function AiManagementIndex({
         );
       case 'anthropic':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200/80 shadow-xs">
-            <Bot className="w-3.5 h-3.5 text-violet-600" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E0F9FB] text-[#0F4C81] border border-cyan-200/80 shadow-xs">
+            <Bot className="w-3.5 h-3.5 text-[#008899]" />
             Anthropic Claude
           </span>
         );
@@ -1068,7 +1068,7 @@ export default function AiManagementIndex({
 
   return (
     <AdminLayout title="AI API Management">
-      <Head title="AI API Management - Admin Profabel" />
+      <Head title="AI API Management - Admin Prosera" />
 
       {/* Outer wrapper with comfortable breathing padding away from sidebar */}
       <div className="min-h-screen bg-[#F8FBFE] dark:bg-[#020B3C] px-4 py-8 sm:px-6 lg:px-8 xl:px-10">
@@ -1089,8 +1089,8 @@ export default function AiManagementIndex({
 
           {/* Security Toast */}
           {securityToast && (
-            <div className="flex items-center gap-3 p-3.5 bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl text-xs font-semibold shadow-xs animate-in slide-in-from-top-2">
-              <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
+            <div className="flex items-center gap-3 p-3.5 bg-[#EAF4FF] border border-blue-200 text-[#023D87] rounded-xl text-xs font-semibold shadow-xs animate-in slide-in-from-top-2">
+              <ShieldCheck className="w-4 h-4 text-[#1769E0] shrink-0" />
               <span>{securityToast}</span>
             </div>
           )}
@@ -1205,7 +1205,7 @@ export default function AiManagementIndex({
                     <span>panggilan hari ini</span>
                   </div>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#1769E0] flex items-center justify-center shrink-0">
                   <TrendingUp className="w-5 h-5" />
                 </div>
               </div>
@@ -1355,7 +1355,7 @@ export default function AiManagementIndex({
           {activeTab === 'providers' && (
             <div className="space-y-4">
               {/* Quick Status Routing Mode Banner */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-blue-50/70 via-indigo-50/40 to-white dark:from-[#0B1E48] dark:via-[#071336] dark:to-[#071336] border border-blue-100 dark:border-white/10 shadow-2xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#F4F8FC] dark:bg-[#0B1E48] border border-blue-100 dark:border-white/10 shadow-2xs">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-[#1769E0] text-white shrink-0 shadow-2xs">
                     <Sliders className="w-5 h-5" />
@@ -1499,7 +1499,7 @@ export default function AiManagementIndex({
                                   <span
                                     className={`font-mono px-2 py-0.5 rounded text-xs transition ${
                                       revealedKeys[cfg.id]
-                                        ? 'text-indigo-700 font-semibold bg-indigo-50 border border-indigo-200 select-all'
+                                        ? 'text-[#023D87] font-semibold bg-[#EAF4FF] border border-blue-200 select-all'
                                         : 'text-slate-700 bg-slate-100'
                                     }`}
                                   >
@@ -1523,7 +1523,7 @@ export default function AiManagementIndex({
                                         }}
                                         className={`p-1 rounded-md transition ${
                                           revealedKeys[cfg.id]
-                                            ? 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100'
+                                            ? 'text-[#1769E0] bg-blue-50 hover:bg-blue-100'
                                             : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
                                         }`}
                                         title={
@@ -2005,7 +2005,7 @@ export default function AiManagementIndex({
                         />
                         <h4 className="font-bold text-sm text-[#102B4B]">3. Mode Rotasi Semua API (Pool Gabungan)</h4>
                       </div>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-700">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#EAF4FF] text-[#023D87]">
                         Multi-Provider Pool
                       </span>
                     </div>
@@ -2043,12 +2043,12 @@ export default function AiManagementIndex({
                         <h4 className="font-bold text-sm text-emerald-900">4. Smart Adaptive Failover</h4>
                       </div>
                       <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                        <Sparkles className="w-3 h-3" /> Rekomendasi Terbaik
+                        <ShieldCheck className="w-3 h-3" /> Direkomendasikan
                       </span>
                     </div>
 
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Sistem selalu menggunakan <strong>Model Utama Terbaik</strong> untuk akurasi optimal. Rotasi HANYA terjadi secara adaptif ketika sistem mendeteksi error HTTP 429 (Rate Limit), kuota harian habis, atau latensi tinggi.
+                      Sistem selalu menggunakan <strong>Model Utama</strong>. Rotasi HANYA terjadi secara adaptif ketika sistem mendeteksi error HTTP 429 (Rate Limit), kuota harian habis, atau latensi tinggi.
                     </p>
 
                     <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
@@ -2165,7 +2165,7 @@ export default function AiManagementIndex({
                       <span>Zero-Downtime Fallback Safety Guard</span>
                     </h4>
                     <p className="text-xs text-slate-500 leading-relaxed">
-                      Jika seluruh API eksternal (Google/OpenAI) kehabisan kuota atau server provider sedang *down*, sistem dapat mengaktifkan algoritma pencocokan Mock Heuristic lokal Profabel secara otomatis agar pelamar tidak melihat error 500.
+                      Jika seluruh API eksternal (Google/OpenAI) kehabisan kuota atau server provider sedang *down*, sistem dapat mengaktifkan algoritma pencocokan Mock Heuristic lokal Prosera secara otomatis agar pelamar tidak melihat error 500.
                     </p>
                   </div>
 
@@ -2388,7 +2388,7 @@ export default function AiManagementIndex({
                   </h3>
                 </div>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Profabel mengimplementasikan fitur <strong>1 API Key Menaungi Banyak Model</strong>:
+                  Prosera mengimplementasikan fitur <strong>1 API Key Menaungi Banyak Model</strong>:
                 </p>
                 <ul className="text-xs text-slate-600 space-y-2.5 list-disc list-inside bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
                   <li>
@@ -2478,7 +2478,7 @@ export default function AiManagementIndex({
 
             {/* 2. API Key Section with Live Sync Detect Button */}
             {formData.provider !== 'mock' && (
-              <div className="space-y-2 bg-gradient-to-r from-blue-50/50 to-indigo-50/30 p-4 rounded-xl border border-blue-100">
+              <div className="space-y-2 bg-[#F4F8FC] p-4 rounded-xl border border-blue-100">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="cfg_api_key" className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
                     <Key className="w-3.5 h-3.5 text-[#1769E0]" />
@@ -2525,7 +2525,7 @@ export default function AiManagementIndex({
                     {isFetchingModels ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                      <Sparkles className="w-4 h-4 text-indigo-600" />
+                      <RefreshCw className="w-4 h-4 text-[#1769E0]" />
                     )}
                     <span>Deteksi Model Live Sync</span>
                   </Button>

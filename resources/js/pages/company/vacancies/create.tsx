@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import CompanyLayout from '@/layouts/company-layout';
 import { Head, Link, useForm, router } from '@inertiajs/react';
 import {
@@ -27,6 +28,7 @@ import {
     ShieldAlert,
     ShieldCheck,
     Sparkles,
+    Star,
     Trash2,
     User,
     Users,
@@ -225,8 +227,9 @@ export default function VacancyCreate({ company }: Props): ReactElement {
     const [visitedSteps, setVisitedSteps] = useState<number[]>([1]);
     const [attemptedSubmit, setAttemptedSubmit] = useState<boolean>(false);
     const [bannerError, setBannerError] = useState<string | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, isDirty, setDefaults } = useForm({
         // Step 1: Informasi Umum (Dibuat kosong awal, tidak ada opsi otomatis terpilih)
         title: '',
         category: '',
@@ -406,6 +409,10 @@ export default function VacancyCreate({ company }: Props): ReactElement {
 
     // Form submit with automated redirection when mandatory fields are incomplete
     const handleSubmit = (finalStatus: 'active' | 'draft'): void => {
+        void submitVacancy(finalStatus);
+    };
+
+    const submitVacancy = (finalStatus: 'active' | 'draft'): Promise<boolean> => {
         if (finalStatus === 'active') {
             // Cek kelengkapan Tahap 1
             if (!isStep1Valid()) {
@@ -414,7 +421,7 @@ export default function VacancyCreate({ company }: Props): ReactElement {
                 setCurrentStep(1);
                 setBannerError('Informasi Umum belum lengkap. Harap lengkapi semua kolom wajib bertanda bintang (*).');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
+                return Promise.resolve(false);
             }
 
             // Cek kelengkapan Tahap 2
@@ -424,7 +431,7 @@ export default function VacancyCreate({ company }: Props): ReactElement {
                 setCurrentStep(2);
                 setBannerError('Deskripsi & Persyaratan belum lengkap. Harap isi Deskripsi Pekerjaan, minimal 1 Tanggung Jawab Utama, dan minimal 1 Persyaratan Kandidat.');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
+                return Promise.resolve(false);
             }
 
             // Cek kelengkapan Tahap 3 (opsi Lainnya)
@@ -434,7 +441,7 @@ export default function VacancyCreate({ company }: Props): ReactElement {
                 setCurrentStep(3);
                 setBannerError('Workplace Accessibility belum lengkap. Harap isi rincian box input untuk opsi Lainnya yang dipilih.');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
+                return Promise.resolve(false);
             }
 
             // Cek Jadwal Publikasi jika opsi Dijadwalkan dipilih
@@ -442,13 +449,13 @@ export default function VacancyCreate({ company }: Props): ReactElement {
                 if (!data.scheduled_at) {
                     setBannerError('Harap tentukan tanggal dan waktu jadwal publikasi lowongan.');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
-                    return;
+                    return Promise.resolve(false);
                 }
                 const scheduledDate = new Date(data.scheduled_at);
                 if (isNaN(scheduledDate.getTime()) || scheduledDate <= new Date()) {
                     setBannerError('Waktu jadwal publikasi harus lebih besar dari waktu saat ini.');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
-                    return;
+                    return Promise.resolve(false);
                 }
             }
         } else {
@@ -459,7 +466,7 @@ export default function VacancyCreate({ company }: Props): ReactElement {
                 setCurrentStep(1);
                 setBannerError('Harap isi Nama Lowongan untuk menyimpan lowongan sebagai draft.');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
+                return Promise.resolve(false);
             }
         }
 
@@ -488,7 +495,24 @@ export default function VacancyCreate({ company }: Props): ReactElement {
             accessibilities: accessibilitiesPayload,
         };
 
-        router.post('/company/vacancies', payload);
+        setIsSubmitting(true);
+        return new Promise<boolean>((resolve) => {
+            router.post('/company/vacancies', payload, {
+                onSuccess: () => {
+                    setDefaults();
+                    setIsSubmitting(false);
+                    resolve(true);
+                },
+                onError: () => {
+                    setIsSubmitting(false);
+                    resolve(false);
+                },
+                onCancel: () => {
+                    setIsSubmitting(false);
+                    resolve(false);
+                },
+            });
+        });
     };
 
     const formatRupiah = (val: string): string => {
@@ -500,7 +524,13 @@ export default function VacancyCreate({ company }: Props): ReactElement {
 
     return (
         <CompanyLayout>
-            <Head title="Tambah Lowongan Baru - Profabel" />
+            <UnsavedChangesGuard
+                isDirty={isDirty}
+                isSubmitting={isSubmitting || processing}
+                saveLabel="Simpan Draft & Lanjutkan"
+                onSave={() => submitVacancy('draft')}
+            />
+            <Head title="Tambah Lowongan Baru - Prosera" />
 
             <div className="mx-auto max-w-[1440px] px-4 pt-6 pb-16 sm:px-6 lg:px-8 space-y-8">
                 {/* Header with Back Arrow */}
@@ -530,14 +560,15 @@ export default function VacancyCreate({ company }: Props): ReactElement {
                         <div className="flex items-start sm:items-center gap-3">
                             <ShieldAlert className="h-5 w-5 text-rose-600 shrink-0 mt-0.5 sm:mt-0 animate-pulse" />
                             <p className="text-xs text-rose-900 dark:text-rose-200">
-                                <strong className="font-black text-rose-700 dark:text-rose-400 uppercase tracking-wide">⚠️ Akun Belum Terverifikasi:</strong> Anda tetap dapat membuat dan menyimpan lowongan sebagai draft. Lowongan hanya dapat dipublikasikan ke publik setelah verifikasi akun perusahaan disetujui tim Profabel.
+                                <strong className="font-black text-rose-700 dark:text-rose-400 uppercase tracking-wide">Akun Belum Terverifikasi:</strong> Anda tetap dapat membuat dan menyimpan lowongan sebagai draft. Lowongan hanya dapat dipublikasikan ke publik setelah verifikasi akun perusahaan disetujui tim Prosera.
                             </p>
                         </div>
                         <Link
                             href="/company/verification"
-                            className="shrink-0 text-xs font-black text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-xl whitespace-nowrap self-end sm:self-auto shadow-xs"
+                            className="shrink-0 inline-flex items-center gap-1.5 text-xs font-black text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-xl whitespace-nowrap self-end sm:self-auto shadow-xs"
                         >
-                            Verifikasi Sekarang →
+                            <span>Verifikasi Sekarang</span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                     </div>
                 )}
@@ -1364,7 +1395,7 @@ export default function VacancyCreate({ company }: Props): ReactElement {
                                 {/* Section 1: Pengaturan Kerja (Work Arrangement) */}
                                 <div className="rounded-xl border border-slate-100 p-4">
                                     <div className="flex items-center gap-2 mb-3">
-                                        <Monitor className="h-4 w-4 text-[#8B5CF6]" />
+                                        <Monitor className="h-4 w-4 text-[#008899]" />
                                         <h3 className="text-xs font-bold text-[#102B4B]">
                                             Pengaturan Kerja (Work Arrangement)
                                         </h3>
@@ -1656,13 +1687,14 @@ export default function VacancyCreate({ company }: Props): ReactElement {
                                                 )}
                                                 {data.is_featured && (
                                                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/80 px-2 py-0.5 text-[11px] font-bold text-amber-700 shadow-2xs">
-                                                        ⭐ Lowongan Unggulan
+                                                        <Star className="h-3 w-3 fill-amber-500 text-amber-500 shrink-0" aria-hidden="true" />
+                                                        <span>Lowongan Unggulan</span>
                                                     </span>
                                                 )}
                                             </div>
                                             {data.publish_type === 'scheduled' ? (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
-                                                    <Clock className="h-3.5 w-3.5 text-indigo-600" />
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-blue-200 px-2.5 py-0.5 text-xs font-bold text-[#1769E0]">
+                                                    <Clock className="h-3.5 w-3.5 text-[#1769E0]" />
                                                     {data.scheduled_at
                                                         ? `Dijadwalkan: ${new Date(data.scheduled_at).toLocaleDateString('id-ID', {
                                                               day: 'numeric',

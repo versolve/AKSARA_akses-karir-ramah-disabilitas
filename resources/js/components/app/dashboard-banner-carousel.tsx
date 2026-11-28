@@ -38,8 +38,8 @@ export function DashboardBannerCarousel({
   // Banner default jika tidak ada banner aktif dari database
   const defaultBanner: DashboardBannerItem = {
     id: 0,
-    title: `Halo, ${userName || 'Sobat Profabel'}!`,
-    subtitle: 'Terus semangat dalam mencari peluang karier terbaik bersama Profabel. Setiap langkahmu berarti.',
+    title: `Halo, ${userName || 'Sobat Prosera'}!`,
+    subtitle: 'Terus semangat dalam mencari peluang karier terbaik bersama Prosera. Setiap langkahmu berarti.',
     type: 'interactive',
     image_url: null,
     link_url: null,
@@ -234,7 +234,7 @@ export function DashboardBannerCarousel({
                       </h1>
                       <p className="mt-1.5 text-xs leading-relaxed text-[#475569] sm:text-sm line-clamp-2">
                         {slide.subtitle ||
-                          'Terus semangat dalam mencari peluang karier terbaik bersama Profabel. Setiap langkahmu berarti.'}
+                          'Terus semangat dalam mencari peluang karier terbaik bersama Prosera. Setiap langkahmu berarti.'}
                       </p>
 
                       {/* Interactive Search Bar Form */}

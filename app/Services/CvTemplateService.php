@@ -116,7 +116,7 @@ class CvTemplateService
             ],
             'projects' => [
                 [
-                    'name' => 'Profabel Career Portal',
+                    'name' => 'Prosera Career Portal',
                     'period' => '2024',
                     'description' => 'Platform rekrutmen tenaga kerja ramah disabilitas pertama dengan fitur AI Job Matching dan ATS CV Reviewer real-time.',
                 ],

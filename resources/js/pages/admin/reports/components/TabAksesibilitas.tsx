@@ -222,7 +222,7 @@ export function TabAksesibilitas({ accessibility }: TabAksesibilitasProps): Reac
                         </div>
 
                         <div className="flex items-start gap-2.5">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[10px] font-bold text-violet-700">
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E0F9FB] text-[10px] font-bold text-[#023D87]">
                                 4
                             </span>
                             <div>

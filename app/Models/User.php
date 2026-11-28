@@ -2,12 +2,10 @@
 
 namespace App\Models;
 
-use App\Concerns\HasTeams;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -26,20 +24,15 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
- * @property int|null $current_team_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Team|null $currentTeam
- * @property-read Collection<int, Team> $ownedTeams
- * @property-read Collection<int, Membership> $teamMemberships
- * @property-read Collection<int, Team> $teams
  */
-#[Fillable(['name', 'email', 'avatar', 'password', 'current_team_id', 'role', 'is_verified', 'is_disabled', 'disabled_at', 'scheduled_deletion_at', 'verification_code', 'verification_code_expires_at'])]
+#[Fillable(['name', 'email', 'google_id', 'avatar', 'password', 'role', 'is_verified', 'is_disabled', 'disabled_at', 'scheduled_deletion_at', 'verification_code', 'verification_code_expires_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'verification_code'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasTeams, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
      * Get the attributes that should be cast.
@@ -87,14 +80,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         if (\App\Models\EmailAutomation::isActive('verify_email')) {
             try {
                 \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\VerifyEmailCodeMail($this, $code));
-                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi Akun Profabel', 'verify_email', $this->name);
+                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi Akun Prosera', 'verify_email', $this->name);
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error("Gagal mengirim email verifikasi ke {$this->email}: " . $e->getMessage());
-                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi Akun Profabel', 'verify_email', $this->name, 'failed', $e->getMessage());
+                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi Akun Prosera', 'verify_email', $this->name, 'failed', $e->getMessage());
             }
         }
 
-        \Illuminate\Support\Facades\Log::info("Kode Verifikasi Profabel untuk [{$this->email}]: {$code}");
+        \Illuminate\Support\Facades\Log::info("Kode Verifikasi Prosera untuk [{$this->email}]: {$code}");
     }
 
     /**
@@ -152,14 +145,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         if (\App\Models\EmailAutomation::isActive('two_factor')) {
             try {
                 \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\TwoFactorEmailCodeMail($this, $code));
-                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi 2 Langkah (2FA) Profabel', 'two_factor', $this->name);
+                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi 2 Langkah (2FA) Prosera', 'two_factor', $this->name);
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error("Gagal mengirim email 2FA ke {$this->email}: " . $e->getMessage());
-                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi 2 Langkah (2FA) Profabel', 'two_factor', $this->name, 'failed', $e->getMessage());
+                \App\Models\EmailLog::log($this->email, 'Kode Verifikasi 2 Langkah (2FA) Prosera', 'two_factor', $this->name, 'failed', $e->getMessage());
             }
         }
 
-        \Illuminate\Support\Facades\Log::info("Kode 2FA Profabel untuk [{$this->email}]: {$code}");
+        \Illuminate\Support\Facades\Log::info("Kode 2FA Prosera untuk [{$this->email}]: {$code}");
 
         return $code;
     }
@@ -232,6 +225,34 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'admin' => '/admin/dashboard',
             default => '/',
         };
+    }
+
+    /**
+     * Resolve intended URL safely after login/verification, discarding URLs scoped to a different role.
+     */
+    public function resolveIntendedUrl(\Illuminate\Http\Request $request, ?string $fallback = null): string
+    {
+        $defaultUrl = $fallback ?: $this->getDashboardRoute();
+        $intended = $request->session()->pull('url.intended');
+
+        if (! is_string($intended) || trim($intended) === '') {
+            return $defaultUrl;
+        }
+
+        $path = parse_url($intended, PHP_URL_PATH) ?: '/';
+        $rolePrefixMap = [
+            '/app' => 'pelamar',
+            '/company' => 'perusahaan',
+            '/admin' => 'admin',
+        ];
+
+        foreach ($rolePrefixMap as $prefix => $requiredRole) {
+            if (($path === $prefix || str_starts_with($path, $prefix . '/')) && $this->role !== $requiredRole) {
+                return $defaultUrl;
+            }
+        }
+
+        return $intended;
     }
 
     /**

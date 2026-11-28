@@ -5,6 +5,7 @@ import ManagePasskeys from '@/components/manage-passkeys';
 import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
 import ManageTwoFactor from '@/components/manage-two-factor';
 import PasswordInput from '@/components/password-input';
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/security';
@@ -23,7 +24,7 @@ export default function Security(props: Props) {
 
     return (
         <div className="space-y-6">
-            <Head title="Keamanan & Sandi - Pengaturan Profabel" />
+            <Head title="Keamanan & Sandi - Pengaturan Prosera" />
 
             {/* Kartu Perbarui Kata Sandi */}
             <div className="space-y-6 rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-xs sm:p-8 dark:border-white/10 dark:bg-[#071336]">
@@ -58,8 +59,9 @@ export default function Security(props: Props) {
                     }}
                     className="space-y-5"
                 >
-                    {({ errors, processing }) => (
+                    {({ errors, processing, isDirty }) => (
                         <>
+                            <UnsavedChangesGuard isDirty={isDirty} isSubmitting={processing} />
                             {/* Kata Sandi Saat Ini */}
                             <div className="space-y-1.5">
                                 <Label
@@ -74,7 +76,7 @@ export default function Security(props: Props) {
                                     name="current_password"
                                     autoComplete="current-password"
                                     placeholder="Masukkan kata sandi saat ini"
-                                    className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] transition placeholder:text-slate-400 focus:border-[#007F96] focus:bg-white focus:ring-2 focus:ring-[#007F96]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
+                                    className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] transition placeholder:text-slate-400 focus:border-[#123B5D] focus:bg-white focus:ring-2 focus:ring-[#123B5D]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
                                 />
                                 <InputError
                                     className="text-xs text-rose-600 dark:text-rose-400"
@@ -97,7 +99,7 @@ export default function Security(props: Props) {
                                     autoComplete="new-password"
                                     placeholder="Minimal 8 karakter"
                                     passwordrules={props.passwordRules}
-                                    className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] transition placeholder:text-slate-400 focus:border-[#007F96] focus:bg-white focus:ring-2 focus:ring-[#007F96]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
+                                    className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] transition placeholder:text-slate-400 focus:border-[#123B5D] focus:bg-white focus:ring-2 focus:ring-[#123B5D]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
                                 />
                                 <InputError
                                     className="text-xs text-rose-600 dark:text-rose-400"
@@ -119,7 +121,7 @@ export default function Security(props: Props) {
                                     autoComplete="new-password"
                                     placeholder="Ulangi kata sandi baru"
                                     passwordrules={props.passwordRules}
-                                    className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] transition placeholder:text-slate-400 focus:border-[#007F96] focus:bg-white focus:ring-2 focus:ring-[#007F96]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
+                                    className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] transition placeholder:text-slate-400 focus:border-[#123B5D] focus:bg-white focus:ring-2 focus:ring-[#123B5D]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
                                 />
                                 <InputError
                                     className="text-xs text-rose-600 dark:text-rose-400"
@@ -130,7 +132,7 @@ export default function Security(props: Props) {
                             {/* Tips Keamanan Sandi */}
                             <div className="rounded-2xl border border-[#D0E5F0] bg-[#F0F8FC] p-4 text-xs text-[#123B5D] dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-200">
                                 <div className="flex items-center gap-2 font-bold">
-                                    <ShieldCheck className="h-4 w-4 text-[#007F96] dark:text-[#38BDF8]" />
+                                    <ShieldCheck className="h-4 w-4 text-[#123B5D] dark:text-[#38BDF8]" />
                                     <span>Rekomendasi Kata Sandi Aman:</span>
                                 </div>
                                 <ul className="mt-2 space-y-1 pl-6 text-[#475569] dark:text-slate-300">

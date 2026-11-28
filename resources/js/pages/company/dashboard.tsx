@@ -387,7 +387,7 @@ export default function CompanyDashboard({
 
     return (
         <CompanyLayout>
-            <Head title="Dashboard Perusahaan - Profabel" />
+            <Head title="Dashboard Perusahaan - Prosera" />
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
                 {/* Header: Title & Centralized Time Filter (Calendar Range + Dropdown Presets) */}
@@ -468,7 +468,8 @@ export default function CompanyDashboard({
                                 <div className="space-y-1">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-xs">
-                                            ⚠️ Peringatan Wajib Verifikasi
+                                            <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                            <span>Peringatan Wajib Verifikasi</span>
                                         </span>
                                         {company.verification_status === 'pending' ? (
                                             <span className="text-[11px] font-extrabold text-amber-700 dark:text-amber-400">
@@ -493,7 +494,7 @@ export default function CompanyDashboard({
                                     </h2>
                                     <p className="text-xs text-rose-900/90 dark:text-rose-200 leading-relaxed max-w-3xl">
                                         {company.verification_status === 'pending'
-                                            ? 'Pengajuan berkas legalitas dan fasilitas kerja inklusif sedang ditinjau tim Profabel (estimasi 1x24 jam kerja). Anda tetap dapat membuat draft lowongan.'
+                                            ? 'Pengajuan berkas legalitas dan fasilitas kerja inklusif sedang ditinjau tim Prosera (estimasi 1x24 jam kerja). Anda tetap dapat membuat draft lowongan.'
                                             : company.verification_status === 'needs_revision'
                                             ? 'Tim verifikator memberikan catatan revisi pada berkas Anda. Segera perbaiki dokumen agar akun dapat disetujui dan lowongan bisa aktif.'
                                             : 'Sebelum akun diverifikasi resmi, lowongan kerja yang Anda buat hanya akan berstatus DRAFT dan tersembunyi dari para pencari kerja. Lengkapi berkas legalitas dan fasilitas sekarang juga (bisa disimpan bertahap sebagai Draft).'}
@@ -532,7 +533,8 @@ export default function CompanyDashboard({
                                 <ShieldAlert className="h-9 w-9 text-white animate-pulse" />
                             </div>
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-rose-100 mb-2">
-                                ⚠️ Peringatan Wajib Verifikasi
+                                <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span>Peringatan Wajib Verifikasi</span>
                             </span>
                             <h2 className="text-xl font-black tracking-tight text-white">
                                 {company.verification_status === 'needs_revision'
@@ -724,7 +726,7 @@ export default function CompanyDashboard({
                     {/* Card 3: Lamaran Baru */}
                     <MotionCard index={2} immediate className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
                         <div className="flex items-start gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F3EFFE] dark:bg-purple-950/60 text-[#7C3AED] dark:text-purple-400">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] dark:bg-cyan-950/60 text-[#008899] dark:text-cyan-300">
                                 <FileText className="h-6 w-6" />
                             </div>
                             <div className="min-w-0 flex-1">
@@ -1096,9 +1098,10 @@ export default function CompanyDashboard({
                         <div className="mt-4 border-t border-slate-100 dark:border-white/10 pt-3 text-right">
                             <Link
                                 href="/company/applications"
-                                className="text-xs font-bold text-[#1769E0] dark:text-[#38BDF8] hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-bold text-[#1769E0] dark:text-[#38BDF8] hover:underline"
                             >
-                                Kelola Seluruh Lamaran →
+                                <span>Kelola Seluruh Lamaran</span>
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                         </div>
                     </div>
@@ -1213,9 +1216,10 @@ export default function CompanyDashboard({
                         <div className="mt-4 border-t border-slate-100 dark:border-white/10 pt-3 text-right">
                             <Link
                                 href="/company/vacancies"
-                                className="text-xs font-bold text-[#1769E0] dark:text-[#38BDF8] hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-bold text-[#1769E0] dark:text-[#38BDF8] hover:underline"
                             >
-                                Kelola Lowongan →
+                                <span>Kelola Lowongan</span>
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                         </div>
                     </div>

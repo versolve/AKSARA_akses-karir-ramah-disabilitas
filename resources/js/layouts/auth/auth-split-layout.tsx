@@ -33,7 +33,7 @@ export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
                 {hasCustomImage && authBanner?.image_url && (
                     <img
                         src={authBanner.image_url}
-                        alt={authBanner.title || 'Profabel'}
+                        alt={authBanner.title || 'Prosera'}
                         style={{
                             objectPosition: authBanner.image_position || '50% 50%',
                             transform: imgScale > 1 ? `scale(${imgScale})` : undefined,
@@ -50,10 +50,10 @@ export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
                     }`}
                 />
                 <div className="relative z-10 max-w-md w-full flex flex-col items-center justify-center text-center">
-                    <Link href="/" aria-label="Kembali ke beranda Profabel">
+                    <Link href="/" aria-label="Kembali ke beranda Prosera">
                         <BrandLogo
                             surface="dark"
-                            alt="Profabel - Akses Karier Ramah Disabilitas"
+                            alt="Prosera - Profesi Setara, Portal Karier Inklusif"
                             className="w-full max-w-[380px] object-contain drop-shadow-md"
                         />
                     </Link>
@@ -68,7 +68,7 @@ export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
                 {hasCustomImage && authBanner?.image_url && (
                     <img
                         src={authBanner.image_url}
-                        alt={authBanner.title || 'Profabel'}
+                        alt={authBanner.title || 'Prosera'}
                         style={{
                             objectPosition: authBanner.image_position || '50% 50%',
                         }}
@@ -76,10 +76,10 @@ export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
                     />
                 )}
                 <div className="absolute inset-0 bg-[#023D87]/75" />
-                <Link href="/" className="relative z-10" aria-label="Kembali ke beranda Profabel">
+                <Link href="/" className="relative z-10" aria-label="Kembali ke beranda Prosera">
                     <BrandLogo
                         surface="dark"
-                        alt="Profabel"
+                        alt="Prosera"
                         className="h-10 max-w-[220px] object-contain drop-shadow-sm"
                     />
                 </Link>

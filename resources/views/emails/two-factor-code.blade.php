@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kode Verifikasi 2 Langkah Profabel</title>
+    <title>Kode Verifikasi 2 Langkah Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -112,7 +112,7 @@
         <div class="content">
             <h2>Verifikasi 2 Langkah (2FA) 🔐</h2>
             <p>Halo, <strong>{{ $user->name }}</strong>!</p>
-            <p>Kami menerima permintaan masuk (login) ke akun Profabel Anda. Demi menjaga keamanan akun, silakan gunakan kode verifikasi 6 digit berikut untuk melanjutkan:</p>
+            <p>Kami menerima permintaan masuk (login) ke akun Prosera Anda. Demi menjaga keamanan akun, silakan gunakan kode verifikasi 6 digit berikut untuk melanjutkan:</p>
 
             <div class="otp-box">
                 <div class="otp-label">Kode Verifikasi 2 Langkah</div>
@@ -120,11 +120,11 @@
             </div>
 
             <div class="security-alert">
-                <strong>Penting:</strong> Kode ini hanya berlaku selama <strong>10 menit</strong>. Jangan pernah membagikan kode ini kepada siapa pun, termasuk pihak yang mengatasnamakan Profabel.
+                <strong>Penting:</strong> Kode ini hanya berlaku selama <strong>10 menit</strong>. Jangan pernah membagikan kode ini kepada siapa pun, termasuk pihak yang mengatasnamakan Prosera.
             </div>
 
             <p style="font-size: 13px; color: #64748B; margin-top: 20px;">
-                Jika Anda tidak merasa melakukan permintaan masuk ke akun Profabel, segera amankan akun Anda dengan mengganti kata sandi.
+                Jika Anda tidak merasa melakukan permintaan masuk ke akun Prosera, segera amankan akun Anda dengan mengganti kata sandi.
             </p>
         </div>
 

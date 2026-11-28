@@ -50,7 +50,7 @@ class ApplicationStatusChanged extends Notification
             'job_title' => $vacancyTitle,
             'company_name' => $companyName,
             'status_text' => $statusText,
-            'app_name' => config('app.name', 'Profabel'),
+            'app_name' => config('app.name', 'Prosera'),
         ], "Pembaruan Status Lamaran: {$vacancyTitle} di {$companyName}");
 
         \App\Models\EmailLog::log($notifiable->email, $subject, 'application_status', $notifiable->name ?? null);

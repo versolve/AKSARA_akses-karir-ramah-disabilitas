@@ -119,7 +119,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
   return (
     <AppLayout>
-      <Head title="Profil Saya - Profabel" />
+      <Head title="Profil Saya - Prosera" />
 
       <main className="min-h-screen bg-[#F4F9FC] dark:bg-[#020B3C] py-8 sm:py-10">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
@@ -207,7 +207,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                     <p className="text-xs font-bold text-[#102B4D] dark:text-white mb-2">Ragam Disabilitas:</p>
                     <div className="flex flex-wrap gap-2">
                       {accessibility.disability_types.map((dis) => (
-                        <span key={dis} className="inline-flex items-center rounded-md border border-[#007F96]/30 dark:border-sky-500/30 bg-[#EBF5FA] dark:bg-sky-950/40 px-3 py-1.5 text-xs font-bold text-[#007F96] dark:text-sky-300">
+                        <span key={dis} className="inline-flex items-center rounded-md border border-[#123B5D]/30 dark:border-sky-500/30 bg-[#EBF5FA] dark:bg-sky-950/40 px-3 py-1.5 text-xs font-bold text-[#123B5D] dark:text-sky-300">
                           {translateDisability(dis)}
                         </span>
                       ))}

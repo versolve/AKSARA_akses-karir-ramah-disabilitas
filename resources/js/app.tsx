@@ -57,10 +57,9 @@ void createInertiaApp({
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
-            case name.startsWith('teams/'):
                 return [AppLayout, SettingsLayout];
             default:
-                // Pages in Profabel explicitly declare <AppLayout> in their JSX,
+                // Pages in Prosera explicitly declare <AppLayout> in their JSX,
                 // so we return null here to prevent duplicate nested sidebars.
                 return null;
         }

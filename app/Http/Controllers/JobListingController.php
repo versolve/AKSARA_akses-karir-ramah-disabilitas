@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Vacancy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -345,6 +346,7 @@ class JobListingController extends Controller
 
         $alreadyApplied = false;
         $isSaved = false;
+        $profileCv = null;
 
         if ($user && $user->isPelamar()) {
             $isSaved = $user->savedVacancies()->where('vacancy_id', $vacancy->id)->exists();
@@ -353,6 +355,15 @@ class JobListingController extends Controller
                 $alreadyApplied = $vacancy->applications()
                     ->where('job_seeker_profile_id', $seeker->id)
                     ->exists();
+
+                if ($seeker->cv_path && Storage::disk('public')->exists($seeker->cv_path)) {
+                    $ext = strtolower(pathinfo($seeker->cv_path, PATHINFO_EXTENSION) ?: 'pdf');
+                    $profileCv = [
+                        'exists' => true,
+                        'name' => 'Curriculum Vitae (CV) - ' . ($user->name ?: 'Pelamar') . '.' . $ext,
+                        'url' => asset('storage/' . ltrim($seeker->cv_path, '/')),
+                    ];
+                }
             }
         }
 
@@ -371,6 +382,7 @@ class JobListingController extends Controller
             'applicationsCount' => $applicationsCount,
             'pendingApplicationsCount' => $pendingApplicationsCount,
             'otherVacancies' => $otherVacancies,
+            'profileCv' => $profileCv,
         ]);
     }
 }

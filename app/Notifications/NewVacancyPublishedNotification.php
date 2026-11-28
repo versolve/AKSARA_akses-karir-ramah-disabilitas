@@ -33,8 +33,8 @@ class NewVacancyPublishedNotification extends Notification
             'job_title' => $this->vacancy->title,
             'company_name' => $companyName,
             'location' => $this->vacancy->location ?? 'Indonesia',
-            'app_name' => config('app.name', 'Profabel'),
-        ], "[Lowongan Baru] {$this->vacancy->title} di {$companyName} - Rekomendasi Profabel");
+            'app_name' => config('app.name', 'Prosera'),
+        ], "[Lowongan Baru] {$this->vacancy->title} di {$companyName} - Rekomendasi Prosera");
 
         \App\Models\EmailLog::log($notifiable->email, $subject, 'new_vacancy_alert', $notifiable->name ?? null);
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $isApproved ? 'Perusahaan Terverifikasi' : 'Status Verifikasi Perusahaan' }} - Profabel</title>
+    <title>{{ $isApproved ? 'Perusahaan Terverifikasi' : 'Status Verifikasi Perusahaan' }} - Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -175,12 +175,12 @@
                     <span class="badge approved">VERIFIKASI DISETUJUI</span>
                     <div style="font-weight: 700; font-size: 15px; margin-top: 4px;">Selamat! Akun Perusahaan Anda Telah Resmi Terverifikasi</div>
                     <div style="font-size: 13px; margin-top: 4px; opacity: 0.9;">
-                        Tim verifikator Profabel telah memeriksa dokumen legalitas dan menyetujui profil perusahaan Anda.
+                        Tim verifikator Prosera telah memeriksa dokumen legalitas dan menyetujui profil perusahaan Anda.
                     </div>
                 </div>
 
                 <p>
-                    Kini <strong>{{ $company->company_name }}</strong> memiliki akses penuh ke seluruh fitur perekrutan inklusif di ekosistem Profabel.
+                    Kini <strong>{{ $company->company_name }}</strong> memiliki akses penuh ke seluruh fitur perekrutan inklusif di ekosistem Prosera.
                 </p>
 
                 <div class="info-card">
@@ -219,7 +219,7 @@
                     <span class="badge revoked">STATUS DITANGGUHKAN</span>
                     <div style="font-weight: 700; font-size: 15px; margin-top: 4px;">Pemberitahuan Status Verifikasi Perusahaan</div>
                     <div style="font-size: 13px; margin-top: 4px; opacity: 0.9;">
-                        Status verifikasi akun perusahaan Anda saat ini ditangguhkan oleh tim verifikator Profabel.
+                        Status verifikasi akun perusahaan Anda saat ini ditangguhkan oleh tim verifikator Prosera.
                     </div>
                 </div>
 
@@ -252,7 +252,7 @@
             @endif
 
             <p style="font-size: 13px; color: #64748B; margin-top: 24px;">
-                Jika Anda memiliki pertanyaan lebih lanjut, tim dukungan Profabel siap membantu melalui <a href="mailto:profabel.admin@gmail.com" style="color: #1769E0;">profabel.admin@gmail.com</a>.
+                Jika Anda memiliki pertanyaan lebih lanjut, tim dukungan Prosera siap membantu melalui <a href="mailto:prosera.admin@gmail.com" style="color: #1769E0;">prosera.admin@gmail.com</a>.
             </p>
         </div>
 

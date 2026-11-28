@@ -205,7 +205,7 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
 
   return (
     <AdminLayout>
-      <Head title="Verifikasi Perusahaan - Profabel" />
+      <Head title="Verifikasi Perusahaan - Prosera" />
       <main className="min-h-screen bg-[#F5F9FD] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px]">
           <header className="mb-6">
@@ -365,7 +365,7 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
                                 </span>
                               )}
                               {company.badge_inclusive_remote && (
-                                <span className="inline-flex items-center gap-1 rounded-md bg-purple-50 dark:bg-purple-950/50 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300" title="Inclusive Remote">
+                                <span className="inline-flex items-center gap-1 rounded-md bg-[#E0F9FB] dark:bg-cyan-950/50 px-2 py-0.5 text-[10px] font-bold text-[#023D87] dark:text-cyan-300" title="Inclusive Remote">
                                   <Building2 className="h-3 w-3" /> Remote
                                 </span>
                               )}
@@ -443,7 +443,7 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
       {/* Review & Detail Drawer */}
       {selectedCompany && (
         <div
-          className="fixed inset-0 z-[60] flex justify-end bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-[60] flex justify-end bg-slate-900/50 animate-in fade-in duration-200"
           onClick={() => setSelectedCompany(null)}
           aria-hidden="true"
         >
@@ -943,9 +943,9 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
                             type="checkbox"
                             checked={badgeRemote}
                             onChange={(e) => setBadgeRemote(e.target.checked)}
-                            className="rounded text-purple-600"
+                            className="rounded text-cyan-600"
                           />
-                          <span className="font-semibold text-purple-700 dark:text-purple-300">Inclusive Remote Workplace (Kebijakan Remote)</span>
+                          <span className="font-semibold text-[#023D87] dark:text-cyan-300">Inclusive Remote Workplace (Kebijakan Remote)</span>
                         </label>
                       </div>
                     </div>

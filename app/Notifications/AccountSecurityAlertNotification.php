@@ -27,11 +27,11 @@ class AccountSecurityAlertNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $defaultSubject = match ($this->action) {
-            'password_updated' => '[Keamanan Akun] Kata Sandi Akun Profabel Anda Berhasil Diperbarui',
-            'password_reset' => '[Keamanan Akun] Kata Sandi Akun Profabel Anda Berhasil Direset',
+            'password_updated' => '[Keamanan Akun] Kata Sandi Akun Prosera Anda Berhasil Diperbarui',
+            'password_reset' => '[Keamanan Akun] Kata Sandi Akun Prosera Anda Berhasil Direset',
             'two_factor_enabled' => '[Keamanan Akun] Verifikasi 2 Langkah (2FA) Berhasil Diaktifkan',
             'two_factor_disabled' => '[Peringatan Keamanan] Verifikasi 2 Langkah (2FA) Telah Dinonaktifkan',
-            default => '[Keamanan Akun] Pembaruan Keamanan Akun Profabel',
+            default => '[Keamanan Akun] Pembaruan Keamanan Akun Prosera',
         };
 
         $subject = \App\Models\EmailAutomation::getSubject('security_alert', [

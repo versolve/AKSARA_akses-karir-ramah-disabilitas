@@ -2,12 +2,12 @@ import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import {
   Accessibility,
-  ArrowLeft,
   Briefcase,
   Building2,
   Calendar,
   Check,
   CheckCircle2,
+  ChevronLeft,
   Clock,
   Download,
   ExternalLink,
@@ -148,14 +148,14 @@ export default function ApplicationShow({ application }: Props): ReactElement {
         );
       case 'interview':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF5FA] text-[#1674D1] font-bold px-3 py-1 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] text-[#15803D] font-bold px-3 py-1 text-xs">
             <Clock className="h-4 w-4" />
             Tahap Wawancara
           </span>
         );
       case 'reviewed':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF5FA] text-[#1674D1] font-bold px-3 py-1 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] text-[#A16207] font-bold px-3 py-1 text-xs">
             <Clock className="h-4 w-4" />
             Ditinjau HR
           </span>
@@ -176,17 +176,6 @@ export default function ApplicationShow({ application }: Props): ReactElement {
       <Head title={`Detail Lamaran - ${vac.title}`} />
 
       <div className="py-6 sm:py-8 space-y-6">
-        {/* Back Link */}
-        <div>
-          <Link
-            href="/app/applications"
-            className="text-xs sm:text-sm font-semibold text-[#1674D1] hover:underline flex items-center gap-1.5 cursor-pointer"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Kembali ke Lamaran Saya</span>
-          </Link>
-        </div>
-
         {/* Title & Subtitle */}
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#102B4B] tracking-tight">
@@ -204,7 +193,15 @@ export default function ApplicationShow({ application }: Props): ReactElement {
             {/* Header Card (matches Detail Lamaran.png) */}
             <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-7 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-4">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <Link
+                    href="/app/applications"
+                    aria-label="Kembali ke Lamaran Saya"
+                    title="Kembali ke Lamaran Saya"
+                    className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#102B4B] transition hover:border-[#123B5D] hover:bg-[#EBF5FA]"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </Link>
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7] text-[#16A36B] font-black text-xl shrink-0">
                     {comp.company_name.substring(0, 2).toUpperCase()}
                   </div>
@@ -412,7 +409,7 @@ export default function ApplicationShow({ application }: Props): ReactElement {
                     <FileText className="h-4 w-4 text-slate-400" />
                     Sumber Lowongan
                   </span>
-                  <strong className="text-[#102B4B] text-right">Profabel</strong>
+                  <strong className="text-[#102B4B] text-right">Prosera</strong>
                 </div>
               </div>
             </div>

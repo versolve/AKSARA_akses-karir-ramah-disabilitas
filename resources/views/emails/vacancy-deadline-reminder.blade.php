@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pengingat Batas Waktu Lowongan - Profabel</title>
+    <title>Pengingat Batas Waktu Lowongan - Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -188,7 +188,7 @@
             </div>
 
             <p style="font-size: 12px; color: #94A3B8; text-align: center; margin-top: 20px;">
-                Anda menerima email ini karena menandai lowongan ini sebagai favorit di platform Profabel.
+                Anda menerima email ini karena menandai lowongan ini sebagai favorit di platform Prosera.
             </p>
         </div>
 

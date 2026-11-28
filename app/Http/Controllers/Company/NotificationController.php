@@ -158,7 +158,7 @@ class NotificationController extends Controller
                         'id' => $verifyId,
                         'title' => $isApproved ? 'Profil Perusahaan Terverifikasi' : 'Status Verifikasi Profil',
                         'message' => $isApproved
-                            ? "Profil resmi {$company->company_name} telah diverifikasi dan aktif di platform Profabel."
+                            ? "Profil resmi {$company->company_name} telah diverifikasi dan aktif di platform Prosera."
                             : "Profil {$company->company_name} sedang dalam proses verifikasi dokumen oleh Administrator.",
                         'category' => 'verification',
                         'link' => '/company/profile',

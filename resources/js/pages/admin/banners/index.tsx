@@ -361,7 +361,7 @@ export default function AdminBannersIndex({
     setEditingBanner(null);
     setFormData({
       title: 'Halo, {name}!',
-      subtitle: 'Terus semangat dalam mencari peluang karier terbaik bersama Profabel. Setiap langkahmu berarti.',
+      subtitle: 'Terus semangat dalam mencari peluang karier terbaik bersama Prosera. Setiap langkahmu berarti.',
       type: 'interactive',
       image: null,
       image_url: '',
@@ -526,7 +526,7 @@ export default function AdminBannersIndex({
 
   return (
     <AdminLayout>
-      <Head title="Kelola Banner Beranda - Admin Profabel" />
+      <Head title="Kelola Banner Beranda - Admin Prosera" />
 
       <div className="w-full max-w-[1600px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6 pb-16">
         {/* Flash Notifications */}
@@ -724,10 +724,10 @@ export default function AdminBannersIndex({
               </div>
 
               <div className="p-4 rounded-2xl bg-white border border-[#EEF2F6] shadow-xs">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#008899]">
                   Media Gambar / GIF
                 </span>
-                <h3 className="text-2xl font-black text-purple-600 mt-1">
+                <h3 className="text-2xl font-black text-[#023D87] mt-1">
                   {stats.image_gif || 0}
                 </h3>
                 <p className="text-[11px] text-slate-400 mt-0.5">Foto visual & GIF bergerak</p>
@@ -818,7 +818,7 @@ export default function AdminBannersIndex({
                               {currentSlide.title.replace('{name}', 'Budi Santoso')}
                             </h3>
                             <p className="mt-1.5 text-xs text-[#475569] line-clamp-2">
-                              {currentSlide.subtitle || 'Terus semangat mencari peluang karier bersama Profabel.'}
+                              {currentSlide.subtitle || 'Terus semangat mencari peluang karier bersama Prosera.'}
                             </p>
                             <div className="mt-4 flex items-center rounded-xl bg-[#0C2742] p-1.5 shadow-md">
                               <Search className="ml-2.5 h-4 w-4 text-slate-300" />
@@ -1013,13 +1013,13 @@ export default function AdminBannersIndex({
                                 className="w-full h-full object-cover"
                               />
                               {isGif && (
-                                <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded text-[9px] font-black bg-purple-600 text-white shadow-xs">
+                                <span className="absolute bottom-1 right-1 px-1.5 py-0.2 rounded text-[9px] font-black bg-[#023D87] text-white shadow-xs">
                                   GIF
                                 </span>
                               )}
                             </div>
                           ) : banner.type === 'interactive' ? (
-                            <div className="w-28 h-16 rounded-xl border border-blue-200 dark:border-blue-900/40 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40 p-2 flex flex-col justify-between shadow-2xs">
+                            <div className="w-28 h-16 rounded-xl border border-blue-200 dark:border-blue-900/40 bg-[#EAF4FF] dark:bg-blue-950/40 p-2 flex flex-col justify-between shadow-2xs">
                               <span className="text-[9px] font-bold text-[#1769E0] dark:text-[#38BDF8] truncate">
                                 Halo, {"{name}"}
                               </span>
@@ -1029,8 +1029,8 @@ export default function AdminBannersIndex({
                               </div>
                             </div>
                           ) : (
-                            <div className="w-28 h-16 rounded-xl border border-indigo-200 dark:border-indigo-900/40 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/40 dark:to-purple-950/40 p-2 flex flex-col justify-between shadow-2xs">
-                              <span className="text-[9px] font-bold text-indigo-700 dark:text-indigo-300 truncate">
+                            <div className="w-28 h-16 rounded-xl border border-cyan-200 dark:border-cyan-900/40 bg-[#E0F9FB] dark:bg-cyan-950/40 p-2 flex flex-col justify-between shadow-2xs">
+                              <span className="text-[9px] font-bold text-[#023D87] dark:text-cyan-300 truncate">
                                 {banner.title}
                               </span>
                               {banner.cta_text && (
@@ -1074,7 +1074,7 @@ export default function AdminBannersIndex({
                             </span>
                           )}
                           {banner.type === 'image' && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/40">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#E0F9FB] text-[#023D87] border border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800/40">
                               <Film className="w-3 h-3" />
                               <span>{isGif ? 'Animasi GIF' : 'Foto / Gambar'}</span>
                             </span>
@@ -1208,7 +1208,7 @@ export default function AdminBannersIndex({
                     Kesempatan Kerja Setara untuk Semua Talenta
                   </h3>
                   <p className="mt-2 text-xs opacity-85 line-clamp-2">
-                    Profabel menghubungkan perusahaan dengan talenta terbaik melalui proses rekrutmen yang inklusif dan mudah diakses.
+                    Prosera menghubungkan perusahaan dengan talenta terbaik melalui proses rekrutmen yang inklusif dan mudah diakses.
                   </p>
                   <div className="mt-4 flex items-center gap-2">
                     <span className="rounded-xl bg-[#00BFD1] px-4 py-2 text-xs font-bold text-white">
@@ -1522,7 +1522,7 @@ export default function AdminBannersIndex({
                       Pratinjau Aktif: Panel Kiri Halaman Login & Register
                     </h2>
                     <p className="text-[11px] text-slate-500">
-                      Foto urutan terkecil yang berstatus Aktif tampil di belakang logo Profabel pada /login dan /register.
+                      Foto urutan terkecil yang berstatus Aktif tampil di belakang logo Prosera pada /login dan /register.
                     </p>
                   </div>
                 </div>
@@ -1569,11 +1569,11 @@ export default function AdminBannersIndex({
 
                 {/* Right Form Skeleton */}
                 <div className="bg-white p-6 flex flex-col justify-center space-y-3">
-                  <div className="text-sm font-black text-[#023D87]">Masuk ke Profabel</div>
+                  <div className="text-sm font-black text-[#023D87]">Masuk ke Prosera</div>
                   <div className="h-7 rounded-lg bg-slate-100 border border-slate-200" />
                   <div className="h-7 rounded-lg bg-slate-100 border border-slate-200" />
                   <div className="h-8 rounded-lg bg-[#023D87] text-white text-[11px] font-bold flex items-center justify-center">
-                    Masuk →
+                    Masuk
                   </div>
                 </div>
               </div>
@@ -1727,15 +1727,15 @@ export default function AdminBannersIndex({
                   onClick={() => setFormData((prev) => ({ ...prev, type: 'image' }))}
                   className={`p-3 rounded-xl border text-left transition flex flex-col justify-between gap-1.5 ${
                     formData.type === 'image'
-                      ? 'border-purple-600 bg-purple-50/50 ring-2 ring-purple-500/10'
+                      ? 'border-[#1769E0] bg-sky-50/70 ring-2 ring-[#1769E0]/15'
                       : 'border-slate-200 hover:border-slate-300 bg-white'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="p-1.5 rounded-lg bg-purple-100 text-purple-600">
+                    <span className="p-1.5 rounded-lg bg-[#EAF4FF] text-[#1769E0]">
                       <Film className="w-4 h-4" />
                     </span>
-                    {formData.type === 'image' && <Check className="w-4 h-4 text-purple-600" />}
+                    {formData.type === 'image' && <Check className="w-4 h-4 text-[#1769E0]" />}
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-[#102B4B]">Foto / GIF Animasi</h4>
@@ -1835,7 +1835,7 @@ export default function AdminBannersIndex({
 
             {/* TIPE GAMBAR / GIF: Upload file atau link eksternal */}
             {formData.type === 'image' && (
-              <div className="p-4 rounded-xl bg-purple-50/50 border border-purple-100 space-y-3">
+              <div className="p-4 rounded-xl bg-[#F4F8FC] border border-blue-100 space-y-3">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs font-bold text-[#102B4B]">
                     File Gambar / GIF Animasi:
@@ -1846,7 +1846,7 @@ export default function AdminBannersIndex({
                       onClick={() => setUploadMode('file')}
                       className={`px-2.5 py-1 rounded-lg font-bold text-[11px] transition ${
                         uploadMode === 'file'
-                          ? 'bg-purple-600 text-white'
+                          ? 'bg-[#1769E0] text-white'
                           : 'bg-white text-slate-600 border border-slate-200'
                       }`}
                     >
@@ -1857,7 +1857,7 @@ export default function AdminBannersIndex({
                       onClick={() => setUploadMode('url')}
                       className={`px-2.5 py-1 rounded-lg font-bold text-[11px] transition ${
                         uploadMode === 'url'
-                          ? 'bg-purple-600 text-white'
+                          ? 'bg-[#1769E0] text-white'
                           : 'bg-white text-slate-600 border border-slate-200'
                       }`}
                     >
@@ -1870,9 +1870,9 @@ export default function AdminBannersIndex({
                   <div className="space-y-2">
                     <div
                       onClick={() => fileInputRef.current?.click()}
-                      className="border-2 border-dashed border-purple-200 hover:border-purple-400 bg-white rounded-xl p-4 text-center cursor-pointer transition"
+                      className="border-2 border-dashed border-blue-200 hover:border-[#1769E0] bg-white rounded-xl p-4 text-center cursor-pointer transition"
                     >
-                      <Upload className="w-6 h-6 text-purple-600 mx-auto mb-1.5" />
+                      <Upload className="w-6 h-6 text-[#1769E0] mx-auto mb-1.5" />
                       <p className="text-xs font-bold text-slate-700">
                         Klik untuk upload foto banner atau GIF animasi
                       </p>
@@ -1909,9 +1909,9 @@ export default function AdminBannersIndex({
                 {/* Live Preview & Tool Penyesuaian / Crop Gambar */}
                 {previewImage && (
                   <div className="space-y-3 pt-2">
-                    <div className="flex items-center justify-between border-b border-purple-200/80 pb-2">
+                    <div className="flex items-center justify-between border-b border-blue-200/80 pb-2">
                       <div className="flex items-center gap-1.5">
-                        <Crosshair className="w-4 h-4 text-purple-600" />
+                        <Crosshair className="w-4 h-4 text-[#1769E0]" />
                         <span className="text-xs font-bold text-[#102B4B]">
                           Atur Posisi Tampil & Crop Foto (Focal Point)
                         </span>
@@ -1922,7 +1922,7 @@ export default function AdminBannersIndex({
                           onClick={() => setShowOverlaySim((prev) => !prev)}
                           className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition ${
                             showOverlaySim
-                              ? 'bg-purple-100 text-purple-700 border-purple-300'
+                              ? 'bg-[#EAF4FF] text-[#023D87] border-blue-300'
                               : 'bg-white text-slate-500 border-slate-200'
                           }`}
                         >
@@ -1937,7 +1937,7 @@ export default function AdminBannersIndex({
                               image_scale: 100,
                             }));
                           }}
-                          className="text-[10px] font-bold text-slate-500 hover:text-purple-600 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition"
+                          className="text-[10px] font-bold text-slate-500 hover:text-[#1769E0] flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 transition"
                           title="Kembalikan posisi fokus dan zoom ke nilai awal"
                         >
                           <RotateCcw className="w-3 h-3" />
@@ -1953,7 +1953,7 @@ export default function AdminBannersIndex({
                       onMouseMove={handleCropMouseMove}
                       onMouseUp={handleCropMouseUp}
                       onMouseLeave={handleCropMouseUp}
-                      className="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border-2 border-purple-300 bg-slate-950 select-none cursor-crosshair group/viewport shadow-inner"
+                      className="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border-2 border-blue-300 bg-slate-950 select-none cursor-crosshair group/viewport shadow-inner"
                       title="Klik atau geser mouse untuk mengatur area foto yang ingin ditampilkan"
                     >
                       <img
@@ -1973,7 +1973,7 @@ export default function AdminBannersIndex({
                         className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30 transition-all duration-75"
                       >
                         <div className="relative flex items-center justify-center">
-                          <div className="w-8 h-8 rounded-full border-2 border-white bg-purple-600/40 shadow-md animate-pulse" />
+                          <div className="w-8 h-8 rounded-full border-2 border-white bg-[#1769E0]/45 shadow-md animate-pulse" />
                           <div className="absolute w-2 h-2 rounded-full bg-white shadow-xs" />
                         </div>
                       </div>
@@ -1983,7 +1983,7 @@ export default function AdminBannersIndex({
                         <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-black/75 text-white backdrop-blur-xs shadow-xs">
                           X: {cropX}% | Y: {cropY}% | Zoom: {cropScale}%
                         </span>
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-purple-600/90 text-white backdrop-blur-xs">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#1769E0]/90 text-white backdrop-blur-xs">
                           Klik / Geser Mouse di Foto Ini
                         </span>
                       </div>
@@ -2009,24 +2009,24 @@ export default function AdminBannersIndex({
                     </div>
 
                     {/* Controls: 9 Presets & Sliders */}
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-white p-3 rounded-xl border border-purple-100 shadow-2xs">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-white p-3 rounded-xl border border-blue-100 shadow-2xs">
                       {/* 9-Point Presets (5 cols) */}
                       <div className="md:col-span-5 space-y-1.5">
                         <Label className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
-                          <LayoutGrid className="w-3 h-3 text-purple-600" />
+                          <LayoutGrid className="w-3 h-3 text-[#1769E0]" />
                           <span>Pilihan Cepat (Preset Fokus):</span>
                         </Label>
                         <div className="grid grid-cols-3 gap-1">
                           {[
-                            { label: '↖ Kiri Atas', x: 0, y: 0 },
-                            { label: '⬆ Atas', x: 50, y: 0 },
-                            { label: '↗ Kanan Atas', x: 100, y: 0 },
-                            { label: '⬅ Kiri', x: 0, y: 50 },
-                            { label: '⏺ Tengah', x: 50, y: 50 },
-                            { label: '➡ Kanan', x: 100, y: 50 },
-                            { label: '↙ Kiri Bawah', x: 0, y: 100 },
-                            { label: '⬇ Bawah', x: 50, y: 100 },
-                            { label: '↘ Kanan Bawah', x: 100, y: 100 },
+                            { label: 'Kiri Atas', x: 0, y: 0 },
+                            { label: 'Atas', x: 50, y: 0 },
+                            { label: 'Kanan Atas', x: 100, y: 0 },
+                            { label: 'Kiri', x: 0, y: 50 },
+                            { label: 'Tengah', x: 50, y: 50 },
+                            { label: 'Kanan', x: 100, y: 50 },
+                            { label: 'Kiri Bawah', x: 0, y: 100 },
+                            { label: 'Bawah', x: 50, y: 100 },
+                            { label: 'Kanan Bawah', x: 100, y: 100 },
                           ].map((preset) => {
                             const isMatch = Math.abs(cropX - preset.x) < 5 && Math.abs(cropY - preset.y) < 5;
                             return (
@@ -2036,8 +2036,8 @@ export default function AdminBannersIndex({
                                 onClick={() => setFocalPosition(preset.x, preset.y)}
                                 className={`py-1.5 px-1 rounded-lg text-[10px] font-bold transition text-center border ${
                                   isMatch
-                                    ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                                    : 'bg-slate-50 hover:bg-purple-50 text-slate-700 border-slate-200'
+                                    ? 'bg-[#1769E0] text-white border-[#1769E0] shadow-xs'
+                                    : 'bg-slate-50 hover:bg-blue-50 text-slate-700 border-slate-200'
                                 }`}
                               >
                                 {preset.label}
@@ -2046,7 +2046,7 @@ export default function AdminBannersIndex({
                           })}
                         </div>
                         <p className="text-[10px] text-slate-500 leading-tight">
-                          💡 <em>Tip: Pilih <strong>"⬆ Atas"</strong> jika bagian kepala/wajah orang terpotong.</em>
+                          Tip: Pilih <strong>&quot;Atas&quot;</strong> jika bagian kepala/wajah orang terpotong.
                         </p>
                       </div>
 
@@ -2055,8 +2055,8 @@ export default function AdminBannersIndex({
                         {/* Slider Vertikal (Y) */}
                         <div>
                           <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
-                            <span>Posisi Vertikal (Atas ↔ Bawah):</span>
-                            <span className="text-purple-600 font-mono font-bold">{cropY}%</span>
+                            <span>Posisi Vertikal (Atas - Bawah):</span>
+                            <span className="text-[#1769E0] font-mono font-bold">{cropY}%</span>
                           </div>
                           <input
                             type="range"
@@ -2064,7 +2064,7 @@ export default function AdminBannersIndex({
                             max={100}
                             value={cropY}
                             onChange={(e) => setFocalPosition(cropX, Number(e.target.value))}
-                            className="w-full accent-purple-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                            className="w-full accent-[#1769E0] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
                           />
                           <div className="flex justify-between text-[9px] text-slate-400">
                             <span>0% (Paling Atas)</span>
@@ -2076,8 +2076,8 @@ export default function AdminBannersIndex({
                         {/* Slider Horizontal (X) */}
                         <div>
                           <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
-                            <span>Posisi Horizontal (Kiri ↔ Kanan):</span>
-                            <span className="text-purple-600 font-mono font-bold">{cropX}%</span>
+                            <span>Posisi Horizontal (Kiri - Kanan):</span>
+                            <span className="text-[#1769E0] font-mono font-bold">{cropX}%</span>
                           </div>
                           <input
                             type="range"
@@ -2085,7 +2085,7 @@ export default function AdminBannersIndex({
                             max={100}
                             value={cropX}
                             onChange={(e) => setFocalPosition(Number(e.target.value), cropY)}
-                            className="w-full accent-purple-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                            className="w-full accent-[#1769E0] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
                           />
                         </div>
 
@@ -2093,10 +2093,10 @@ export default function AdminBannersIndex({
                         <div>
                           <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
                             <span className="flex items-center gap-1">
-                              <ZoomIn className="w-3 h-3 text-purple-600" />
+                              <ZoomIn className="w-3 h-3 text-[#1769E0]" />
                               <span>Zoom / Skala Foto:</span>
                             </span>
-                            <span className="text-purple-600 font-mono font-bold">{cropScale}%</span>
+                            <span className="text-[#1769E0] font-mono font-bold">{cropScale}%</span>
                           </div>
                           <input
                             type="range"
@@ -2107,17 +2107,17 @@ export default function AdminBannersIndex({
                             onChange={(e) =>
                               setFormData((prev) => ({ ...prev, image_scale: Number(e.target.value) }))
                             }
-                            className="w-full accent-purple-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                            className="w-full accent-[#1769E0] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* Canvas Crop Action Bar */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-purple-100">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-blue-100">
                       {isCurrentFileGif ? (
-                        <span className="text-[11px] text-purple-700 bg-purple-100/80 border border-purple-200 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5" />
+                        <span className="text-[11px] text-[#023D87] bg-[#EAF4FF] border border-blue-200 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5">
+                          <Film className="w-3.5 h-3.5 text-[#1769E0]" />
                           <span>Animasi GIF Bergerak: Penyesuaian posisi tersimpan otomatis tanpa merusak animasi frame.</span>
                         </span>
                       ) : (
@@ -2125,9 +2125,9 @@ export default function AdminBannersIndex({
                           type="button"
                           onClick={handleApplyCanvasCrop}
                           disabled={isCroppingCanvas}
-                          className="text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-100 hover:bg-purple-200 border border-purple-300 px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
+                          className="text-xs font-bold text-[#023D87] hover:text-[#0C2742] bg-[#EAF4FF] hover:bg-blue-100 border border-blue-200 px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
                         >
-                          <Crop className="w-3.5 h-3.5" />
+                          <Crop className="w-3.5 h-3.5 text-[#1769E0]" />
                           <span>{isCroppingCanvas ? 'Memproses Crop...' : 'Terapkan Potong Gambar (Crop Fisik HD)'}</span>
                         </button>
                       )}

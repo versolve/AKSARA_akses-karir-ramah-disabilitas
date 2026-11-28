@@ -26,16 +26,16 @@ class SettingController extends Controller
     public static function defaultSystemSettings(): array
     {
         return [
-            'app_name' => 'Profabel',
-            'app_description' => 'Platform karier inklusif yang menghubungkan talenta disabilitas dengan peluang kerja yang setara bagi semua.',
+            'app_name' => 'Prosera',
+            'app_description' => 'Prosera (Profesi Setara) adalah portal karier inklusif untuk semua talenta yang dilengkapi fitur aksesibilitas ramah disabilitas.',
             'app_version' => 'v1.0.0',
             'operational_year' => '2024',
-            'official_email' => 'info@profabel.id',
+            'official_email' => 'info@prosera.id',
             'contact_phone' => '+62 21 1234 5678',
             'logo_url' => '/images/logos/logo_biru.svg',
             'logo_light_url' => '/images/logos/logo_biru.svg',
             'logo_dark_url' => '/images/logos/logo_putih.svg',
-            'favicon_url' => '/images/logos/logo_profabel.svg',
+            'favicon_url' => '/images/logos/logo_prosera.svg',
             'theme_color' => '#1769E0',
             'maintenance_mode' => false,
             'user_registration' => true,
@@ -51,7 +51,7 @@ class SettingController extends Controller
             'default_location' => 'Indonesia',
             'last_backup_at' => '12 Jun 2024, 08:30',
             'last_backup_status' => 'Berhasil',
-            'support_email' => 'support@profabel.id',
+            'support_email' => 'support@prosera.id',
             'support_whatsapp' => '+62 812 3456 7890',
             'support_operational_hours' => 'Senin - Jumat, 08:00 - 17:00',
         ];

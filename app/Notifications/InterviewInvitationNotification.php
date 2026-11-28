@@ -36,7 +36,7 @@ class InterviewInvitationNotification extends Notification
             'user_name' => $notifiable->name ?? 'Pelamar',
             'job_title' => $vacancyTitle,
             'company_name' => $companyName,
-            'app_name' => config('app.name', 'Profabel'),
+            'app_name' => config('app.name', 'Prosera'),
         ], "Undangan Wawancara Kerja: {$vacancyTitle} di {$companyName}");
 
         \App\Models\EmailLog::log($notifiable->email, $subject, 'interview_invitation', $notifiable->name ?? null);

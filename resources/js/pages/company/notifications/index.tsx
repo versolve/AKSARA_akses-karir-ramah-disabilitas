@@ -134,10 +134,10 @@ export default function CompanyNotificationsIndex({
                 };
             case 'verification':
                 return {
-                    icon: <Building2 className="h-5 w-5 text-purple-600 dark:text-purple-400" />,
-                    bgColor: 'bg-purple-50 dark:bg-purple-950/40',
-                    borderColor: 'border-purple-200 dark:border-purple-900/40',
-                    badgeBg: 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/40',
+                    icon: <Building2 className="h-5 w-5 text-[#008899] dark:text-cyan-400" />,
+                    bgColor: 'bg-[#E0F9FB] dark:bg-cyan-950/40',
+                    borderColor: 'border-cyan-200 dark:border-cyan-900/40',
+                    badgeBg: 'bg-[#E0F9FB] dark:bg-cyan-950/40 text-[#023D87] dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/40',
                     badgeText: 'Verifikasi Akun',
                     actionText: 'Lihat Profil',
                 };
@@ -152,10 +152,10 @@ export default function CompanyNotificationsIndex({
                 };
             default:
                 return {
-                    icon: <ShieldCheck className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />,
-                    bgColor: 'bg-indigo-50 dark:bg-indigo-950/40',
-                    borderColor: 'border-indigo-200 dark:border-indigo-900/40',
-                    badgeBg: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/40',
+                    icon: <ShieldCheck className="h-5 w-5 text-[#1769E0] dark:text-sky-400" />,
+                    bgColor: 'bg-[#EAF4FF] dark:bg-blue-950/40',
+                    borderColor: 'border-blue-200 dark:border-blue-900/40',
+                    badgeBg: 'bg-[#EAF4FF] dark:bg-blue-950/40 text-[#023D87] dark:text-sky-300 border-blue-200 dark:border-blue-800/40',
                     badgeText: 'Sistem & Laporan',
                     actionText: 'Lihat Laporan',
                 };
@@ -174,7 +174,7 @@ export default function CompanyNotificationsIndex({
 
     return (
         <CompanyLayout>
-            <Head title="Pusat Notifikasi - Profabel Perusahaan" />
+            <Head title="Pusat Notifikasi - Prosera Perusahaan" />
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6 pb-16">
                 {/* Header Section */}
@@ -189,7 +189,7 @@ export default function CompanyNotificationsIndex({
                             Notifikasi Aktivitas
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Pantau seluruh lamaran masuk, pesan dari pelamar, status verifikasi perusahaan, dan pembaruan sistem Profabel.
+                            Pantau seluruh lamaran masuk, pesan dari pelamar, status verifikasi perusahaan, dan pembaruan sistem Prosera.
                         </p>
                     </div>
 

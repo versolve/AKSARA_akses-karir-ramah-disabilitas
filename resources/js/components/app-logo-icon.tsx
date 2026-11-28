@@ -14,7 +14,7 @@ export default function AppLogoIcon({
         >
             {/* Circular blue badge */}
             <circle cx="24" cy="24" r="24" fill="#1D64EC" />
-            {/* Bold white letter P matching the Profabel brandmark */}
+            {/* Bold white letter P matching the Prosera brandmark */}
             <path
                 d="M18 13H27.5C31.6421 13 35 16.3579 35 20.5C35 24.6421 31.6421 28 27.5 28H23V35H18V13ZM23 23.5H27C28.6569 23.5 30 22.1569 30 20.5C30 18.8431 28.6569 17.5 27 17.5H23V23.5Z"
                 fill="white"

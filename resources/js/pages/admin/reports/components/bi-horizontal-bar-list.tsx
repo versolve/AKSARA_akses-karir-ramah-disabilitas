@@ -24,7 +24,7 @@ export function BiHorizontalBarList({
     filterOptions,
 }: BiHorizontalBarListProps): ReactElement {
     const maxVal = Math.max(...items.map((it) => it.count), 1);
-    const palette = ['#2A78D6', '#8B5CF6', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#6366F1'];
+    const palette = ['#2A78D6', '#008899', '#10B981', '#F59E0B', '#E11D48', '#06B6D4', '#023D87'];
 
     return (
         <div className="flex flex-col h-full rounded-2xl border border-[#E2EAF3] dark:border-[#1E2B4D] bg-white dark:bg-[#071336] p-4 sm:p-5 shadow-[0_2px_12px_rgba(23,105,224,0.03)]">

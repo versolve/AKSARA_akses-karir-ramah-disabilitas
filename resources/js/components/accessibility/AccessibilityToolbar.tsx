@@ -32,31 +32,31 @@ export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityTool
 
     const [textScale, setTextScale] = useState<number>(() => {
         if (typeof window === 'undefined') return 100;
-        const stored = localStorage.getItem('profabel-text-scale');
+        const stored = localStorage.getItem('prosera-text-scale');
         return stored ? Number.parseInt(stored, 10) : 100;
     });
 
     const [highContrast, setHighContrast] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
-        return localStorage.getItem('profabel-high-contrast') === 'true';
+        return localStorage.getItem('prosera-high-contrast') === 'true';
     });
 
     const [showSettings, setShowSettings] = useState<boolean>(false);
 
     const [ttsEnabled, setTtsEnabled] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
-        return localStorage.getItem('profabel-tts-enabled') === 'true';
+        return localStorage.getItem('prosera-tts-enabled') === 'true';
     });
 
     const [ttsRate, setTtsRate] = useState<number>(() => {
         if (typeof window === 'undefined') return 1.0;
-        const stored = localStorage.getItem('profabel-tts-rate');
+        const stored = localStorage.getItem('prosera-tts-rate');
         return stored ? Number.parseFloat(stored) : 1.0;
     });
 
     const [selectedVoice, setSelectedVoice] = useState<string>(() => {
         if (typeof window === 'undefined') return 'auto';
-        return localStorage.getItem('profabel-tts-voice') || 'auto';
+        return localStorage.getItem('prosera-tts-voice') || 'auto';
     });
 
     const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -105,7 +105,7 @@ export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityTool
             '--font-scale',
             `${scale / 100}`,
         );
-        localStorage.setItem('profabel-text-scale', String(scale));
+        localStorage.setItem('prosera-text-scale', String(scale));
         setTextScale(scale);
     }, []);
 
@@ -118,21 +118,21 @@ export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityTool
             document.body.classList.remove('high-contrast');
             document.body.removeAttribute('data-contrast-theme');
         }
-        localStorage.setItem('profabel-high-contrast', String(newValue));
+        localStorage.setItem('prosera-high-contrast', String(newValue));
         setHighContrast(newValue);
     }, [highContrast, resolvedAppearance]);
 
     const toggleTts = useCallback(() => {
         const newValue = !ttsEnabled;
-        localStorage.setItem('profabel-tts-enabled', String(newValue));
+        localStorage.setItem('prosera-tts-enabled', String(newValue));
         setTtsEnabled(newValue);
 
         if (newValue) {
             const heading = document.querySelector('main h1, h1, [role="main"] h1');
             const pageTitle =
                 heading?.textContent?.trim() ||
-                document.title?.replace(/[-|]\s*Profabel.*$/i, '').trim() ||
-                'Profabel';
+                document.title?.replace(/[-|]\s*Prosera.*$/i, '').trim() ||
+                'Prosera';
             speak(
                 `Fitur Text-to-Speech aktif. Mode 2 kali klik diaktifkan. Klik 1 kali untuk mendengarkan, klik ke-2 kali untuk aksi tombol atau kartu. Halaman: ${pageTitle}. Tekan Escape untuk berhenti.`,
             );
@@ -143,12 +143,12 @@ export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityTool
 
     const updateTtsRate = useCallback((rate: number) => {
         setTtsRate(rate);
-        localStorage.setItem('profabel-tts-rate', String(rate));
+        localStorage.setItem('prosera-tts-rate', String(rate));
     }, []);
 
     const updateTtsVoice = useCallback((uri: string) => {
         setSelectedVoice(uri);
-        localStorage.setItem('profabel-tts-voice', uri);
+        localStorage.setItem('prosera-tts-voice', uri);
         setTimeout(() => {
             speak('Pilihan suara berhasil diubah');
         }, 150);
@@ -211,7 +211,7 @@ export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityTool
                     title="Preferensi Aksesibilitas"
                     className={
                         isHeader
-                            ? 'relative flex h-10 w-10 items-center justify-center rounded-full text-blue-100 transition hover:bg-white/10 hover:text-[#00BFD1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BFD1]'
+                            ? 'relative flex h-10 w-10 items-center justify-center rounded-full text-[#101B4D] dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0]'
                             : 'relative flex items-center justify-center rounded-full bg-[#123B5D] text-white shadow-xl ring-2 ring-white transition hover:bg-[#0C2742] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95'
                     }
                     style={isHeader ? undefined : { width: '56px', height: '56px' }}
@@ -296,7 +296,7 @@ export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityTool
                                 className="w-full justify-center"
                                 style={{ minHeight: '38px' }}
                             >
-                                <Moon className="mr-1.5 h-4 w-4 text-indigo-400" />
+                                <Moon className="mr-1.5 h-4 w-4 text-sky-500 dark:text-[#38BDF8]" />
                                 Gelap
                             </Button>
                         </div>

@@ -344,7 +344,7 @@ class CandidateController extends Controller
                 'email' => $user?->email ?? '-',
                 'phone' => $profile->phone ?: '-',
                 'domicile' => $profile->domicile ?: '-',
-                'current_job_title' => $profile->current_job_title ?: ($latestApp?->vacancy?->title ?? 'Talenta Profabel'),
+                'current_job_title' => $profile->current_job_title ?: ($latestApp?->vacancy?->title ?? 'Talenta Prosera'),
                 'bio' => $profile->bio ?: '',
                 'linkedin_url' => $profile->linkedin_url,
                 'portfolio_url' => $profile->portfolio_url,
@@ -574,7 +574,7 @@ class CandidateController extends Controller
             'vacancy_id' => $application->vacancy_id,
             'applied_at' => $application->applied_at ? $application->applied_at->format('d M Y') : $application->created_at->format('d M Y'),
             'applied_time_ago' => $application->applied_at ? $application->applied_at->diffForHumans() : $application->created_at->diffForHumans(),
-            'source' => 'Website Profabel',
+            'source' => 'Website Prosera',
             'status' => $application->status,
             'status_label' => match($application->status) {
                 'submitted' => 'Seleksi Administrasi',

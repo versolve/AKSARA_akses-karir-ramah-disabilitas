@@ -46,11 +46,11 @@ class EmailAutomation extends Model
     {
         try {
             $automation = static::where('key', $key)->first();
-            $raw = ($automation && !empty($automation->subject)) ? $automation->subject : ($defaultSubject ?? 'Pemberitahuan Profabel');
+            $raw = ($automation && !empty($automation->subject)) ? $automation->subject : ($defaultSubject ?? 'Pemberitahuan Prosera');
 
             return static::replacePlaceholders($raw, $variables);
         } catch (\Throwable $e) {
-            return $defaultSubject ?? 'Pemberitahuan Profabel';
+            return $defaultSubject ?? 'Pemberitahuan Prosera';
         }
     }
 
@@ -59,7 +59,7 @@ class EmailAutomation extends Model
      */
     public static function replacePlaceholders(string $text, array $variables = []): string
     {
-        $app = config('app.name', 'Profabel');
+        $app = config('app.name', 'Prosera');
         $variables['app_name'] = $variables['app_name'] ?? $app;
 
         foreach ($variables as $key => $val) {

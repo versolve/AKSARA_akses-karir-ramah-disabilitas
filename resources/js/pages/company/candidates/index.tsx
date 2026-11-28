@@ -200,7 +200,7 @@ export default function CandidatesIndex({
             return <Accessibility className="h-3.5 w-3.5 text-[#1769E0] dark:text-[#38BDF8] shrink-0" />;
         }
         if (lower.includes('rungu') || lower.includes('telinga') || lower.includes('wicara')) {
-            return <Ear className="h-3.5 w-3.5 text-purple-600 dark:text-purple-300 shrink-0" />;
+            return <Ear className="h-3.5 w-3.5 text-cyan-700 dark:text-cyan-300 shrink-0" />;
         }
         if (lower.includes('netra') || lower.includes('mata') || lower.includes('vision') || lower.includes('buta')) {
             return <EyeOff className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300 shrink-0" />;
@@ -234,7 +234,7 @@ export default function CandidatesIndex({
 
     return (
         <CompanyLayout>
-            <Head title="Database Kandidat (Talent Pool) - Profabel Perusahaan" />
+            <Head title="Database Kandidat (Talent Pool) - Prosera Perusahaan" />
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
                 {/* Header */}
@@ -286,10 +286,10 @@ export default function CandidatesIndex({
 
                     <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-white/10 dark:bg-[#071336]">
                         <div className="flex items-center justify-between">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-300">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#023D87] dark:bg-cyan-950/50 dark:text-cyan-300">
                                 <Accessibility className="h-6 w-6" />
                             </div>
-                            <span className="rounded-full bg-purple-50 px-2.5 py-0.5 text-[11px] font-bold text-purple-600 dark:bg-purple-950/50 dark:text-purple-300">
+                            <span className="rounded-full bg-[#E0F9FB] px-2.5 py-0.5 text-[11px] font-bold text-[#023D87] dark:bg-cyan-950/50 dark:text-cyan-300">
                                 {stats.disability_pct}% Pool
                             </span>
                         </div>
@@ -403,7 +403,7 @@ export default function CandidatesIndex({
                                     <option value="non_disability">Non-Disabilitas</option>
                                 </select>
 
-                                {/* Filter Riwayat Terbaik */}
+                                {/* Filter Riwayat Seleksi */}
                                 <select
                                     value={statusFilter}
                                     onChange={(e) => handleFilterChange('status', e.target.value)}
@@ -602,7 +602,7 @@ export default function CandidatesIndex({
                                                                             href={`/company/applications?search=${encodeURIComponent(c.name)}`}
                                                                             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0]"
                                                                         >
-                                                                            <Layers className="h-4 w-4 text-purple-600" />
+                                                                            <Layers className="h-4 w-4 text-[#008899]" />
                                                                             <span>Kelola di Lamaran Masuk</span>
                                                                         </Link>
                                                                     </DropdownMenuItem>
@@ -695,7 +695,7 @@ export default function CandidatesIndex({
                                                     <circle cx="50" cy="50" r="38" fill="transparent" stroke="#1769E0" strokeWidth="14" strokeDasharray={`${fisikDash} ${circumference}`} strokeDashoffset={fisikOffset} />
                                                 )}
                                                 {runguDash > 0 && (
-                                                    <circle cx="50" cy="50" r="38" fill="transparent" stroke="#8B5CF6" strokeWidth="14" strokeDasharray={`${runguDash} ${circumference}`} strokeDashoffset={runguOffset} />
+                                                    <circle cx="50" cy="50" r="38" fill="transparent" stroke="#00BFD1" strokeWidth="14" strokeDasharray={`${runguDash} ${circumference}`} strokeDashoffset={runguOffset} />
                                                 )}
                                                 {netraDash > 0 && (
                                                     <circle cx="50" cy="50" r="38" fill="transparent" stroke="#F59E0B" strokeWidth="14" strokeDasharray={`${netraDash} ${circumference}`} strokeDashoffset={netraOffset} />
@@ -729,7 +729,7 @@ export default function CandidatesIndex({
                                     </div>
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <span className="h-2.5 w-2.5 rounded-full bg-purple-500" />
+                                            <span className="h-2.5 w-2.5 rounded-full bg-[#00BFD1]" />
                                             <span className="text-slate-600 dark:text-slate-300">Tunarungu / Wicara</span>
                                         </div>
                                         <span className="text-slate-900 dark:text-white">{div.rungu} ({div.rungu_pct}%)</span>
@@ -766,9 +766,10 @@ export default function CandidatesIndex({
                                 </h3>
                                 <Link
                                     href="/company/applications"
-                                    className="text-xs font-bold text-[#1769E0] hover:underline dark:text-[#38BDF8]"
+                                    className="inline-flex items-center gap-1 text-xs font-bold text-[#1769E0] hover:underline dark:text-[#38BDF8]"
                                 >
-                                    Lamaran Masuk →
+                                    <span>Lamaran Masuk</span>
+                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                                 </Link>
                             </div>
 
@@ -892,7 +893,7 @@ export default function CandidatesIndex({
                                         <span>{quickViewCandidate.disability_type}</span>
                                     </div>
                                     <p className="text-[11px] text-slate-500">
-                                        Status Terbaik: <strong className="text-slate-700 dark:text-slate-200">{quickViewCandidate.status_label}</strong>
+                                        Status Terakhir: <strong className="text-slate-700 dark:text-slate-200">{quickViewCandidate.status_label}</strong>
                                     </p>
                                 </div>
 
@@ -982,7 +983,7 @@ export default function CandidatesIndex({
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition"
                                     >
-                                        <Download className="h-3.5 w-3.5 text-purple-600" />
+                                        <Download className="h-3.5 w-3.5 text-[#1769E0]" />
                                         <span>Unduh CV</span>
                                     </a>
                                 )}

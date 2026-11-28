@@ -22,6 +22,7 @@ import {
     RotateCcw,
     Search,
     Sparkles,
+    Star,
     Users,
     Volume2,
     VolumeX,
@@ -436,7 +437,7 @@ export default function JobsIndex({
 
     return (
         <AppLayout>
-            <Head title="Cari Kerja - Lowongan Ramah Disabilitas Profabel" />
+            <Head title="Cari Kerja - Lowongan Inklusif Prosera" />
 
             <div className="space-y-6 py-6 sm:py-8">
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
@@ -459,7 +460,7 @@ export default function JobsIndex({
                                         Filter Pencarian
                                     </h2>
                                     {activeFiltersCount > 0 && (
-                                        <span className="rounded-full bg-[#EBF5FA] dark:bg-sky-950/40 text-[#007F96] dark:text-sky-300 px-2 py-0.5 text-[10px] font-bold">
+                                        <span className="rounded-full bg-[#EBF5FA] dark:bg-sky-950/40 text-[#123B5D] dark:text-sky-300 px-2 py-0.5 text-[10px] font-bold">
                                             {activeFiltersCount}
                                         </span>
                                     )}
@@ -483,7 +484,7 @@ export default function JobsIndex({
                                     <div
                                         className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 transition-transform duration-300 ease-in-out hover:bg-slate-200 ${
                                             isMobileFilterOpen
-                                                ? 'rotate-180 bg-[#EBF5FA] text-[#007F96]'
+                                                ? 'rotate-180 bg-[#EBF5FA] text-[#123B5D]'
                                                 : 'rotate-0'
                                         }`}
                                         title={
@@ -546,8 +547,8 @@ export default function JobsIndex({
                                 onClick={toggleRecommended}
                                 className={`w-full flex items-center justify-center gap-2 rounded-xl py-2 px-3 text-xs font-bold transition shadow-2xs cursor-pointer ${
                                     isRecommended
-                                        ? 'bg-[#123B5D] text-white ring-2 ring-[#007F96]/40 shadow-sm'
-                                        : 'bg-white dark:bg-[#071336] border border-amber-300 dark:border-amber-700/40 text-[#102B4B] dark:text-white hover:bg-amber-50 dark:hover:bg-amber-950/30 hover:border-[#007F96]'
+                                        ? 'bg-[#123B5D] text-white ring-2 ring-[#123B5D]/40 shadow-sm'
+                                        : 'bg-white dark:bg-[#071336] border border-amber-300 dark:border-amber-700/40 text-[#102B4B] dark:text-white hover:bg-amber-50 dark:hover:bg-amber-950/30 hover:border-[#123B5D]'
                                 }`}
                                 title={auth?.user ? 'Filter lowongan sesuai profil dan keahlian Anda' : 'Masuk untuk melihat rekomendasi profil Anda'}
                             >
@@ -583,8 +584,8 @@ export default function JobsIndex({
                                             onClick={() => handleKeywordClick(keywordItem.label)}
                                             className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
                                                 isSelected
-                                                    ? 'bg-[#007F96] text-white font-bold shadow-2xs'
-                                                    : 'bg-[#F8FAFC] dark:bg-white/5 border border-[#E2E8F0] dark:border-white/10 text-[#334155] dark:text-slate-300 hover:border-[#007F96] hover:bg-[#F0F9FB] dark:hover:bg-white/10'
+                                                    ? 'bg-[#123B5D] text-white font-bold shadow-2xs'
+                                                    : 'bg-[#F8FAFC] dark:bg-white/5 border border-[#E2E8F0] dark:border-white/10 text-[#334155] dark:text-slate-300 hover:border-[#123B5D] hover:bg-[#F0F9FB] dark:hover:bg-white/10'
                                             }`}
                                             title={keywordItem.is_profile ? 'Keahlian dari profil Anda' : 'Kata kunci populer'}
                                         >
@@ -622,7 +623,7 @@ export default function JobsIndex({
                                         { preserveState: true },
                                     );
                                 }}
-                                className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#007F96] focus:bg-white dark:focus:bg-[#071336]"
+                                className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#123B5D] focus:bg-white dark:focus:bg-[#071336]"
                             >
                                 <option value="" className="dark:bg-[#071336]">Semua Lokasi</option>
                                 <option value="Jakarta" className="dark:bg-[#071336]">Jakarta</option>
@@ -669,7 +670,7 @@ export default function JobsIndex({
                                                     { preserveState: true },
                                                 );
                                             }}
-                                            className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#007F96]"
+                                            className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#123B5D]"
                                         />
                                         <span>{item.label}</span>
                                     </label>
@@ -688,7 +689,7 @@ export default function JobsIndex({
                             </label>
                             <select
                                 id="filter-industry"
-                                className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#007F96] focus:bg-white dark:focus:bg-[#071336]"
+                                className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#123B5D] focus:bg-white dark:focus:bg-[#071336]"
                             >
                                 <option value="" className="dark:bg-[#071336]">Semua Industri</option>
                                 <option value="it" className="dark:bg-[#071336]">Teknologi Informasi</option>
@@ -751,7 +752,7 @@ export default function JobsIndex({
                                                     { preserveState: true },
                                                 );
                                             }}
-                                            className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#007F96]"
+                                            className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#123B5D]"
                                         />
                                         <span>{item.label}</span>
                                     </label>
@@ -794,7 +795,7 @@ export default function JobsIndex({
                                                     { preserveState: true },
                                                 );
                                             }}
-                                            className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#007F96]"
+                                            className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#123B5D]"
                                         />
                                         <span>{item.label}</span>
                                     </label>
@@ -870,11 +871,11 @@ export default function JobsIndex({
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="cari nama pekerjaan, perusahaan, atau kata kunci..."
-                                className="min-h-[46px] w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] py-3 pr-24 pl-10 text-xs text-[#102B4B] dark:text-white transition outline-none placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 sm:text-sm"
+                                className="min-h-[46px] w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] py-3 pr-24 pl-10 text-xs text-[#102B4B] dark:text-white transition outline-none placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 sm:text-sm"
                             />
                             <button
                                 type="submit"
-                                className="absolute right-1.5 cursor-pointer rounded-xl bg-[#007F96] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#123B5D]"
+                                className="absolute right-1.5 cursor-pointer rounded-xl bg-[#123B5D] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#0B263D]"
                             >
                                 Cari
                             </button>
@@ -991,13 +992,14 @@ export default function JobsIndex({
                                                                         );
                                                                     }
                                                                 }}
-                                                                className="line-clamp-1 text-sm font-bold text-[#102B4B] dark:text-white hover:text-[#007F96] dark:hover:text-[#38BDF8] sm:text-base"
+                                                                className="line-clamp-1 text-sm font-bold text-[#102B4B] dark:text-white hover:text-[#123B5D] dark:hover:text-[#38BDF8] sm:text-base"
                                                             >
                                                                 {job.title}
                                                             </Link>
                                                             {job.is_featured && (
-                                                                <span className="inline-flex shrink-0 items-center rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
-                                                                    ⭐ Unggulan
+                                                                <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                                                                    <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-500 shrink-0" aria-hidden="true" />
+                                                                    <span>Unggulan</span>
                                                                 </span>
                                                             )}
                                                         </div>
@@ -1074,7 +1076,7 @@ export default function JobsIndex({
                                                     </span>
                                                 </span>
                                                 <span className="text-[10px] font-semibold text-slate-700 dark:text-slate-300 uppercase">
-                                                    ★ {job.work_model}
+                                                    {job.work_model}
                                                 </span>
                                             </div>
 
@@ -1190,7 +1192,8 @@ export default function JobsIndex({
                                         )}
                                         {selectedJob.is_featured && (
                                             <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800/40 px-2.5 py-1 text-xs font-bold text-amber-800 dark:text-amber-300 shadow-2xs">
-                                                ⭐ Lowongan Unggulan
+                                                <Star className="h-3 w-3 fill-amber-500 text-amber-500 shrink-0" aria-hidden="true" />
+                                                <span>Lowongan Unggulan</span>
                                             </span>
                                         )}
                                         {selectedJob.is_profile_match && (
@@ -1326,7 +1329,7 @@ export default function JobsIndex({
                     className="fixed right-6 bottom-[6.5rem] z-40 flex h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] dark:border-white/10 bg-white dark:bg-[#071336] p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95"
                 >
                     <img
-                        src="/images/logos/logo_profabel_ai.svg"
+                        src="/images/logos/logo_prosera_ai.svg"
                         alt=""
                         className="h-full w-full object-contain"
                     />

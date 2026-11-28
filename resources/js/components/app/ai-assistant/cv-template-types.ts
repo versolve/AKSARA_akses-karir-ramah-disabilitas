@@ -194,7 +194,7 @@ export function getSampleCvData(): CvData {
         },
         projects: [
             {
-                name: 'Profabel Career Portal',
+                name: 'Prosera Career Portal',
                 period: '2024',
                 description:
                     'Platform rekrutmen tenaga kerja ramah disabilitas pertama dengan fitur AI Job Matching dan ATS CV Reviewer real-time.',
@@ -362,7 +362,7 @@ export function generatePlainTextCv(template: CvTemplateId, data: CvData): strin
 
     lines.push(data.name);
     if (template === 'compact' && data.job_title) {
-        lines.push(`${data.name} — ${data.job_title}`);
+        lines.push(`${data.name} - ${data.job_title}`);
     } else if (data.job_title) {
         lines.push(data.job_title);
     }
@@ -417,7 +417,7 @@ export function generatePlainTextCv(template: CvTemplateId, data: CvData): strin
     if (data.certifications.length > 0) {
         lines.push('--- SERTIFIKASI & LISENSI ---');
         data.certifications.forEach((cert) => {
-            lines.push(`• ${cert.name}${cert.issuer ? ` — ${cert.issuer}` : ''}${cert.period ? ` (${cert.period})` : ''}`);
+            lines.push(`• ${cert.name}${cert.issuer ? `, ${cert.issuer}` : ''}${cert.period ? ` (${cert.period})` : ''}`);
         });
         lines.push('');
     }

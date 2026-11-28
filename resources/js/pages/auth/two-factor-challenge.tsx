@@ -83,7 +83,7 @@ export default function TwoFactorChallenge({ userEmail, status }: Props) {
 
     return (
         <>
-            <Head title="Verifikasi Dua Langkah - Profabel" />
+            <Head title="Verifikasi Dua Langkah - Prosera" />
 
             <div className="space-y-5">
                 {status && (

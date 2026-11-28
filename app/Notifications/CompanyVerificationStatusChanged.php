@@ -28,14 +28,14 @@ class CompanyVerificationStatusChanged extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $defaultSubject = $this->isApproved
-            ? "[Profabel] Selamat! Akun Perusahaan {$this->company->company_name} Telah Terverifikasi Resmi"
-            : "[Profabel] Pemberitahuan: Pembaruan Status Verifikasi Perusahaan {$this->company->company_name}";
+            ? "[Prosera] Selamat! Akun Perusahaan {$this->company->company_name} Telah Terverifikasi Resmi"
+            : "[Prosera] Pemberitahuan: Pembaruan Status Verifikasi Perusahaan {$this->company->company_name}";
 
         $subject = \App\Models\EmailAutomation::getSubject('company_verification', [
             'company_name' => $this->company->company_name,
             'user_name' => $notifiable->name ?? 'Mitra Perusahaan',
             'status_label' => $this->isApproved ? 'Terverifikasi Resmi' : 'Ditangguhkan',
-            'app_name' => config('app.name', 'Profabel'),
+            'app_name' => config('app.name', 'Prosera'),
         ], $defaultSubject);
 
         \App\Models\EmailLog::log($notifiable->email, $subject, 'company_verification', $notifiable->name ?? null);
@@ -59,7 +59,7 @@ class CompanyVerificationStatusChanged extends Notification
             'company_name' => $this->company->company_name,
             'is_approved' => $this->isApproved,
             'message' => $this->isApproved
-                ? "Selamat! Akun perusahaan {$this->company->company_name} telah resmi diverifikasi oleh tim Profabel."
+                ? "Selamat! Akun perusahaan {$this->company->company_name} telah resmi diverifikasi oleh tim Prosera."
                 : "Status verifikasi akun perusahaan {$this->company->company_name} saat ini ditangguhkan oleh tim verifikator.",
             'category' => 'verification',
             'link' => $this->isApproved ? '/company/vacancies/create' : '/company/profile',

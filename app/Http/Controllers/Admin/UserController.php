@@ -208,12 +208,6 @@ class UserController extends Controller
         $this->validateAdminPassword($request);
 
         DB::transaction(function () use ($user) {
-            if ($user->current_team_id) {
-                $team = \App\Models\Team::find($user->current_team_id);
-                if ($team && $team->is_personal) {
-                    $team->delete();
-                }
-            }
             $user->delete();
         });
 

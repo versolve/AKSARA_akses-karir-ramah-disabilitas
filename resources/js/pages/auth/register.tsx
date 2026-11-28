@@ -1,9 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
-import TeamInvitationAlert from '@/components/team-invitation-alert';
 import { Accessibility, ArrowRight, Building2, Eye, EyeOff, Lock, Mail, User, UserPlus } from 'lucide-react';
 import { useState, type FormEvent, type ReactElement } from 'react';
-import type { TeamInvitationContext } from '@/types';
 
 interface DisabilityOption {
     id: string;
@@ -46,7 +44,6 @@ const DISABILITY_OPTIONS: DisabilityOption[] = [
 
 type Props = {
     passwordRules?: string;
-    teamInvitation?: TeamInvitationContext | null;
 };
 
 function GoogleIcon({ className = 'h-5 w-5' }: { className?: string }) {
@@ -72,7 +69,7 @@ function GoogleIcon({ className = 'h-5 w-5' }: { className?: string }) {
     );
 }
 
-export default function Register({ teamInvitation }: Props): ReactElement {
+export default function Register(_props: Props): ReactElement {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -97,15 +94,24 @@ export default function Register({ teamInvitation }: Props): ReactElement {
         });
     };
 
+    const handleGoogleRegister = (): void => {
+        const params = new URLSearchParams({
+            intent: 'register',
+            role: data.role,
+        });
+
+        if (data.role === 'pelamar' && data.has_disability) {
+            data.disability_types.forEach((type) => {
+                params.append('disability_types[]', type);
+            });
+        }
+
+        window.location.href = `/auth/google/redirect?${params.toString()}`;
+    };
+
     return (
         <>
-            <Head title="Buat Akun Profabel" />
-
-            {teamInvitation && (
-                <div className="mb-4">
-                    <TeamInvitationAlert invitation={teamInvitation} action="Register" />
-                </div>
-            )}
+            <Head title="Buat Akun Prosera" />
 
             {/* Top Icon Badge from reference */}
             <div className="w-14 h-14 rounded-full bg-[#EBF5FA] flex items-center justify-center text-[#123B5D] mb-4">
@@ -115,12 +121,18 @@ export default function Register({ teamInvitation }: Props): ReactElement {
             {/* Heading & Subtitle */}
             <div className="mb-6">
                 <h1 className="text-3xl sm:text-4xl font-extrabold text-[#102B4B] tracking-tight">
-                    Buat Akun Profabel
+                    Buat Akun Prosera
                 </h1>
                 <p className="mt-1 text-sm text-[#64748B] leading-relaxed">
                     Langkah pertama menuju karier yang lebih inklusif.
                 </p>
             </div>
+
+            {(errors as Record<string, string>).google && (
+                <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+                    {(errors as Record<string, string>).google}
+                </div>
+            )}
 
             {/* Role Selection Tabs (Pelamar vs Perusahaan/HR) */}
             <div className="grid grid-cols-2 gap-3 mb-6">
@@ -209,7 +221,7 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                                     ? 'Masukkan nama perusahaan anda'
                                     : 'Masukkan nama lengkap anda'
                             }
-                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-4 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 outline-none transition min-h-[48px]"
+                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-4 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[48px]"
                         />
                     </div>
                     <InputError message={errors.name} className="mt-1" />
@@ -235,7 +247,7 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                             required
                             autoComplete="email"
                             placeholder="nama@email.com"
-                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-4 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 outline-none transition min-h-[48px]"
+                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-4 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[48px]"
                         />
                     </div>
                     {emailBlurred && data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) && (
@@ -259,11 +271,11 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                                         setData('disability_types', []);
                                     }
                                 }}
-                                className="mt-1 h-4 w-4 rounded border-[#CBD5E1] text-[#123B5D] focus:ring-[#007F96] cursor-pointer"
+                                className="mt-1 h-4 w-4 rounded border-[#CBD5E1] text-[#123B5D] focus:ring-[#123B5D] cursor-pointer"
                             />
                             <label htmlFor="has_disability" className="cursor-pointer select-none">
                                 <span className="block text-sm font-bold text-[#102B4B] leading-tight flex items-center gap-1.5">
-                                    <Accessibility className="h-4 w-4 text-[#007F96]" />
+                                    <Accessibility className="h-4 w-4 text-[#123B5D]" />
                                     <span>Saya memiliki ragam disabilitas / kebutuhan aksesibilitas</span>
                                 </span>
                                 <span className="block text-xs text-[#64748B] mt-0.5 leading-relaxed">
@@ -285,7 +297,7 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                                                 key={opt.id}
                                                 className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition select-none ${
                                                     isChecked
-                                                        ? 'border-[#007F96] bg-[#EBF5FA] ring-1 ring-[#007F96]'
+                                                        ? 'border-[#123B5D] bg-[#EBF5FA] ring-1 ring-[#123B5D]'
                                                         : 'border-[#E2E8F0] bg-white hover:bg-slate-50'
                                                 }`}
                                             >
@@ -298,7 +310,7 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                                                             : [...data.disability_types, opt.id];
                                                         setData('disability_types', next);
                                                     }}
-                                                    className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#007F96] focus:ring-[#007F96]"
+                                                    className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#123B5D] focus:ring-[#123B5D]"
                                                 />
                                                 <div className="min-w-0">
                                                     <div className="text-xs font-bold text-[#102B4B] leading-tight">
@@ -333,7 +345,7 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                             required
                             autoComplete="new-password"
                             placeholder="Buat password Anda"
-                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-11 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 outline-none transition min-h-[48px]"
+                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-11 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[48px]"
                         />
                         <button
                             type="button"
@@ -369,7 +381,7 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                             required
                             autoComplete="new-password"
                             placeholder="Masukkan ulang password Anda"
-                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-11 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20 outline-none transition min-h-[48px]"
+                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-11 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[48px]"
                         />
                         <button
                             type="button"
@@ -396,7 +408,7 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                         type="checkbox"
                         checked={agreedToTerms}
                         onChange={(e) => setAgreedToTerms(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded border-[#E2E8F0] text-[#123B5D] focus:ring-[#007F96]"
+                        className="mt-0.5 h-4 w-4 rounded border-[#E2E8F0] text-[#123B5D] focus:ring-[#123B5D]"
                         required
                     />
                     <label htmlFor="terms" className="text-xs text-[#102B4B] leading-relaxed cursor-pointer select-none">
@@ -408,7 +420,7 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                         <a href="#" className="text-[#1674D1] hover:underline font-medium">
                             Kebijakan Privasi
                         </a>{' '}
-                        Profabel.
+                        Prosera.
                     </label>
                 </div>
 
@@ -435,11 +447,11 @@ export default function Register({ teamInvitation }: Props): ReactElement {
                 {/* Google Sign Up Button */}
                 <button
                     type="button"
-                    onClick={() => alert('Fitur Daftar dengan Google terhubung via OAuth')}
+                    onClick={handleGoogleRegister}
                     className="w-full rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#102B4B] font-bold py-3 px-4 flex items-center justify-center gap-2.5 text-sm shadow-xs transition min-h-[48px] cursor-pointer"
                 >
                     <GoogleIcon className="h-5 w-5" />
-                    <span>Daftar dengan google</span>
+                    <span>Daftar dengan Google</span>
                 </button>
 
                 {/* Footer Link */}

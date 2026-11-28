@@ -8,6 +8,8 @@ use App\Models\JobSeekerProfile;
 use App\Models\Vacancy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -43,12 +45,34 @@ class ApplicationController extends Controller
             ]);
         }
 
+        $cvSource = $request->input('cv_source', 'upload');
+
         $validated = $request->validate([
+            'cv_source' => ['nullable', 'string', 'in:profile,upload'],
             'cover_letter' => ['nullable', 'string'],
-            'cv' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'cv' => [
+                $cvSource === 'profile' ? 'nullable' : 'required',
+                'file',
+                'mimes:pdf,doc,docx',
+                'max:5120',
+            ],
+        ], [
+            'cv.required' => 'Silakan unggah berkas CV atau pilih CV yang tersimpan di profil Anda.',
         ]);
 
-        $cvPath = $request->file('cv')->store('cvs', 'public');
+        if ($cvSource === 'profile') {
+            if (! $seeker->cv_path || ! Storage::disk('public')->exists($seeker->cv_path)) {
+                throw ValidationException::withMessages([
+                    'cv' => 'Anda belum memiliki CV tersimpan di profil. Silakan unggah CV baru terlebih dahulu.',
+                ]);
+            }
+
+            $extension = pathinfo($seeker->cv_path, PATHINFO_EXTENSION) ?: 'pdf';
+            $cvPath = 'cvs/' . Str::random(40) . '.' . $extension;
+            Storage::disk('public')->copy($seeker->cv_path, $cvPath);
+        } else {
+            $cvPath = $request->file('cv')->store('cvs', 'public');
+        }
 
         $application = Application::create([
             'vacancy_id' => $vacancy->id,

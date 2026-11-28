@@ -512,7 +512,7 @@ export function useTTS({ enabled, rate = 1.0, lang = 'id-ID', voiceURI }: UseTTS
     // Expose programmatic speak helper on window for direct component calls (e.g., Notification speech)
     useEffect(() => {
         if (typeof window !== 'undefined') {
-            (window as any).profabelSpeak = (text: string, targetEl?: HTMLElement | null) => {
+            (window as any).proseraSpeak = (text: string, targetEl?: HTMLElement | null) => {
                 if (enabled) {
                     speak(text, targetEl);
                 }
@@ -520,7 +520,7 @@ export function useTTS({ enabled, rate = 1.0, lang = 'id-ID', voiceURI }: UseTTS
         }
         return () => {
             if (typeof window !== 'undefined') {
-                delete (window as any).profabelSpeak;
+                delete (window as any).proseraSpeak;
             }
         };
     }, [enabled, speak]);
@@ -543,7 +543,7 @@ export function useTTS({ enabled, rate = 1.0, lang = 'id-ID', voiceURI }: UseTTS
                 const heading = document.querySelector('main h1, h1, [role="main"] h1');
                 const rawTitle =
                     heading?.textContent?.trim() ||
-                    document.title?.replace(/[-|]\s*Profabel.*$/i, '').trim() ||
+                    document.title?.replace(/[-|]\s*Prosera.*$/i, '').trim() ||
                     'Halaman baru';
                 const pageTitle = cleanText(rawTitle);
 

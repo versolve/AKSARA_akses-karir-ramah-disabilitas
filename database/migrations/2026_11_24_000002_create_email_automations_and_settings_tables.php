@@ -31,7 +31,7 @@ return new class extends Migration
         Schema::create('email_template_settings', function (Blueprint $table) {
             $table->id();
             $table->string('header_logo_type')->default('text'); // text, image, both
-            $table->string('header_logo_text')->default('Profabel');
+            $table->string('header_logo_text')->default('Prosera');
             $table->string('header_logo_subtitle')->default('Platform Karier Ramah Disabilitas');
             $table->string('header_logo_url')->nullable();
             $table->string('header_bg_type')->default('gradient'); // gradient, solid
@@ -46,7 +46,7 @@ return new class extends Migration
             $table->string('footer_support_email')->nullable();
             $table->string('footer_support_phone')->nullable();
             $table->string('footer_address')->nullable();
-            $table->string('footer_copyright')->default('© {{year}} Profabel. Seluruh hak cipta dilindungi.');
+            $table->string('footer_copyright')->default('© {{year}} Prosera. Seluruh hak cipta dilindungi.');
             $table->json('footer_social_links')->nullable();
             $table->string('footer_bg_color')->default('#FAFAFA');
             $table->string('footer_text_color')->default('#94A3B8');
@@ -69,7 +69,7 @@ return new class extends Migration
         // Seed initial default header & footer branding
         DB::table('email_template_settings')->insert([
             'header_logo_type' => 'text',
-            'header_logo_text' => 'Profabel',
+            'header_logo_text' => 'Prosera',
             'header_logo_subtitle' => 'Platform Karier Ramah Disabilitas',
             'header_logo_url' => '/images/logos/logo_biru.svg',
             'header_bg_type' => 'gradient',
@@ -78,16 +78,16 @@ return new class extends Migration
             'header_text_color' => '#FFFFFF',
             'header_subtitle_color' => '#93C5FD',
             'header_padding' => 'normal',
-            'footer_disclaimer' => 'Email ini dikirim secara otomatis oleh sistem Profabel.',
+            'footer_disclaimer' => 'Email ini dikirim secara otomatis oleh sistem Prosera.',
             'footer_help_text' => 'Jika Anda tidak merasa melakukan tindakan ini atau butuh bantuan lebih lanjut, silakan hubungi tim dukungan kami.',
-            'footer_support_email' => 'support@profabel.org',
+            'footer_support_email' => 'support@prosera.org',
             'footer_support_phone' => '+62 21 1234 5678',
             'footer_address' => 'Bandung, Jawa Barat, Indonesia',
-            'footer_copyright' => '© {{year}} Profabel. Seluruh hak cipta dilindungi.',
+            'footer_copyright' => '© {{year}} Prosera. Seluruh hak cipta dilindungi.',
             'footer_social_links' => json_encode([
-                ['platform' => 'website', 'url' => 'https://profabel.org'],
-                ['platform' => 'instagram', 'url' => 'https://instagram.com/profabel.id'],
-                ['platform' => 'linkedin', 'url' => 'https://linkedin.com/company/profabel'],
+                ['platform' => 'website', 'url' => 'https://prosera.org'],
+                ['platform' => 'instagram', 'url' => 'https://instagram.com/prosera.id'],
+                ['platform' => 'linkedin', 'url' => 'https://linkedin.com/company/prosera'],
             ]),
             'footer_bg_color' => '#FAFAFA',
             'footer_text_color' => '#94A3B8',
@@ -103,12 +103,12 @@ return new class extends Migration
                 'category' => 'keamanan',
                 'recipient_type' => 'Semua Pengguna',
                 'trigger_event' => 'Terpicu otomatis saat pengguna mendaftar akun baru dan memerlukan konfirmasi 6-digit kode OTP.',
-                'subject' => 'Kode Verifikasi Akun Profabel: {{code}}',
+                'subject' => 'Kode Verifikasi Akun Prosera: {{code}}',
                 'is_active' => true,
                 'variables' => json_encode([
                     ['key' => 'code', 'label' => '6 Digit Kode OTP Verifikasi'],
                     ['key' => 'user_name', 'label' => 'Nama Lengkap Pengguna'],
-                    ['key' => 'app_name', 'label' => 'Nama Platform (Profabel)'],
+                    ['key' => 'app_name', 'label' => 'Nama Platform (Prosera)'],
                 ]),
                 'view_path' => 'emails.verify-code',
             ],
@@ -118,12 +118,12 @@ return new class extends Migration
                 'category' => 'keamanan',
                 'recipient_type' => 'Semua Pengguna',
                 'trigger_event' => 'Terpicu otomatis saat login jika pengguna mengaktifkan verifikasi keamanan dua faktor (2FA) via email.',
-                'subject' => 'Kode Autentikasi Dua Faktor (2FA) Profabel: {{code}}',
+                'subject' => 'Kode Autentikasi Dua Faktor (2FA) Prosera: {{code}}',
                 'is_active' => true,
                 'variables' => json_encode([
                     ['key' => 'code', 'label' => '6 Digit Kode OTP 2FA'],
                     ['key' => 'user_name', 'label' => 'Nama Lengkap Pengguna'],
-                    ['key' => 'app_name', 'label' => 'Nama Platform (Profabel)'],
+                    ['key' => 'app_name', 'label' => 'Nama Platform (Prosera)'],
                 ]),
                 'view_path' => 'emails.two-factor-code',
             ],
@@ -133,7 +133,7 @@ return new class extends Migration
                 'category' => 'perusahaan',
                 'recipient_type' => 'Perusahaan',
                 'trigger_event' => 'Terpicu saat admin menyetujui, menolak, atau menangguhkan verifikasi legalitas dan berkas PIC perusahaan.',
-                'subject' => '[Profabel] Pemberitahuan Status Verifikasi Perusahaan: {{company_name}}',
+                'subject' => '[Prosera] Pemberitahuan Status Verifikasi Perusahaan: {{company_name}}',
                 'is_active' => true,
                 'variables' => json_encode([
                     ['key' => 'company_name', 'label' => 'Nama Perusahaan'],
@@ -149,7 +149,7 @@ return new class extends Migration
                 'category' => 'pelamar',
                 'recipient_type' => 'Pelamar',
                 'trigger_event' => 'Terpicu otomatis ke akun pelamar segera setelah berhasil melamar lowongan pekerjaan.',
-                'subject' => '[Profabel] Konfirmasi: Lamaran Anda untuk {{job_title}} Telah Berhasil Terkirim',
+                'subject' => '[Prosera] Konfirmasi: Lamaran Anda untuk {{job_title}} Telah Berhasil Terkirim',
                 'is_active' => true,
                 'variables' => json_encode([
                     ['key' => 'user_name', 'label' => 'Nama Pelamar'],
@@ -165,7 +165,7 @@ return new class extends Migration
                 'category' => 'perusahaan',
                 'recipient_type' => 'Perusahaan',
                 'trigger_event' => 'Terpicu otomatis ke HR/perusahaan saat ada kandidat baru yang mengirim berkas lamaran.',
-                'subject' => '[Profabel] Kandidat Baru: {{applicant_name}} Melamar Posisi {{job_title}}',
+                'subject' => '[Prosera] Kandidat Baru: {{applicant_name}} Melamar Posisi {{job_title}}',
                 'is_active' => true,
                 'variables' => json_encode([
                     ['key' => 'company_name', 'label' => 'Nama Perusahaan'],
@@ -216,7 +216,7 @@ return new class extends Migration
                 'category' => 'sistem',
                 'recipient_type' => 'Semua Pengguna',
                 'trigger_event' => 'Terpicu saat pengguna menerima pesan obrolan atau balasan baru pada percakapan aktif.',
-                'subject' => '[Profabel] Pesan Baru dari {{sender_name}} terkait {{context_title}}',
+                'subject' => '[Prosera] Pesan Baru dari {{sender_name}} terkait {{context_title}}',
                 'is_active' => true,
                 'variables' => json_encode([
                     ['key' => 'user_name', 'label' => 'Nama Penerima Pesan'],
@@ -232,7 +232,7 @@ return new class extends Migration
                 'category' => 'keamanan',
                 'recipient_type' => 'Semua Pengguna',
                 'trigger_event' => 'Terpicu otomatis saat ada aktivitas keamanan krusial seperti perubahan kata sandi atau aktivasi 2FA.',
-                'subject' => '[Profabel] Peringatan Keamanan: Aktivitas Akun Baru Terdeteksi',
+                'subject' => '[Prosera] Peringatan Keamanan: Aktivitas Akun Baru Terdeteksi',
                 'is_active' => true,
                 'variables' => json_encode([
                     ['key' => 'user_name', 'label' => 'Nama Pemilik Akun'],
@@ -249,7 +249,7 @@ return new class extends Migration
                 'category' => 'pelamar',
                 'recipient_type' => 'Pelamar',
                 'trigger_event' => 'Terpicu saat ada lowongan pekerjaan baru yang relevan dengan profil disabilitas & keahlian pelamar.',
-                'subject' => '[Profabel] Lowongan Baru yang Cocok untuk Anda: {{job_title}}',
+                'subject' => '[Prosera] Lowongan Baru yang Cocok untuk Anda: {{job_title}}',
                 'is_active' => true,
                 'variables' => json_encode([
                     ['key' => 'user_name', 'label' => 'Nama Pelamar'],
@@ -266,7 +266,7 @@ return new class extends Migration
                 'category' => 'pelamar',
                 'recipient_type' => 'Pelamar',
                 'trigger_event' => 'Terpicu otomatis beberapa hari sebelum lowongan yang disimpan pelamar di favorit ditutup.',
-                'subject' => '[Profabel] Segera Ditutup: Lowongan {{job_title}} di {{company_name}}',
+                'subject' => '[Prosera] Segera Ditutup: Lowongan {{job_title}} di {{company_name}}',
                 'is_active' => true,
                 'variables' => json_encode([
                     ['key' => 'user_name', 'label' => 'Nama Pelamar'],

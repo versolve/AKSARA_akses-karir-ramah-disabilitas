@@ -283,7 +283,7 @@ export default function AdminMessagesIndex({
 
   return (
     <AdminLayout>
-      <Head title="Pusat Pesan & Pengumuman - Profabel" />
+      <Head title="Pusat Pesan & Pengumuman - Prosera" />
 
       <div className="min-h-screen bg-[#F8FBFE] px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px] space-y-6">
@@ -359,7 +359,7 @@ export default function AdminMessagesIndex({
                 <p className="mt-2 text-2xl font-black text-[#102B4B]">{counts.total_announcements}</p>
                 <p className="mt-1 text-[11px] text-slate-400">Siaran aktif</p>
               </div>
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#008899]">
                 <Megaphone className="h-6 w-6" />
               </div>
             </article>
@@ -480,7 +480,7 @@ export default function AdminMessagesIndex({
                       const roleBadgeBg =
                         conv.user.role === 'pelamar'
                           ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-purple-50 text-purple-700';
+                          : 'bg-[#E0F9FB] text-[#023D87]';
 
                       return (
                         <div
@@ -583,7 +583,7 @@ export default function AdminMessagesIndex({
                               className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                 activeConversation.user.role === 'pelamar'
                                   ? 'bg-emerald-50 text-emerald-700'
-                                  : 'bg-purple-50 text-purple-700'
+                                  : 'bg-[#E0F9FB] text-[#023D87]'
                               }`}
                             >
                               {activeConversation.user.role_label}
@@ -626,7 +626,7 @@ export default function AdminMessagesIndex({
                             >
                               <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mb-1 px-1">
                                 <span className="font-bold text-slate-600">
-                                  {isAdminSender ? 'Administrator Profabel' : m.sender_name}
+                                  {isAdminSender ? 'Administrator Prosera' : m.sender_name}
                                 </span>
                                 <span>•</span>
                                 <span>{m.time_ago}</span>
@@ -675,9 +675,9 @@ export default function AdminMessagesIndex({
                       <div className="flex flex-wrap gap-1.5">
                         {[
                           'Mohon segera melengkapi dokumen verifikasi legalitas perusahaan Anda.',
-                          'Akun dan profil Anda telah berhasil diverifikasi oleh tim Profabel.',
+                          'Akun dan profil Anda telah berhasil diverifikasi oleh tim Prosera.',
                           'Terima kasih telah menghubungi kami. Kami akan meninjau kendala Anda secepatnya.',
-                          'Lowongan pekerjaan Anda telah kami tinjau dan aktif di platform Profabel.',
+                          'Lowongan pekerjaan Anda telah kami tinjau dan aktif di platform Prosera.',
                         ].map((tpl) => (
                           <button
                             key={tpl}
@@ -734,7 +734,7 @@ export default function AdminMessagesIndex({
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-[#102B4B]">
-                      Pengumuman Siaran Platform Profabel
+                      Pengumuman Siaran Platform Prosera
                     </h3>
                     <p className="text-xs text-slate-500">
                       Pengumuman yang Anda buat akan langsung terkirim ke pesan masuk serta lonceng notifikasi pengguna yang ditargetkan.
@@ -854,7 +854,7 @@ export default function AdminMessagesIndex({
       {/* MODAL 1: KIRIM PESAN PERSONAL (Berada di bawah Header top-[72px] dengan Backdrop Blur agar Header tetap terlihat) */}
       {showPersonalModal && (
         <div
-          className="fixed inset-0 top-[72px] z-40 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 top-[72px] z-40 flex items-center justify-center p-4 bg-slate-900/50 animate-in fade-in duration-200"
           onClick={() => setShowPersonalModal(false)}
           aria-hidden="true"
         >
@@ -870,7 +870,7 @@ export default function AdminMessagesIndex({
                   Kirim Pesan Personal
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Kirim pesan langsung ke pelamar disabilitas atau perusahaan terdaftar di Profabel.
+                  Kirim pesan langsung ke pelamar disabilitas atau perusahaan terdaftar di Prosera.
                 </p>
               </div>
               <button
@@ -976,7 +976,7 @@ export default function AdminMessagesIndex({
       {/* MODAL 2: SIARKAN PENGUMUMAN (Berada di bawah Header top-[72px] dengan Backdrop Blur agar Header tetap terlihat) */}
       {showAnnouncementModal && (
         <div
-          className="fixed inset-0 top-[72px] z-40 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 top-[72px] z-40 flex items-center justify-center p-4 bg-slate-900/50 animate-in fade-in duration-200"
           onClick={() => setShowAnnouncementModal(false)}
           aria-hidden="true"
         >
@@ -992,7 +992,7 @@ export default function AdminMessagesIndex({
                   Siarkan Pengumuman Langsung
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Kirimkan pengumuman resmi ke seluruh pelamar, perusahaan, atau seluruh pengguna platform Profabel.
+                  Kirimkan pengumuman resmi ke seluruh pelamar, perusahaan, atau seluruh pengguna platform Prosera.
                 </p>
               </div>
               <button
@@ -1090,7 +1090,7 @@ export default function AdminMessagesIndex({
                   type="text"
                   value={announcementTitle}
                   onChange={(e) => setAnnouncementTitle(e.target.value)}
-                  placeholder="Contoh: Pembaruan Kebijakan & Fitur Karir Inklusif Profabel"
+                  placeholder="Contoh: Pembaruan Kebijakan & Fitur Karir Inklusif Prosera"
                   className="mt-1.5 h-10 rounded-xl text-xs"
                   required
                 />

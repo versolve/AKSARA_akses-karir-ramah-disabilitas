@@ -1,7 +1,7 @@
 @php
     $es = $emailSettings ?? \App\Models\EmailTemplateSetting::getSettings();
     $year = date('Y');
-    $copyrightText = str_replace('{{year}}', $year, $es->footer_copyright ?? '© ' . $year . ' Profabel. Seluruh hak cipta dilindungi.');
+    $copyrightText = str_replace('{{year}}', $year, $es->footer_copyright ?? '© ' . $year . ' Prosera. Seluruh hak cipta dilindungi.');
     $socials = is_array($es->footer_social_links) ? $es->footer_social_links : [];
 @endphp
 

@@ -1,6 +1,7 @@
 import { useState, useRef, type FormEvent, type ReactElement } from 'react';
 import CompanyLayout from '@/layouts/company-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -85,7 +86,7 @@ export default function CompanyProfilePage({
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [logoPreview, setLogoPreview] = useState<string | null>(company.logo_url ?? null);
 
-    const { data, setData, post, processing, errors, reset } = useForm<{
+    const { data, setData, post, processing, errors, reset, isDirty, setDefaults } = useForm<{
         company_name: string;
         industry: string;
         description: string;
@@ -129,6 +130,7 @@ export default function CompanyProfilePage({
         post('/company/profile', {
             forceFormData: true,
             preserveScroll: true,
+            onSuccess: () => setDefaults(),
         });
     };
 
@@ -139,7 +141,24 @@ export default function CompanyProfilePage({
 
     return (
         <CompanyLayout>
-            <Head title="Profil Perusahaan - Profabel" />
+            <Head title="Profil Perusahaan - Prosera" />
+            <UnsavedChangesGuard
+                isDirty={isDirty}
+                isSubmitting={processing}
+                onSave={() =>
+                    new Promise<boolean>((resolve) => {
+                        post('/company/profile', {
+                            forceFormData: true,
+                            preserveScroll: true,
+                            onSuccess: () => {
+                                setDefaults();
+                                resolve(true);
+                            },
+                            onError: () => resolve(false),
+                        });
+                    })
+                }
+            />
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
                 {/* Header Title & Subtitle */}
@@ -177,7 +196,7 @@ export default function CompanyProfilePage({
                                             type="text"
                                             value={data.company_name}
                                             onChange={(e) => setData('company_name', e.target.value)}
-                                            placeholder="Contoh: PT Profabel Karya Indonesia"
+                                            placeholder="Contoh: PT Prosera Karya Indonesia"
                                             className="h-11 rounded-xl text-xs font-semibold"
                                             required
                                         />
@@ -283,7 +302,7 @@ export default function CompanyProfilePage({
                                                     type="text"
                                                     value={data.website}
                                                     onChange={(e) => setData('website', e.target.value)}
-                                                    placeholder="Contoh: https://www.profabel.co.id"
+                                                    placeholder="Contoh: https://www.prosera.co.id"
                                                     className="h-11 pl-10 rounded-xl text-xs font-semibold"
                                                 />
                                             </div>
@@ -393,7 +412,7 @@ export default function CompanyProfilePage({
                                                     P
                                                 </div>
                                                 <span className="mt-1 text-xs font-extrabold text-[#102B4B]">
-                                                    Profabel
+                                                    Prosera
                                                 </span>
                                             </div>
                                         )}
@@ -562,7 +581,14 @@ export default function CompanyProfilePage({
                                                 : 'bg-rose-600 text-white shadow-xs'
                                         }`}
                                     >
-                                        {company.is_approved ? 'Terverifikasi' : '⚠️ Belum Terverifikasi'}
+                                        {company.is_approved ? (
+                                            'Terverifikasi'
+                                        ) : (
+                                            <>
+                                                <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                <span>Belum Terverifikasi</span>
+                                            </>
+                                        )}
                                     </span>
                                 </div>
                                 <p
@@ -573,7 +599,7 @@ export default function CompanyProfilePage({
                                     }`}
                                 >
                                     {company.is_approved
-                                        ? 'Akun dan fasilitas kerja perusahaan Anda telah diverifikasi oleh tim Profabel.'
+                                        ? 'Akun dan fasilitas kerja perusahaan Anda telah diverifikasi oleh tim Prosera.'
                                         : 'Perusahaan belum diverifikasi. Lowongan kerja yang Anda buat tidak akan tayang ke publik sebelum dokumen legalitas dan fasilitas disetujui.'}
                                 </p>
                                 <Link
@@ -587,7 +613,7 @@ export default function CompanyProfilePage({
                                     <span>
                                         {company.is_approved
                                             ? 'Kelola Berkas Verifikasi'
-                                            : 'Lengkapi & Verifikasi Akun Sekarang →'}
+                                            : 'Lengkapi & Verifikasi Akun Sekarang'}
                                     </span>
                                     <ArrowRight className="h-3.5 w-3.5" />
                                 </Link>

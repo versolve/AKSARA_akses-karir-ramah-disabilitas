@@ -1,3 +1,4 @@
+import { AiAnalysisLoadingCard } from '@/components/app/ai-assistant/ai-analysis-loading';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import {
@@ -17,6 +18,7 @@ import {
     History,
     Info,
     Lightbulb,
+    Loader2,
     MapPin,
     Minus,
     Search,
@@ -267,7 +269,7 @@ function ScoreRing({
             </svg>
             <div className="absolute text-center">
                 <strong className="block text-2xl font-extrabold text-[#102B4B] dark:text-white">
-                    {value === null ? '—' : `${score}%`}
+                    {value === null ? '-' : `${score}%`}
                 </strong>
                 <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                     {label}
@@ -955,7 +957,7 @@ export default function AiAssistantIndex({
 
     return (
         <AppLayout>
-            <Head title="AI Career Assistant - Profabel" />
+            <Head title="AI Career Assistant - Prosera" />
             <div className="min-h-screen bg-[#F5FAFD] dark:bg-[#020B3C]">
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                     {activeTab === 'home' && (
@@ -1029,11 +1031,9 @@ export default function AiAssistantIndex({
                                             <strong className="block text-sm font-bold text-[#102B4B] dark:text-white">
                                                 Riwayat Analisis
                                             </strong>
-                                            <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                {historyList.length} hasil
-                                                tersimpan · maksimal 20 per
-                                                jenis
-                                            </span>
+                                                <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                    {historyList.length} hasil tersimpan (maksimal 20 per jenis)
+                                                </span>
                                         </span>
                                     </span>
                                     <ArrowRight className="h-4 w-4 text-[#1674D1] dark:text-sky-400" />
@@ -1045,20 +1045,21 @@ export default function AiAssistantIndex({
                     {activeTab !== 'home' && (
                         <>
                             {activeTab === 'historyDetail' && viewingHistory ? (
-                                <div className="mb-8 flex flex-col gap-4 border-b border-[#DCEAF2] pb-5 lg:flex-row lg:items-center lg:justify-between">
+                                <div className="mb-8 flex flex-col gap-4 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
                                     <div className="min-w-0 flex-1">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setActiveTab('history');
-                                                setViewingHistory(null);
-                                            }}
-                                            className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1674D1] hover:underline"
-                                        >
-                                            <ArrowLeft className="h-4 w-4" />{' '}
-                                            Kembali ke Riwayat AI
-                                        </button>
                                         <div className="flex items-start sm:items-center gap-3">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setActiveTab('history');
+                                                    setViewingHistory(null);
+                                                }}
+                                                aria-label="Kembali ke Riwayat AI"
+                                                title="Kembali ke Riwayat AI"
+                                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-white/15 bg-[#F8FAFC] dark:bg-white/5 text-[#102B4B] dark:text-white transition hover:border-[#123B5D] hover:bg-[#EBF5FA] dark:hover:bg-white/10"
+                                            >
+                                                <ChevronLeft className="h-5 w-5" />
+                                            </button>
                                             <div
                                                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAF4FF] text-[#1674D1]"
                                             >
@@ -1130,25 +1131,32 @@ export default function AiAssistantIndex({
                                     </div>
                                 </div>
                             ) : (
-                                <div className="mb-8 flex flex-col gap-4 border-b border-[#DCEAF2] pb-5 sm:flex-row sm:items-end sm:justify-between">
+                                <div className="mb-8 flex flex-col gap-4 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
                                     <div>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                if (activeTab === 'skillGap' && viewingHistory) {
-                                                    setActiveTab('historyDetail');
-                                                } else {
-                                                    setActiveTab('home');
+                                        <div className="flex items-start sm:items-center gap-3">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (activeTab === 'skillGap' && viewingHistory) {
+                                                        setActiveTab('historyDetail');
+                                                    } else {
+                                                        setActiveTab('home');
+                                                    }
+                                                }}
+                                                aria-label={
+                                                    activeTab === 'skillGap' && viewingHistory
+                                                        ? 'Kembali ke Detail Riwayat'
+                                                        : 'Kembali ke AI Career Assistant'
                                                 }
-                                            }}
-                                            className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-[#1674D1] hover:underline"
-                                        >
-                                            <ArrowLeft className="h-4 w-4" />{' '}
-                                            {activeTab === 'skillGap' && viewingHistory
-                                                ? 'Kembali ke Detail Riwayat'
-                                                : 'Kembali ke AI Career Assistant'}
-                                        </button>
-                                        <div className="flex items-center gap-3">
+                                                title={
+                                                    activeTab === 'skillGap' && viewingHistory
+                                                        ? 'Kembali ke Detail Riwayat'
+                                                        : 'Kembali ke AI Career Assistant'
+                                                }
+                                                className="mt-1 sm:mt-0 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-white/15 bg-[#F8FAFC] dark:bg-white/5 text-[#102B4B] dark:text-white transition hover:border-[#123B5D] hover:bg-[#EBF5FA] dark:hover:bg-white/10"
+                                            >
+                                                <ChevronLeft className="h-5 w-5" />
+                                            </button>
                                             {activeTab === 'matches' ? (
                                                 <BriefcaseBusiness className="h-8 w-8 text-[#1674D1] dark:text-sky-400" />
                                             ) : activeTab === 'cvReview' ? (
@@ -1319,7 +1327,7 @@ export default function AiAssistantIndex({
                                                     .toUpperCase();
                                                 const workModelBadge =
                                                     vacancy.work_model === 'remote'
-                                                        ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/40'
+                                                        ? 'bg-[#E0F9FB] dark:bg-cyan-950/40 text-[#023D87] dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/40'
                                                         : vacancy.work_model === 'hybrid'
                                                         ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/40'
                                                         : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10';
@@ -1585,7 +1593,7 @@ export default function AiAssistantIndex({
                                                         {seeker.user.name}
                                                     </strong>
                                                     {seeker.current_job_title
-                                                        ? ` · ${seeker.current_job_title}`
+                                                        ? `, ${seeker.current_job_title}`
                                                         : ''}
                                                 </span>
                                                 {selectedVacancy ? (
@@ -1614,15 +1622,37 @@ export default function AiAssistantIndex({
                                                 }
                                                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#15527E] px-6 text-sm font-bold text-white transition hover:bg-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
                                             >
-                                                <Sparkles className="h-4 w-4" />
-                                                {isMatching
-                                                    ? 'Menganalisis...'
-                                                    : 'Analisis Kecocokan'}
+                                                {isMatching ? (
+                                                    <>
+                                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                                        <span>
+                                                            Menganalisis Kecocokan...
+                                                        </span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <Sparkles className="h-4 w-4" />
+                                                        <span>
+                                                            Analisis Kecocokan
+                                                        </span>
+                                                    </>
+                                                )}
                                             </button>
                                         </div>
                                     </section>
 
-                                    {currentMatch && (
+                                    {isMatching && (
+                                        <AiAnalysisLoadingCard
+                                            mode="job_match"
+                                            targetLabel={
+                                                selectedVacancy
+                                                    ? `${selectedVacancy.title} · ${selectedVacancy.company_profile.company_name}`
+                                                    : undefined
+                                            }
+                                        />
+                                    )}
+
+                                    {!isMatching && currentMatch && (
                                         <>
                                             <section className="grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.8fr)]">
                                             <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6">
@@ -1680,14 +1710,14 @@ export default function AiAssistantIndex({
                                                         value={
                                                             currentMatch.experience_score
                                                         }
-                                                        color="#6D4AE8"
+                                                        color="#023D87"
                                                     />
                                                     <MetricBar
                                                         label="Proyek"
                                                         value={
                                                             currentMatch.project_score
                                                         }
-                                                        color="#8B5CF6"
+                                                        color="#008899"
                                                     />
                                                     <MetricBar
                                                         label="Aksesibilitas"
@@ -1803,9 +1833,10 @@ export default function AiAssistantIndex({
                                                 <button
                                                     type="button"
                                                     onClick={() => openTab('history')}
-                                                    className="self-start sm:self-center text-xs font-bold text-[#1674D1] hover:underline cursor-pointer"
+                                                    className="inline-flex items-center gap-1 self-start sm:self-center text-xs font-bold text-[#1674D1] hover:underline cursor-pointer"
                                                 >
-                                                    Lihat Semua ({historyList.filter((item) => item.type === 'job_match').length}) →
+                                                    <span>Lihat Semua ({historyList.filter((item) => item.type === 'job_match').length})</span>
+                                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                                                 </button>
                                             )}
                                         </div>
@@ -1836,7 +1867,7 @@ export default function AiAssistantIndex({
                                                                 </div>
                                                                 <p className="mt-1 text-xs text-slate-500">
                                                                     {vacancy?.company_profile?.company_name || 'Perusahaan'}
-                                                                    {vacancy?.location ? ` · ${vacancy.location}` : ''}
+                                                                    {vacancy?.location ? `, ${vacancy.location}` : ''}
                                                                     {historyItem.analyzed_at && (
                                                                         <span className="text-slate-400">
                                                                             {' '}•{' '}
@@ -2059,14 +2090,35 @@ export default function AiAssistantIndex({
                                                     }
                                                     className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#15527E] px-5 text-sm font-bold text-white hover:bg-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] disabled:opacity-50"
                                                 >
-                                                    <Upload className="h-4 w-4" />
-                                                    {isScanningCv
-                                                        ? 'Menganalisis CV...'
-                                                        : 'Mulai Analisis CV'}
+                                                    {isScanningCv ? (
+                                                        <>
+                                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                                            <span>
+                                                                Menganalisis CV...
+                                                            </span>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Upload className="h-4 w-4" />
+                                                            <span>
+                                                                Mulai Analisis CV
+                                                            </span>
+                                                        </>
+                                                    )}
                                                 </button>
                                             </form>
                                         </div>
-                                        {cvResult &&
+                                        {isScanningCv && (
+                                            <AiAnalysisLoadingCard
+                                                mode="cv_analysis"
+                                                targetLabel={
+                                                    cvSource === 'profile'
+                                                        ? 'CV dari Profil Anda'
+                                                        : 'Berkas CV yang Diunggah'
+                                                }
+                                            />
+                                        )}
+                                        {!isScanningCv && cvResult &&
                                             (() => {
                                                 const categoryLabels: Array<
                                                     [
@@ -2526,7 +2578,27 @@ export default function AiAssistantIndex({
                                             })()}
                                     </section>
                                     <aside className="h-fit space-y-4">
-                                        {cvResult ? (
+                                        {isScanningCv ? (
+                                            <div
+                                                aria-hidden="true"
+                                                className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm space-y-4 animate-pulse"
+                                            >
+                                                <div className="h-5 w-36 rounded-lg bg-[#E7F1F8] dark:bg-white/10" />
+                                                <div className="flex items-center gap-4">
+                                                    <div className="h-20 w-20 shrink-0 rounded-full bg-[#E7F1F8] dark:bg-white/10" />
+                                                    <div className="flex-1 space-y-2">
+                                                        <div className="h-4 w-32 rounded bg-[#E7F1F8] dark:bg-white/10" />
+                                                        <div className="h-3 w-full rounded bg-[#E7F1F8] dark:bg-white/10" />
+                                                        <div className="h-3 w-4/5 rounded bg-[#E7F1F8] dark:bg-white/10" />
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2.5 pt-2">
+                                                    <div className="h-3 w-full rounded bg-[#E7F1F8] dark:bg-white/10" />
+                                                    <div className="h-3 w-5/6 rounded bg-[#E7F1F8] dark:bg-white/10" />
+                                                    <div className="h-3 w-4/6 rounded bg-[#E7F1F8] dark:bg-white/10" />
+                                                </div>
+                                            </div>
+                                        ) : cvResult ? (
                                             <>
                                                 <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm">
                                                     <h2 className="text-lg font-extrabold text-[#102B4B] dark:text-white">
@@ -2854,7 +2926,7 @@ export default function AiAssistantIndex({
                                                                     <div className="mt-3 flex items-baseline gap-2">
                                                                         <strong className="text-2xl font-black text-[#102B4B]">
                                                                             {score ??
-                                                                                '—'}
+                                                                                '-'}
                                                                             %
                                                                         </strong>
                                                                         {index ===
@@ -2983,7 +3055,7 @@ export default function AiAssistantIndex({
                                                                         .vacancy
                                                                         ?.company_profile
                                                                         ?.company_name
-                                                                        ? ` · ${item.payload.vacancy.company_profile.company_name}`
+                                                                        ? ` (${item.payload.vacancy.company_profile.company_name})`
                                                                         : ''}
                                                                 </p>
                                                             </div>
@@ -3050,8 +3122,8 @@ export default function AiAssistantIndex({
                                                         </h2>
                                                         <p className="mt-1 text-sm text-slate-500">
                                                             {viewingHistory.payload.vacancy?.company_profile?.company_name || 'Perusahaan'}
-                                                            {viewingHistory.payload.vacancy?.location ? ` · ${viewingHistory.payload.vacancy.location}` : ''}
-                                                            {viewingHistory.payload.vacancy?.work_model ? ` · ${viewingHistory.payload.vacancy.work_model}` : ''}
+                                                            {viewingHistory.payload.vacancy?.location ? `, ${viewingHistory.payload.vacancy.location}` : ''}
+                                                            {viewingHistory.payload.vacancy?.work_model ? `, ${viewingHistory.payload.vacancy.work_model}` : ''}
                                                         </p>
                                                     </div>
                                                     <div className="flex flex-col items-center shrink-0">
@@ -3078,12 +3150,12 @@ export default function AiAssistantIndex({
                                                     <MetricBar
                                                         label="Pengalaman"
                                                         value={viewingHistory.payload.experience_score}
-                                                        color="#6D4AE8"
+                                                        color="#023D87"
                                                     />
                                                     <MetricBar
                                                         label="Proyek"
                                                         value={viewingHistory.payload.project_score}
-                                                        color="#8B5CF6"
+                                                        color="#008899"
                                                     />
                                                     <MetricBar
                                                         label="Aksesibilitas"
@@ -3173,7 +3245,7 @@ export default function AiAssistantIndex({
                                                         <div className="flex items-center justify-between">
                                                             <span className="text-slate-400">Perusahaan</span>
                                                             <span className="font-semibold text-slate-700 truncate max-w-[150px]">
-                                                                {viewingHistory.payload.vacancy?.company_profile?.company_name || '—'}
+                                                                {viewingHistory.payload.vacancy?.company_profile?.company_name || '-'}
                                                             </span>
                                                         </div>
                                                     </div>

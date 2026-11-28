@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kode Verifikasi Profabel</title>
+    <title>Kode Verifikasi Prosera</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -119,7 +119,7 @@
             <h2>Verifikasi Alamat Email Anda</h2>
             <p>Halo <strong>{{ $user->name }}</strong>,</p>
             <p>
-                Terima kasih telah mendaftar di <strong>Profabel</strong>. Untuk menyelesaikan pendaftaran dan mengaktifkan akun Anda, silakan masukkan 6 digit kode verifikasi berikut ke halaman website:
+                Terima kasih telah mendaftar di <strong>Prosera</strong>. Untuk menyelesaikan pendaftaran dan mengaktifkan akun Anda, silakan masukkan 6 digit kode verifikasi berikut ke halaman website:
             </p>
 
             <div class="otp-box">
@@ -129,7 +129,7 @@
             </div>
 
             <div class="warning-box">
-                <strong>Penting:</strong> Jangan berikan kode ini kepada siapa pun. Tim Profabel tidak akan pernah meminta kode verifikasi Anda.
+                <strong>Penting:</strong> Jangan berikan kode ini kepada siapa pun. Tim Prosera tidak akan pernah meminta kode verifikasi Anda.
             </div>
 
             <p style="font-size: 13px; color: #64748B;">

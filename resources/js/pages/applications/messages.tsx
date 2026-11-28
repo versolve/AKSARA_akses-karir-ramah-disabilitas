@@ -2,9 +2,9 @@ import AppLayout from '@/layouts/app-layout';
 import CompanyLayout from '@/layouts/company-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
-  ArrowLeft,
   Building2,
   Calendar,
+  ChevronLeft,
   Check,
   CheckCheck,
   Clock,
@@ -270,7 +270,7 @@ export default function ApplicationMessages({
 
   return (
     <LayoutComponent>
-      <Head title="Pesan - Profabel" />
+      <Head title="Pesan - Prosera" />
 
       {/* Main Messages Container - Optimized to fit nicely within viewport without window scroll */}
       <div
@@ -350,7 +350,7 @@ export default function ApplicationMessages({
 
             {/* Scrollable Conversation List with Smooth Slim Scrollbar */}
             <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar divide-y divide-[#F1F5F9] dark:divide-[#1E2B4D] overscroll-contain">
-              {/* PINNED ITEM: Administrator Profabel (Official) */}
+              {/* PINNED ITEM: Administrator Prosera (Official) */}
               <div
                 onClick={handleSelectAdmin}
                 className={`flex items-start justify-between gap-3 p-3.5 transition cursor-pointer border-l-4 ${
@@ -366,7 +366,7 @@ export default function ApplicationMessages({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <h3 className="font-extrabold text-xs text-[#102B4B] dark:text-white truncate">
-                        Administrator Profabel
+                        Administrator Prosera
                       </h3>
                       <span className="rounded bg-blue-100 dark:bg-blue-950 text-[#1769E0] dark:text-[#38BDF8] text-[9px] px-1 font-bold">
                         Resmi
@@ -477,10 +477,11 @@ export default function ApplicationMessages({
                     <button
                       type="button"
                       onClick={() => setMobileView('list')}
-                      className="md:hidden flex items-center justify-center h-9 w-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#102B4B] dark:text-white transition shrink-0"
+                      className="md:hidden flex items-center justify-center h-9 w-9 rounded-xl border border-[#E2E8F0] dark:border-white/15 bg-[#F8FAFC] hover:bg-[#EBF5FA] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#102B4B] dark:text-white transition shrink-0"
                       aria-label="Kembali ke daftar pesan"
+                      title="Kembali ke daftar pesan"
                     >
-                      <ArrowLeft className="h-4 w-4" />
+                      <ChevronLeft className="h-5 w-5" />
                     </button>
 
                     <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/50 text-[#1769E0] dark:text-[#38BDF8] shrink-0">
@@ -489,7 +490,7 @@ export default function ApplicationMessages({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <h2 className="font-extrabold text-sm sm:text-base text-[#102B4B] dark:text-white truncate">
-                          Administrator Profabel
+                          Administrator Prosera
                         </h2>
                         <span className="rounded-full bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-900/50 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#1769E0] dark:text-[#38BDF8] shrink-0">
                           Resmi
@@ -558,7 +559,7 @@ export default function ApplicationMessages({
                               }`}
                             >
                               <span className="font-bold text-[#102B4B] dark:text-white">
-                                {isMine ? 'Saya' : 'Administrator Profabel'}
+                                {isMine ? 'Saya' : 'Administrator Prosera'}
                               </span>
                               <span>•</span>
                               <span>{msg.time_ago}</span>
@@ -588,13 +589,13 @@ export default function ApplicationMessages({
                 {/* Reply Form to Admin (Fixed Bottom of Right Pane like WhatsApp) */}
                 <form
                   onSubmit={handleSendAdminReply}
-                  className="p-3 sm:p-3.5 border-t border-[#E2EAF3] dark:border-[#1E2B4D] flex items-center gap-2.5 bg-white/95 dark:bg-[#071336]/95 backdrop-blur-md shrink-0 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.03)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]"
+                  className="p-3 sm:p-3.5 border-t border-[#E2EAF3] dark:border-[#1E2B4D] flex items-center gap-2.5 bg-white dark:bg-[#071336] shrink-0 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.03)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]"
                 >
                   <input
                     type="text"
                     value={adminReplyBody}
                     onChange={(e) => setAdminReplyBody(e.target.value)}
-                    placeholder="Balas pesan ke Administrator Profabel..."
+                    placeholder="Balas pesan ke Administrator Prosera..."
                     className="flex-1 rounded-2xl border border-[#E2EAF3] dark:border-[#1E2B4D] bg-[#F8FAFC] dark:bg-[#050E2E] px-4 py-2.5 text-xs sm:text-sm text-[#102B4B] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#1769E0] focus:ring-2 focus:ring-[#1769E0]/20 outline-none transition min-h-[44px]"
                     disabled={isSendingAdminReply}
                   />
@@ -619,10 +620,11 @@ export default function ApplicationMessages({
                     <button
                       type="button"
                       onClick={() => setMobileView('list')}
-                      className="md:hidden flex items-center justify-center h-9 w-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#102B4B] dark:text-white transition shrink-0"
+                      className="md:hidden flex items-center justify-center h-9 w-9 rounded-xl border border-[#E2E8F0] dark:border-white/15 bg-[#F8FAFC] hover:bg-[#EBF5FA] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#102B4B] dark:text-white transition shrink-0"
                       aria-label="Kembali ke daftar pesan"
+                      title="Kembali ke daftar pesan"
                     >
-                      <ArrowLeft className="h-4 w-4" />
+                      <ChevronLeft className="h-5 w-5" />
                     </button>
 
                     <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#F0FDF4] dark:bg-emerald-950/60 border border-[#DCFCE7] dark:border-emerald-900/50 text-[#16A36B] dark:text-emerald-400 font-extrabold text-xs sm:text-sm shrink-0">
@@ -695,7 +697,7 @@ export default function ApplicationMessages({
                 {/* Bottom Input Form (Fixed Bottom of Right Pane like WhatsApp) */}
                 <form
                   onSubmit={handleSendMessage}
-                  className="p-3 sm:p-3.5 border-t border-[#E2EAF3] dark:border-[#1E2B4D] flex items-center gap-2.5 bg-white/95 dark:bg-[#071336]/95 backdrop-blur-md shrink-0 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.03)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]"
+                  className="p-3 sm:p-3.5 border-t border-[#E2EAF3] dark:border-[#1E2B4D] flex items-center gap-2.5 bg-white dark:bg-[#071336] shrink-0 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.03)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)]"
                 >
                   <input
                     type="text"

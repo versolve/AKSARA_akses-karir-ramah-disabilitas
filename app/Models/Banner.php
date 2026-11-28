@@ -112,7 +112,7 @@ class Banner extends Model
     public function getFormattedTitle(string $userName = ''): string
     {
         if (empty($userName)) {
-            return str_replace(['{name}', '{nama}'], 'Sobat Profabel', $this->title);
+            return str_replace(['{name}', '{nama}'], 'Sobat Prosera', $this->title);
         }
 
         return str_replace(['{name}', '{nama}'], $userName, $this->title);

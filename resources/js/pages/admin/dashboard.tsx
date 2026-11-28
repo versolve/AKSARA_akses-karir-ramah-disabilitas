@@ -682,7 +682,7 @@ export default function AdminDashboard({
 
     return (
         <AdminLayout>
-            <Head title="Dashboard Admin - Profabel" />
+            <Head title="Dashboard Admin - Prosera" />
             <main className="min-h-full w-full overflow-x-hidden bg-[#F5F9FF] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-[1440px] space-y-6">
                     {/* Header with Centralized Time Filter */}
@@ -690,7 +690,7 @@ export default function AdminDashboard({
                         <div>
                             <h1 className="text-3xl font-extrabold tracking-tight text-[#101B4D] dark:text-white">Dashboard</h1>
                             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                Ringkasan data dan aktivitas platform Profabel untuk memudahkan pemantauan dan pengambilan keputusan.
+                                Ringkasan data dan aktivitas platform Prosera untuk memudahkan pemantauan dan pengambilan keputusan.
                             </p>
                         </div>
 
@@ -842,7 +842,7 @@ export default function AdminDashboard({
                             value={stats.total_applications}
                             growth={stats.growth_rates?.applications ?? '18%'}
                             icon={FileText}
-                            iconBg="bg-[#F5F3FF] text-[#8B5CF6]"
+                            iconBg="bg-[#E0F9FB] text-[#008899]"
                             leftLabel="Diproses"
                             leftValue={stats.processed_applications ?? 0}
                             rightLabel="Diterima"

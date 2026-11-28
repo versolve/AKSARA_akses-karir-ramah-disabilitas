@@ -133,7 +133,7 @@ export default function CvTemplatePreview({
                             {data.job_title && (
                                 <span className="font-semibold text-[#2D3748] text-[16px] sm:text-[17px]">
                                     {' '}
-                                    — {data.job_title}
+                                    - {data.job_title}
                                 </span>
                             )}
                         </h1>
@@ -293,7 +293,7 @@ export default function CvTemplatePreview({
                             {data.certifications.map((c, idx) => (
                                 <li key={idx} className="leading-snug">
                                     <span className="font-semibold text-slate-900">{c.name}</span>
-                                    {c.issuer && ` — ${c.issuer}`}
+                                    {c.issuer && `, ${c.issuer}`}
                                     {c.period && ` (${c.period})`}
                                 </li>
                             ))}

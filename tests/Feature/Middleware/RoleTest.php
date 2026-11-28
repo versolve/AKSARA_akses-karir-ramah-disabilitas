@@ -4,6 +4,7 @@ namespace Tests\Feature\Middleware;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class RoleTest extends TestCase
@@ -65,5 +66,27 @@ class RoleTest extends TestCase
         $response = $this->get('/admin/dashboard');
 
         $response->assertStatus(403);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('errors/error')
+            ->where('status', 403)
+        );
+    }
+
+    public function test_company_login_ignores_stale_pelamar_intended_url(): void
+    {
+        $company = User::factory()->create([
+            'role' => 'perusahaan',
+            'email_verified_at' => now(),
+            'password' => 'password123',
+        ]);
+
+        $response = $this->withSession([
+            'url.intended' => 'http://localhost:8000/app/dashboard',
+        ])->post('/login', [
+            'email' => $company->email,
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect('/company/dashboard');
     }
 }

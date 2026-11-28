@@ -188,7 +188,7 @@ class ReportController extends Controller
                 // UTF-8 BOM for Microsoft Excel compatibility
                 fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
 
-                fputcsv($handle, ['LAPORAN PERUSAHAAN - PROFABEL']);
+                fputcsv($handle, ['LAPORAN PERUSAHAAN - PROSERA']);
                 fputcsv($handle, ['Nama Perusahaan', $company->company_name]);
                 fputcsv($handle, ['Nama Laporan', $report->name]);
                 fputcsv($handle, ['Periode', $report->period_label]);

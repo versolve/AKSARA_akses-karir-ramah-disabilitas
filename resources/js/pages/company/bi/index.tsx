@@ -55,7 +55,7 @@ interface TrendPoint {
     applications: number;
     in_process: number;
     hired: number;
-    profabel: number;
+    prosera: number;
     website: number;
     social: number;
     other: number;
@@ -227,7 +227,7 @@ export default function BusinessIntelligenceIndex({
         rejected_growth: '+9%',
         active_sources: 4,
         active_sources_growth: '+0',
-        top_source: 'Profabel',
+        top_source: 'Prosera',
         top_source_rate: '18,8%',
         top_source_contribution: '50,0%',
         total_vacancies: 12,
@@ -351,7 +351,7 @@ export default function BusinessIntelligenceIndex({
     const sourcesMaxY = useMemo(
         () =>
             getNiceMax(
-                trendPoints.flatMap((t) => [t.profabel, t.website, t.social, t.other]),
+                trendPoints.flatMap((t) => [t.prosera, t.website, t.social, t.other]),
                 4
             ),
         [trendPoints]
@@ -480,7 +480,7 @@ export default function BusinessIntelligenceIndex({
 
     return (
         <CompanyLayout>
-            <Head title="Business Intelligence - Profabel Perusahaan" />
+            <Head title="Business Intelligence - Prosera Perusahaan" />
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
                 {/* Header Title & Date Range Dropdown */}
@@ -695,7 +695,7 @@ export default function BusinessIntelligenceIndex({
                             {/* Card 3: Dalam Proses Seleksi */}
                             <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                                 <div className="flex items-center justify-between">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#008899]">
                                         <Layers className="h-5 w-5" />
                                     </div>
                                     <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -1066,7 +1066,7 @@ export default function BusinessIntelligenceIndex({
 
                             {/* Card 2: Tingkat Penerimaan */}
                             <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm flex items-center gap-4">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50 text-purple-600 shrink-0">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#008899] shrink-0">
                                     <Users className="h-6 w-6" />
                                 </div>
                                 <div className="min-w-0 flex-1">
@@ -1095,9 +1095,9 @@ export default function BusinessIntelligenceIndex({
                                         <p className="text-base font-black text-[#1769E0]">{kpi.total_applications}</p>
                                         <p className="text-[10px] font-bold text-blue-700">Lamaran (100%)</p>
                                     </div>
-                                    <div className="rounded-xl bg-purple-50 py-2 px-1">
-                                        <p className="text-base font-black text-purple-600">{kpi.in_process}</p>
-                                        <p className="text-[10px] font-bold text-purple-700">Seleksi (67,2%)</p>
+                                    <div className="rounded-xl bg-[#E0F9FB] py-2 px-1">
+                                        <p className="text-base font-black text-[#008899]">{kpi.in_process}</p>
+                                        <p className="text-[10px] font-bold text-[#023D87]">Seleksi (67,2%)</p>
                                     </div>
                                     <div className="rounded-xl bg-emerald-50 py-2 px-1">
                                         <p className="text-base font-black text-emerald-600">{kpi.hired}</p>
@@ -1135,7 +1135,7 @@ export default function BusinessIntelligenceIndex({
 
                             <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                                 <div className="flex items-center justify-between">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#008899]">
                                         <Share2 className="h-5 w-5" />
                                     </div>
                                     <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -1245,8 +1245,8 @@ export default function BusinessIntelligenceIndex({
                                         })}
 
                                         {/* Multi lines */}
-                                        <polyline fill="none" stroke="#1769E0" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.profabel, sourcesMaxY)}`).join(' ')} />
-                                        <polyline fill="none" stroke="#8B5CF6" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.website, sourcesMaxY)}`).join(' ')} />
+                                        <polyline fill="none" stroke="#1769E0" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.prosera, sourcesMaxY)}`).join(' ')} />
+                                        <polyline fill="none" stroke="#0099A8" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.website, sourcesMaxY)}`).join(' ')} />
                                         <polyline fill="none" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.social, sourcesMaxY)}`).join(' ')} />
                                         <polyline fill="none" stroke="#FBBF24" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.other, sourcesMaxY)}`).join(' ')} />
 
@@ -1258,8 +1258,8 @@ export default function BusinessIntelligenceIndex({
                                         ))}
                                     </svg>
                                     <div className="flex items-center justify-center gap-6 mt-2 text-xs font-semibold text-slate-600">
-                                        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#1769E0]" />Profabel</span>
-                                        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#8B5CF6]" />Website Perusahaan</span>
+                                        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#1769E0]" />Prosera</span>
+                                        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#0099A8]" />Website Perusahaan</span>
                                         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" />Media Sosial</span>
                                         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#FBBF24]" />Lainnya</span>
                                     </div>
@@ -1336,13 +1336,13 @@ export default function BusinessIntelligenceIndex({
                                         <div className="flex items-start gap-2.5">
                                             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                                             <p>
-                                                <strong className="font-bold text-slate-900">Profabel</strong> menjadi sumber lamaran terbesar dengan <strong className="font-bold text-slate-900">50,0%</strong> dari total lamaran.
+                                                <strong className="font-bold text-slate-900">Prosera</strong> menjadi sumber lamaran terbesar dengan <strong className="font-bold text-slate-900">50,0%</strong> dari total lamaran.
                                             </p>
                                         </div>
                                         <div className="flex items-start gap-2.5">
                                             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                                             <p>
-                                                Tingkat penerimaan tertinggi berasal dari <strong className="font-bold text-slate-900">Profabel (18,8%)</strong>.
+                                                Tingkat penerimaan tertinggi berasal dari <strong className="font-bold text-slate-900">Prosera (18,8%)</strong>.
                                             </p>
                                         </div>
                                         <div className="flex items-start gap-2.5">
@@ -1390,7 +1390,7 @@ export default function BusinessIntelligenceIndex({
 
                             <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                                 <div className="flex items-center justify-between">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#008899]">
                                         <Users className="h-5 w-5" />
                                     </div>
                                     <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -1509,7 +1509,7 @@ export default function BusinessIntelligenceIndex({
                                         })}
 
                                         <polyline fill="none" stroke="#1769E0" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.vac_1, vacanciesMaxY)}`).join(' ')} />
-                                        <polyline fill="none" stroke="#8B5CF6" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.vac_2, vacanciesMaxY)}`).join(' ')} />
+                                        <polyline fill="none" stroke="#0099A8" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.vac_2, vacanciesMaxY)}`).join(' ')} />
                                         <polyline fill="none" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.vac_3, vacanciesMaxY)}`).join(' ')} />
 
                                         {trendPoints.map((t, i) => (
@@ -1520,7 +1520,7 @@ export default function BusinessIntelligenceIndex({
                                     </svg>
                                     <div className="flex items-center justify-center gap-6 mt-2 text-xs font-semibold text-slate-600">
                                         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#1769E0]" />{vacanciesList[0]?.title || 'Lowongan 1'}</span>
-                                        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#8B5CF6]" />{vacanciesList[1]?.title || 'Lowongan 2'}</span>
+                                        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#0099A8]" />{vacanciesList[1]?.title || 'Lowongan 2'}</span>
                                         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" />{vacanciesList[2]?.title || 'Lowongan 3'}</span>
                                     </div>
                                 </div>
@@ -1632,14 +1632,14 @@ export default function BusinessIntelligenceIndex({
 
                             <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                                 <div className="flex items-center justify-between">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#008899]">
                                         <Layers className="h-5 w-5" />
                                     </div>
                                 </div>
                                 <div className="mt-3">
                                     <p className="text-xs font-bold text-slate-500">Waktu Tercepat</p>
                                     <p className="mt-1 text-3xl font-black text-[#102B4B]">{kpi.fastest_days} hari</p>
-                                    <p className="mt-1 text-[11px] text-purple-600 font-bold">pada lowongan {kpi.fastest_vacancy}</p>
+                                    <p className="mt-1 text-[11px] text-[#008899] font-bold">pada lowongan {kpi.fastest_vacancy}</p>
                                 </div>
                             </div>
 
@@ -1895,7 +1895,7 @@ export default function BusinessIntelligenceIndex({
 
                             <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                                 <div className="flex items-center justify-between">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#008899]">
                                         <Layers className="h-5 w-5" />
                                     </div>
                                     <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -1972,10 +1972,10 @@ export default function BusinessIntelligenceIndex({
                                                 {kpi.total_applications}
                                             </text>
 
-                                            {/* Tier 2: Dalam Seleksi (Purple Trapezoid) */}
+                                            {/* Tier 2: Dalam Seleksi (Cyan Trapezoid) */}
                                             <polygon
                                                 points="54,70 186,70 156,120 84,120"
-                                                fill="#8B5CF6"
+                                                fill="#008899"
                                                 className="transition-all hover:opacity-90"
                                             />
                                             <text x="120" y="99" textAnchor="middle" fill="#ffffff" className="text-lg font-black">
@@ -2004,7 +2004,7 @@ export default function BusinessIntelligenceIndex({
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className="h-3 w-3 rounded-full bg-[#8B5CF6]" />
+                                            <span className="h-3 w-3 rounded-full bg-[#008899]" />
                                             <div>
                                                 <p className="font-bold text-slate-800">Dalam Seleksi</p>
                                                 <p className="text-slate-500 font-semibold">{kpi.in_process} ({funnelStages[1]?.percentage || '0%'})</p>
@@ -2099,7 +2099,7 @@ export default function BusinessIntelligenceIndex({
                                         })}
 
                                         <polyline fill="none" stroke="#1769E0" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.applications, funnelMaxY)}`).join(' ')} />
-                                        <polyline fill="none" stroke="#8B5CF6" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.in_process, funnelMaxY)}`).join(' ')} />
+                                        <polyline fill="none" stroke="#008899" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.in_process, funnelMaxY)}`).join(' ')} />
                                         <polyline fill="none" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" points={trendPoints.map((t, i) => `${getX(i, trendPoints.length)},${getY(t.hired, funnelMaxY)}`).join(' ')} />
 
                                         {trendPoints.map((t, i) => (
@@ -2110,7 +2110,7 @@ export default function BusinessIntelligenceIndex({
                                     </svg>
                                     <div className="flex items-center justify-center gap-6 mt-2 text-xs font-semibold text-slate-600">
                                         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#1769E0]" />Lamaran Masuk</span>
-                                        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#8B5CF6]" />Dalam Seleksi</span>
+                                        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#008899]" />Dalam Seleksi</span>
                                         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" />Diterima</span>
                                     </div>
                                 </div>

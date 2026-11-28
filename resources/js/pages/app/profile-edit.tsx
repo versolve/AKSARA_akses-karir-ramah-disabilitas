@@ -1,3 +1,4 @@
+import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -527,7 +528,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
 
   return (
     <AppLayout>
-      <Head title="Profil Saya - Profabel" />
+      <Head title="Profil Saya - Prosera" />
 
       <main className="min-h-screen bg-[#F4F9FC] dark:bg-[#020B3C] py-8 sm:py-10">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
@@ -543,10 +544,29 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
               id="profile-form"
               onSubmit={(event) => {
                 event.preventDefault();
-                profileForm.post('/app/profile', { preserveScroll: true });
+                profileForm.post('/app/profile', {
+                  preserveScroll: true,
+                  onSuccess: () => profileForm.setDefaults(),
+                });
               }}
               className="space-y-5"
             >
+              <UnsavedChangesGuard
+                isDirty={profileForm.isDirty}
+                isSubmitting={profileForm.processing}
+                onSave={() =>
+                  new Promise<boolean>((resolve) => {
+                    profileForm.post('/app/profile', {
+                      preserveScroll: true,
+                      onSuccess: () => {
+                        profileForm.setDefaults();
+                        resolve(true);
+                      },
+                      onError: () => resolve(false),
+                    });
+                  })
+                }
+              />
               <section className={panelClass}>
                 <SectionTitle title="Informasi Dasar" description="Isi dan lengkapi informasi diri kamu." />
                 <div className="mt-5 grid grid-cols-1 gap-x-7 gap-y-4 sm:grid-cols-2">
@@ -653,7 +673,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                             {(item.start_date || item.end_date) && (
                               <span className="inline-flex items-center gap-1 font-medium">
                                 <Calendar className="h-3.5 w-3.5 text-[#1677A5] dark:text-sky-400" />
-                                {item.start_date ? formatDisplayDate(item.start_date) : '-'} — {item.end_date ? formatDisplayDate(item.end_date) : 'Sekarang'}
+                                {item.start_date ? formatDisplayDate(item.start_date) : '-'} s.d. {item.end_date ? formatDisplayDate(item.end_date) : 'Sekarang'}
                               </span>
                             )}
                             {item.location && (
@@ -712,7 +732,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                             {(item.start_year || item.end_year) && (
                               <span className="inline-flex items-center gap-1 font-medium">
                                 <Calendar className="h-3.5 w-3.5 text-[#1677A5] dark:text-sky-400" />
-                                {item.start_year || '-'} — {item.end_year || 'Sekarang'}
+                                {item.start_year || '-'} s.d. {item.end_year || 'Sekarang'}
                               </span>
                             )}
                             {item.location && (
@@ -976,7 +996,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                       return (
                         <label key={opt.id} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-2.5 text-xs select-none transition ${
                           isSelected
-                            ? 'border-[#007F96] bg-[#EBF5FA] dark:border-sky-500 dark:bg-sky-950/40 text-[#102B4B] dark:text-white'
+                            ? 'border-[#123B5D] bg-[#EBF5FA] dark:border-sky-500 dark:bg-sky-950/40 text-[#102B4B] dark:text-white'
                             : 'border-[#D8E3EA] dark:border-white/10 bg-white dark:bg-[#050E2E] text-[#173A55] dark:text-white'
                         }`}>
                           <input

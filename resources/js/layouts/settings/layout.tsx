@@ -51,7 +51,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
     return (
         <div className="space-y-6 py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-            <Head title="Pengaturan Akun - Profabel" />
+            <Head title="Pengaturan Akun - Prosera" />
 
             {/* Header Pengaturan */}
             <div>
@@ -59,7 +59,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                     Pengaturan Akun
                 </h1>
                 <p className="mt-1 text-xs text-[#64748B] sm:text-sm dark:text-slate-400">
-                    Kelola data identitas, keamanan sandi, dan preferensi akun Profabel Anda.
+                    Kelola data identitas, keamanan sandi, dan preferensi akun Prosera Anda.
                 </p>
             </div>
 
@@ -88,7 +88,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                 <p className="truncate text-xs text-[#64748B] dark:text-slate-400">
                                     {user?.email}
                                 </p>
-                                <span className="mt-1 inline-block rounded-md bg-[#EBF5FA] px-2 py-0.5 text-[10px] font-bold text-[#007F96] dark:bg-blue-950/60 dark:text-[#38BDF8]">
+                                <span className="mt-1 inline-block rounded-md bg-[#EBF5FA] px-2 py-0.5 text-[10px] font-bold text-[#123B5D] dark:bg-blue-950/60 dark:text-[#38BDF8]">
                                     {roleLabel}
                                 </span>
                             </div>
@@ -138,7 +138,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                         <div
                                             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
                                                 active
-                                                    ? 'bg-white text-[#007F96] shadow-xs dark:bg-[#071336] dark:text-[#38BDF8]'
+                                                    ? 'bg-white text-[#123B5D] shadow-xs dark:bg-[#071336] dark:text-[#38BDF8]'
                                                     : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
                                             }`}
                                         >

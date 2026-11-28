@@ -75,7 +75,7 @@ export function TabLowongan({ vacancies }: TabLowonganProps): ReactElement {
                     series={[
                         { key: 'total', name: 'Total Lowongan', color: '#1769E0' },
                         { key: 'active', name: 'Lowongan Aktif', color: '#10B981' },
-                        { key: 'closed', name: 'Lowongan Ditutup', color: '#8B5CF6' },
+                        { key: 'closed', name: 'Lowongan Ditutup', color: '#008899' },
                     ]}
                     data={vacancies.monthly_trend || []}
                     dataByYear={vacancies.monthly_trend_by_year}
@@ -212,8 +212,8 @@ export function TabLowongan({ vacancies }: TabLowonganProps): ReactElement {
                         </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-xl bg-purple-50/60 p-4 text-xs">
-                        <FileCheck2 className="mt-0.5 h-5 w-5 shrink-0 text-purple-600" />
+                    <div className="flex items-start gap-3 rounded-xl bg-cyan-50/70 p-4 text-xs">
+                        <FileCheck2 className="mt-0.5 h-5 w-5 shrink-0 text-[#008899]" />
                         <div>
                             <h4 className="font-bold text-[#101B4D]">Temuan Terkait Moderasi</h4>
                             <p className="mt-1 leading-relaxed text-slate-600">

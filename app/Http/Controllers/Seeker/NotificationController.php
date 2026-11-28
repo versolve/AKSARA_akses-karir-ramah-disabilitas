@@ -95,7 +95,7 @@ class NotificationController extends Controller
             foreach ($user->notifications()->latest()->take(10)->get() as $dbNotif) {
                 $data = is_array($dbNotif->data) ? $dbNotif->data : json_decode($dbNotif->data ?? '[]', true);
                 $status = $data['status'] ?? null;
-                $companyName = $data['company_name'] ?? 'Profabel';
+                $companyName = $data['company_name'] ?? 'Prosera';
                 $companyLogo = $data['company_logo'] ?? ($companyLogoMap[$companyName] ?? ($companyLogoMap[$data['sender_name'] ?? ''] ?? null));
 
                 $title = $data['title'] ?? match ($status) {

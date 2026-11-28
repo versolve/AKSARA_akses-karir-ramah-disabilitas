@@ -28,7 +28,7 @@ class EmailVerificationCodeController extends Controller
         }
 
         if ($user->hasVerifiedEmail()) {
-            return redirect()->intended($user->getDashboardRoute());
+            return redirect($user->resolveIntendedUrl($request));
         }
 
         $code = trim($request->input('code'));
@@ -43,8 +43,8 @@ class EmailVerificationCodeController extends Controller
             ? route('company.verification.show')
             : $user->getDashboardRoute();
 
-        return redirect()->intended($targetRoute)
-            ->with('status', 'Akun Anda berhasil diverifikasi! Selamat datang di Profabel.');
+        return redirect($user->resolveIntendedUrl($request, $targetRoute))
+            ->with('status', 'Akun Anda berhasil diverifikasi! Selamat datang di Prosera.');
     }
 
     /**

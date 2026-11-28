@@ -73,7 +73,7 @@ export function TabPerusahaan({ companies }: TabPerusahaanProps): ReactElement {
                     series={[
                         { key: 'total', name: 'Total Perusahaan', color: '#1769E0' },
                         { key: 'verified', name: 'Perusahaan Terverifikasi', color: '#10B981' },
-                        { key: 'active', name: 'Perusahaan Aktif', color: '#8B5CF6' },
+                        { key: 'active', name: 'Perusahaan Aktif', color: '#008899' },
                     ]}
                     data={companies.monthly_growth || []}
                     dataByYear={companies.monthly_growth_by_year}

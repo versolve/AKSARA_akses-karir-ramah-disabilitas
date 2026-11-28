@@ -121,21 +121,29 @@ const STATUS_CONFIG: Record<
 > = {
     submitted: {
         label: 'Lamaran Dikirim',
-        bg: 'bg-[#F3E8FF]',
-        text: 'text-[#7E22CE]',
+        bg: 'bg-[#EBF5FA] dark:bg-sky-950/50',
+        text: 'text-[#1674D1] dark:text-sky-300',
     },
     reviewed: {
         label: 'Ditinjau HR',
-        bg: 'bg-[#EBF5FA]',
-        text: 'text-[#1674D1]',
+        bg: 'bg-[#FEF9C3] dark:bg-amber-950/50',
+        text: 'text-[#A16207] dark:text-amber-300',
     },
     interview: {
         label: 'Interview',
-        bg: 'bg-[#DCFCE7]',
-        text: 'text-[#15803D]',
+        bg: 'bg-[#DCFCE7] dark:bg-emerald-950/50',
+        text: 'text-[#15803D] dark:text-emerald-400',
     },
-    hired: { label: 'Diterima', bg: 'bg-[#DCFCE7]', text: 'text-[#15803D]' },
-    rejected: { label: 'Ditolak', bg: 'bg-[#FEE2E2]', text: 'text-[#B91C1C]' },
+    hired: {
+        label: 'Diterima',
+        bg: 'bg-[#DCFCE7] dark:bg-emerald-950/50',
+        text: 'text-[#15803D] dark:text-emerald-400',
+    },
+    rejected: {
+        label: 'Ditolak',
+        bg: 'bg-[#FEE2E2] dark:bg-rose-950/50',
+        text: 'text-[#B91C1C] dark:text-rose-400',
+    },
 };
 
 export default function SeekerDashboard({
@@ -150,7 +158,7 @@ export default function SeekerDashboard({
     const page = usePage();
     const auth = (page.props as any).auth;
     const user = auth?.user;
-    const userName = user?.name || 'Kawan Profabel';
+    const userName = user?.name || 'Kawan Prosera';
 
     const [savedIds, setSavedIds] = useState<number[]>(savedVacancyIds);
     const [togglingId, setTogglingId] = useState<number | null>(null);
@@ -231,7 +239,7 @@ export default function SeekerDashboard({
 
     return (
         <AppLayout>
-            <Head title="Beranda Pelamar - Profabel" />
+            <Head title="Beranda Pelamar - Prosera" />
 
             <div className="space-y-6 py-6 sm:py-8">
                 {/* Main Grid: Left Column (Hero + Recommendations + Tips) & Right Column (Profile + Activities + Notice) */}
@@ -255,9 +263,10 @@ export default function SeekerDashboard({
                                 </div>
                                 <Link
                                     href="/jobs"
-                                    className="flex items-center gap-1 text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
                                 >
-                                    Lihat Semua Lowongan →
+                                    <span>Lihat Semua Lowongan</span>
+                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                                 </Link>
                             </div>
 
@@ -336,7 +345,7 @@ export default function SeekerDashboard({
                                             <h3 className="mt-3 line-clamp-2 text-sm font-bold text-[#102B4B] dark:text-white">
                                                 <Link
                                                     href={`/jobs/${job.slug}`}
-                                                    className="hover:text-[#007F96] dark:hover:text-[#38BDF8]"
+                                                    className="hover:text-[#123B5D] dark:hover:text-[#38BDF8]"
                                                 >
                                                     {job.title}
                                                 </Link>
@@ -375,17 +384,19 @@ export default function SeekerDashboard({
                                         </div>
 
                                         {/* Card Footer */}
-                                        <div className="mt-4 flex items-center justify-between border-t border-[#F1F5F9] dark:border-white/10 pt-3">
-                                            <span className="flex items-center gap-1.5 text-[10px] text-[#94A3B8] dark:text-slate-400">
+                                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#F1F5F9] dark:border-white/10 pt-3">
+                                            <span className="flex min-w-0 items-center gap-1 text-[10px] text-[#94A3B8] dark:text-slate-400">
                                                 <Clock className="h-3 w-3 shrink-0" />
-                                                <TimeAgo
-                                                    date={job.created_at}
-                                                    fallback={job.time_ago}
-                                                />
+                                                <span className="truncate whitespace-nowrap">
+                                                    <TimeAgo
+                                                        date={job.created_at}
+                                                        fallback={job.time_ago}
+                                                    />
+                                                </span>
                                             </span>
                                             <Link
                                                 href={`/jobs/${job.slug}`}
-                                                className="flex min-h-[36px] cursor-pointer items-center justify-center rounded-xl bg-[#123B5D] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#0C2742]"
+                                                className="flex min-h-[36px] shrink-0 whitespace-nowrap cursor-pointer items-center justify-center rounded-xl bg-[#123B5D] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#0C2742] sm:text-xs"
                                             >
                                                 Lamar Sekarang
                                             </Link>
@@ -399,8 +410,8 @@ export default function SeekerDashboard({
                         {/* 3. Tips Karier Untukmu Section */}
                         <div className="flex flex-col items-center justify-between gap-6 rounded-3xl border border-[#D0E5F0] dark:border-white/10 bg-gradient-to-r from-[#EBF5FA] to-[#E1EFF6] dark:from-[#0B1E48] dark:to-[#071336] p-6 shadow-xs sm:flex-row">
                             <div className="flex items-center gap-5">
-                                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white dark:border-white/10 bg-white dark:bg-[#071336] text-[#007F96] dark:text-[#38BDF8] shadow-xs">
-                                    <Target className="h-9 w-9 text-[#007F96] dark:text-[#38BDF8]" />
+                                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white dark:border-white/10 bg-white dark:bg-[#071336] text-[#123B5D] dark:text-[#38BDF8] shadow-xs">
+                                    <Target className="h-9 w-9 text-[#123B5D] dark:text-[#38BDF8]" />
                                 </div>
                                 <div>
                                     <div className="mb-1 flex items-center gap-2">
@@ -457,9 +468,10 @@ export default function SeekerDashboard({
                                 </h2>
                                 <Link
                                     href="/app/profile"
-                                    className="text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
                                 >
-                                    Lihat profil →
+                                    <span>Lihat profil</span>
+                                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
                                 </Link>
                             </div>
 
@@ -596,9 +608,10 @@ export default function SeekerDashboard({
                                 </div>
                                 <Link
                                     href="/app/applications"
-                                    className="text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
                                 >
-                                    Lihat semua →
+                                    <span>Lihat semua</span>
+                                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
                                 </Link>
                             </div>
 
@@ -620,8 +633,8 @@ export default function SeekerDashboard({
                                         Interview terjadwal
                                     </div>
                                 </div>
-                                <div className="rounded-2xl bg-[#F3E8FF] dark:bg-[#2A0D1E] dark:border dark:border-rose-900/40 p-2.5">
-                                    <div className="text-xl font-extrabold text-[#7E22CE] dark:text-rose-300">
+                                <div className="rounded-2xl bg-[#FEF9C3] dark:bg-amber-950/40 dark:border dark:border-amber-800/40 p-2.5">
+                                    <div className="text-xl font-extrabold text-[#A16207] dark:text-amber-300">
                                         {stats.in_review}
                                     </div>
                                     <div className="mt-0.5 text-[10px] leading-tight text-[#64748B] dark:text-slate-300">
@@ -724,9 +737,10 @@ export default function SeekerDashboard({
                                 </div>
                                 <Link
                                     href="/app/favorites"
-                                    className="text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
                                 >
-                                    Lihat semua →
+                                    <span>Lihat semua</span>
+                                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
                                 </Link>
                             </div>
                             <div className="mt-3.5 flex items-center justify-between gap-2">
@@ -766,7 +780,7 @@ export default function SeekerDashboard({
                                         Maintenance Sistem
                                     </h4>
                                     <p className="mt-0.5 text-[10px] leading-relaxed text-[#64748B] dark:text-slate-300">
-                                        Profabel akan melakukan pemeliharaan
+                                        Prosera akan melakukan pemeliharaan
                                         server berkala pada tanggal 25 Oktober
                                         2026 pukul 22.00 - 23.00 WIB.
                                     </p>
@@ -787,7 +801,7 @@ export default function SeekerDashboard({
                     className="fixed right-6 bottom-[6.5rem] z-40 flex h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] dark:border-white/10 bg-white dark:bg-[#071336] p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95"
                 >
                     <img
-                        src="/images/logos/logo_profabel_ai.svg"
+                        src="/images/logos/logo_prosera_ai.svg"
                         alt=""
                         className="h-full w-full object-contain"
                     />

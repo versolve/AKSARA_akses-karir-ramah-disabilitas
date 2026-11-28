@@ -15,13 +15,13 @@
 <div class="header" style="{{ $headerBg }} padding: {{ $headerPadding }}; text-align: center; border-radius: 16px 16px 0 0;">
     @if(in_array($es->header_logo_type ?? 'text', ['image', 'both']) && !empty($es->header_logo_url))
         <div style="margin-bottom: 8px;">
-            <img src="{{ str_starts_with($es->header_logo_url, 'http') ? $es->header_logo_url : url($es->header_logo_url) }}" alt="{{ $es->header_logo_text ?? 'Profabel' }}" style="max-height: 40px; max-width: 180px; display: inline-block;" />
+            <img src="{{ str_starts_with($es->header_logo_url, 'http') ? $es->header_logo_url : url($es->header_logo_url) }}" alt="{{ $es->header_logo_text ?? 'Prosera' }}" style="max-height: 40px; max-width: 180px; display: inline-block;" />
         </div>
     @endif
 
     @if(in_array($es->header_logo_type ?? 'text', ['text', 'both']))
         <h1 class="logo-text" style="color: {{ $es->header_text_color ?? '#FFFFFF' }}; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 0; line-height: 1.2;">
-            {{ $es->header_logo_text ?? 'Profabel' }}
+            {{ $es->header_logo_text ?? 'Prosera' }}
         </h1>
     @endif
 

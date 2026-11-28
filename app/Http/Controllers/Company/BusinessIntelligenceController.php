@@ -252,7 +252,7 @@ class BusinessIntelligenceController extends Controller
         // Sources Data Realtime
         $sourcesData = [
             [
-                'name' => 'Profabel',
+                'name' => 'Prosera',
                 'count' => $totalApps,
                 'percentage' => $totalApps > 0 ? 100.0 : 0.0,
                 'in_process' => $inProcessCount,
@@ -406,7 +406,7 @@ class BusinessIntelligenceController extends Controller
                 'applications' => $pointTotal,
                 'in_process' => $pointInProcess,
                 'hired' => $pointHired,
-                'profabel' => $pointTotal,
+                'prosera' => $pointTotal,
                 'website' => 0,
                 'social' => 0,
                 'other' => 0,
@@ -439,7 +439,7 @@ class BusinessIntelligenceController extends Controller
                 'rejected_growth' => $rejectedGrowth,
                 'active_sources' => $totalApps > 0 ? 1 : 0,
                 'active_sources_growth' => '+0',
-                'top_source' => $totalApps > 0 ? 'Profabel' : '-',
+                'top_source' => $totalApps > 0 ? 'Prosera' : '-',
                 'top_source_rate' => $totalApps > 0 ? str_replace('.', ',', (string) $acceptanceRate) . '%' : '0%',
                 'top_source_contribution' => $totalApps > 0 ? '100%' : '0%',
                 'total_vacancies' => $totalVacancies,

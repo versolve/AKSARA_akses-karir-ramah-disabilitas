@@ -1,4 +1,6 @@
 *
 !private/
 !public/
+!public/**
+!system_settings.json
 !.gitignore

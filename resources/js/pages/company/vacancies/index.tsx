@@ -33,6 +33,7 @@ import {
     HelpCircle,
     MapPin,
     Megaphone,
+    Star,
     Monitor,
     MoreHorizontal,
     Pause,
@@ -218,10 +219,10 @@ export default function VacanciesIndex({
         if (vacancy.status === 'draft' && vacancy.is_scheduled) {
             return (
                 <span
-                    className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-900/50 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4FF] dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/50 px-3 py-1 text-xs font-bold text-[#1769E0] dark:text-sky-300"
                     title={vacancy.scheduled_at ? `Dijadwalkan tayang: ${vacancy.scheduled_at}` : 'Dijadwalkan'}
                 >
-                    <Clock className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
+                    <Clock className="h-3 w-3 text-[#1769E0] dark:text-sky-400" />
                     Terjadwal
                 </span>
             );
@@ -287,7 +288,7 @@ export default function VacanciesIndex({
 
     return (
         <CompanyLayout>
-            <Head title="Lowongan Perusahaan - Profabel" />
+            <Head title="Lowongan Perusahaan - Prosera" />
 
             <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6">
                 {/* Flash Messages */}
@@ -359,8 +360,8 @@ export default function VacanciesIndex({
                     {/* Card 3: Lowongan Ditutup */}
                     <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
                         <div className="flex items-start gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F3EFFE] dark:bg-purple-950/60 text-[#8B5CF6] dark:text-purple-400">
-                                <Pause className="h-6 w-6 fill-[#8B5CF6] dark:fill-purple-400" />
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] dark:bg-cyan-950/60 text-[#008899] dark:text-cyan-400">
+                                <Pause className="h-6 w-6 fill-[#008899] dark:fill-cyan-400" />
                             </div>
                             <div className="min-w-0 flex-1">
                                 <p className="text-xs font-bold text-slate-500 dark:text-slate-300">Lowongan Ditutup</p>
@@ -587,8 +588,9 @@ export default function VacanciesIndex({
                                                             </span>
                                                         )}
                                                         {vacancy.is_featured && (
-                                                            <span className="inline-flex items-center rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-400">
-                                                                ⭐ Unggulan
+                                                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-400">
+                                                                <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-500 shrink-0" aria-hidden="true" />
+                                                                <span>Unggulan</span>
                                                             </span>
                                                         )}
                                                     </div>

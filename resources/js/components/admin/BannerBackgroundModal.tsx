@@ -303,7 +303,7 @@ export function BannerBackgroundModal({
               ? 'Unggah foto latar halaman depan (/) bagian atas yang bergerak halus dengan efek parallax.'
               : isWelcomeShowcase
                 ? 'Unggah foto latar untuk bagian Kategori Akomodasi & AI Career Assistant dengan kartu kaca transparan dan efek parallax.'
-                : 'Unggah foto atau visual latar untuk kotak branding sebelah kiri berlogo Profabel putih pada halaman Masuk & Daftar.'}
+                : 'Unggah foto atau visual latar untuk kotak branding sebelah kiri berlogo Prosera putih pada halaman Masuk & Daftar.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -516,15 +516,15 @@ export function BannerBackgroundModal({
                     </Label>
                     <div className="grid grid-cols-3 gap-1">
                       {[
-                        { label: '↖ Atas Kiri', x: 0, y: 0 },
-                        { label: '⬆ Atas', x: 50, y: 0 },
-                        { label: '↗ Atas Kanan', x: 100, y: 0 },
-                        { label: '⬅ Kiri', x: 0, y: 50 },
-                        { label: '⏺ Tengah', x: 50, y: 50 },
-                        { label: '➡ Kanan', x: 100, y: 50 },
-                        { label: '↙ Bawah Kiri', x: 0, y: 100 },
-                        { label: '⬇ Bawah', x: 50, y: 100 },
-                        { label: '↘ Bawah Kanan', x: 100, y: 100 },
+                        { label: 'Atas Kiri', x: 0, y: 0 },
+                        { label: 'Atas', x: 50, y: 0 },
+                        { label: 'Atas Kanan', x: 100, y: 0 },
+                        { label: 'Kiri', x: 0, y: 50 },
+                        { label: 'Tengah', x: 50, y: 50 },
+                        { label: 'Kanan', x: 100, y: 50 },
+                        { label: 'Bawah Kiri', x: 0, y: 100 },
+                        { label: 'Bawah', x: 50, y: 100 },
+                        { label: 'Bawah Kanan', x: 100, y: 100 },
                       ].map((preset) => {
                         const isMatch = Math.abs(cropX - preset.x) < 5 && Math.abs(cropY - preset.y) < 5;
                         return (

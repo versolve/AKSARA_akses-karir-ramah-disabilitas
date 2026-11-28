@@ -17,7 +17,7 @@ const toneMap = {
     blue: { bg: 'bg-blue-50', text: 'text-[#1769E0]' },
     green: { bg: 'bg-emerald-50', text: 'text-emerald-600' },
     amber: { bg: 'bg-amber-50', text: 'text-amber-600' },
-    purple: { bg: 'bg-violet-50', text: 'text-violet-600' },
+    purple: { bg: 'bg-[#E0F9FB]', text: 'text-[#008899]' },
     rose: { bg: 'bg-rose-50', text: 'text-rose-600' },
     teal: { bg: 'bg-teal-50', text: 'text-teal-600' },
 };

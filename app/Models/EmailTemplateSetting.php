@@ -39,7 +39,7 @@ class EmailTemplateSetting extends Model
     /**
      * Cache key for settings.
      */
-    public const CACHE_KEY = 'profabel_email_template_settings';
+    public const CACHE_KEY = 'prosera_email_template_settings';
 
     /**
      * Get the active settings instance (cached for performance).
@@ -66,8 +66,8 @@ class EmailTemplateSetting extends Model
     {
         return [
             'header_logo_type' => 'text',
-            'header_logo_text' => 'Profabel',
-            'header_logo_subtitle' => 'Platform Karier Ramah Disabilitas',
+            'header_logo_text' => 'Prosera',
+            'header_logo_subtitle' => 'Profesi Setara — Portal Karier Inklusif',
             'header_logo_url' => '/images/logos/logo_biru.svg',
             'header_bg_type' => 'gradient',
             'header_bg_color' => '#102B4B',
@@ -75,16 +75,16 @@ class EmailTemplateSetting extends Model
             'header_text_color' => '#FFFFFF',
             'header_subtitle_color' => '#93C5FD',
             'header_padding' => 'normal',
-            'footer_disclaimer' => 'Email ini dikirim secara otomatis oleh sistem Profabel.',
+            'footer_disclaimer' => 'Email ini dikirim secara otomatis oleh sistem Prosera.',
             'footer_help_text' => 'Jika Anda tidak merasa melakukan tindakan ini atau butuh bantuan lebih lanjut, silakan hubungi tim dukungan kami.',
-            'footer_support_email' => 'support@profabel.org',
+            'footer_support_email' => 'support@prosera.org',
             'footer_support_phone' => '+62 21 1234 5678',
             'footer_address' => 'Bandung, Jawa Barat, Indonesia',
-            'footer_copyright' => '© {{year}} Profabel. Seluruh hak cipta dilindungi.',
+            'footer_copyright' => '© {{year}} Prosera. Seluruh hak cipta dilindungi.',
             'footer_social_links' => [
-                ['platform' => 'website', 'url' => 'https://profabel.org'],
-                ['platform' => 'instagram', 'url' => 'https://instagram.com/profabel.id'],
-                ['platform' => 'linkedin', 'url' => 'https://linkedin.com/company/profabel'],
+                ['platform' => 'website', 'url' => 'https://prosera.org'],
+                ['platform' => 'instagram', 'url' => 'https://instagram.com/prosera.id'],
+                ['platform' => 'linkedin', 'url' => 'https://linkedin.com/company/prosera'],
             ],
             'footer_bg_color' => '#FAFAFA',
             'footer_text_color' => '#94A3B8',

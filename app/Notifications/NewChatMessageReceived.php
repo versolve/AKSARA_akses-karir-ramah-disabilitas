@@ -30,15 +30,15 @@ class NewChatMessageReceived extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $senderName = $this->sender->name ?? 'Pengguna Profabel';
+        $senderName = $this->sender->name ?? 'Pengguna Prosera';
         $vacancyTitle = $this->application->vacancy?->title ?? 'Lamaran Pekerjaan';
 
         $subject = \App\Models\EmailAutomation::getSubject('new_message', [
             'user_name' => $notifiable->name ?? 'Pengguna',
             'sender_name' => $senderName,
             'context_title' => $vacancyTitle,
-            'app_name' => config('app.name', 'Profabel'),
-        ], "Pesan Baru dari {$senderName} - Profabel");
+            'app_name' => config('app.name', 'Prosera'),
+        ], "Pesan Baru dari {$senderName} - Prosera");
 
         \App\Models\EmailLog::log($notifiable->email, $subject, 'new_message', $notifiable->name ?? null);
 
@@ -56,7 +56,7 @@ class NewChatMessageReceived extends Notification
 
     public function toArray(object $notifiable): array
     {
-        $senderName = $this->sender->name ?? 'Pengguna Profabel';
+        $senderName = $this->sender->name ?? 'Pengguna Prosera';
         $vacancyTitle = $this->application->vacancy?->title ?? 'Lamaran Pekerjaan';
 
         return [

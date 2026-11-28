@@ -31,7 +31,7 @@ export default function DeleteUser() {
                         Zona Bahaya: Hapus Akun Permanen
                     </h2>
                     <p className="text-xs leading-relaxed text-[#64748B] sm:text-sm dark:text-rose-300/80">
-                        Setelah akun Anda dihapus, seluruh data profil, riwayat lamaran, berkas dokumen, dan preferensi akun akan dihapus permanen dari sistem Profabel. Tindakan ini bersifat final dan tidak dapat dipulihkan kembali.
+                        Setelah akun Anda dihapus, seluruh data profil, riwayat lamaran, berkas dokumen, dan preferensi akun akan dihapus permanen dari sistem Prosera. Tindakan ini bersifat final dan tidak dapat dipulihkan kembali.
                     </p>
                 </div>
             </div>

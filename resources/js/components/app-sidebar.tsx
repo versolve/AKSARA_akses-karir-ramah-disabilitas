@@ -89,14 +89,14 @@ export function AppSidebar(): ReactElement {
                             <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
                                 <Link href={dashboardUrl} prefetch className="flex items-center gap-3">
                                     <div className="flex aspect-square size-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#123B5D] to-[#1E6292] text-white font-extrabold text-sm shadow-sm">
-                                        AK
+                                        PS
                                     </div>
                                     <div className="flex flex-col text-left">
                                         <span className="text-base font-extrabold tracking-tight text-[#102B4B] leading-none">
-                                            Profabel
+                                            Prosera
                                         </span>
                                         <span className="mt-1 text-[11px] font-bold text-slate-400 leading-none">
-                                            Profabel — Admin
+                                            Prosera Admin
                                         </span>
                                     </div>
                                 </Link>

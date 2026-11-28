@@ -1,0 +1,30 @@
+{
+    "app_name": "Prosera",
+    "app_description": "Prosera (Profesi Setara) adalah portal karier inklusif untuk semua talenta yang dilengkapi berbagai fitur aksesibilitas untuk mempermudah pelamar penyandang disabilitas.",
+    "app_version": "v1.0.0",
+    "operational_year": "2026",
+    "official_email": "info@prosera.id",
+    "contact_phone": "+62 858 9131 3799",
+    "logo_url": "/storage/branding/WMGVPwiJ9CwBNx0fZeGQdufkUqOszv9PZJvsnlXg.png",
+    "logo_light_url": "/storage/branding/WMGVPwiJ9CwBNx0fZeGQdufkUqOszv9PZJvsnlXg.png",
+    "logo_dark_url": "/storage/branding/qDyp0CL85uLDBnUOEeiGB0MHeiCl3D5JOCrhI3ql.png",
+    "favicon_url": "/images/logos/logo_prosera.svg",
+    "theme_color": "#1769E0",
+    "maintenance_mode": true,
+    "user_registration": true,
+    "email_verification": true,
+    "show_dashboard_stats": true,
+    "languages": {
+        "id": true,
+        "en": true,
+        "ar": false,
+        "ja": false
+    },
+    "timezone": "WIB (GMT+7)",
+    "default_location": "Indonesia",
+    "last_backup_at": "13 Nov 2026, 11:02",
+    "last_backup_status": "Berhasil",
+    "support_email": "support@prosera.id",
+    "support_whatsapp": "+62 812 3456 7890",
+    "support_operational_hours": "Senin - Jumat, 08:00 - 17:00 WIB"
+}

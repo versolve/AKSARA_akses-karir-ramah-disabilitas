@@ -33,7 +33,7 @@ class ApplicationSubmittedConfirmation extends Notification
             'user_name' => $notifiable->name ?? 'Pelamar',
             'job_title' => $vacancyTitle,
             'company_name' => $companyName,
-            'app_name' => config('app.name', 'Profabel'),
+            'app_name' => config('app.name', 'Prosera'),
         ], "Konfirmasi Lamaran Terkirim: {$vacancyTitle} di {$companyName}");
 
         \App\Models\EmailLog::log($notifiable->email, $subject, 'application_submitted', $notifiable->name ?? null);

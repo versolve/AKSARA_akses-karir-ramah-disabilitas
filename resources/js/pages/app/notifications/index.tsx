@@ -2,12 +2,12 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
-  ArrowLeft,
   Bell,
   Calendar,
   Check,
   CheckCheck,
   CheckCircle2,
+  ChevronLeft,
   Clock,
   ExternalLink,
   FileText,
@@ -142,15 +142,15 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
 
   const speakNotification = (item: NotificationItem): void => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const isTtsEnabled = localStorage.getItem('profabel-tts-enabled') === 'true';
+    const isTtsEnabled = localStorage.getItem('prosera-tts-enabled') === 'true';
     if (!isTtsEnabled) return;
 
     const speechText = buildNotificationSpeech(item);
 
-    // Prefer global profabelSpeak for consistent voice, rate, and visual highlight
-    if (typeof (window as any).profabelSpeak === 'function') {
+    // Prefer global proseraSpeak for consistent voice, rate, and visual highlight
+    if (typeof (window as any).proseraSpeak === 'function') {
       const detailEl = document.querySelector('[data-tts-card="notification-detail"]') as HTMLElement | null;
-      (window as any).profabelSpeak(speechText, detailEl);
+      (window as any).proseraSpeak(speechText, detailEl);
       return;
     }
 
@@ -158,11 +158,11 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
 
     const utterance = new SpeechSynthesisUtterance(speechText);
 
-    const savedRate = localStorage.getItem('profabel-tts-rate');
+    const savedRate = localStorage.getItem('prosera-tts-rate');
     utterance.rate = savedRate ? parseFloat(savedRate) : 1.0;
     utterance.volume = 1.0;
 
-    const savedVoiceURI = localStorage.getItem('profabel-tts-voice');
+    const savedVoiceURI = localStorage.getItem('prosera-tts-voice');
     const voices = window.speechSynthesis.getVoices();
     if (savedVoiceURI && savedVoiceURI !== 'auto') {
       const found = voices.find((v) => v.voiceURI === savedVoiceURI || v.name === savedVoiceURI);
@@ -266,7 +266,7 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
 
   return (
     <AppLayout>
-      <Head title="Notifikasi - Profabel" />
+      <Head title="Notifikasi - Prosera" />
 
       <div className="py-4 sm:py-6 max-w-[1440px] mx-auto px-4 sm:px-6">
         {/* Mobile View Switcher Tab (< lg screen only) */}
@@ -397,18 +397,6 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
               mobileView === 'detail' ? 'block' : 'hidden lg:block'
             }`}
           >
-            {/* Mobile Back Button to list view */}
-            <div className="flex lg:hidden items-center justify-between pb-1">
-              <button
-                type="button"
-                onClick={() => setMobileView('list')}
-                className="flex items-center gap-1.5 text-xs font-bold text-[#1674D1] dark:text-[#38BDF8] hover:underline py-1"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span>Kembali ke Daftar Notifikasi</span>
-              </button>
-            </div>
-
             <div
               data-tts-card="notification-detail"
               data-tts-text={selectedNotif ? buildNotificationSpeech(selectedNotif) : 'Belum ada notifikasi yang dipilih. Pilih salah satu notifikasi di sebelah kiri untuk melihat rincian pesannya.'}
@@ -416,7 +404,18 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
             >
               {/* Header di dalam kotak putih */}
               <div className="flex items-center justify-between border-b border-[#F1F5F9] dark:border-white/10 pb-4 mb-5">
-                <h2 className="font-bold text-sm text-[#102B4B] dark:text-white">Detail Notifikasi</h2>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setMobileView('list')}
+                    aria-label="Kembali ke Daftar Notifikasi"
+                    title="Kembali ke Daftar Notifikasi"
+                    className="inline-flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-white/15 bg-[#F8FAFC] dark:bg-white/5 text-[#102B4B] dark:text-white transition hover:border-[#123B5D] hover:bg-[#EBF5FA] dark:hover:bg-white/10"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <h2 className="font-bold text-sm text-[#102B4B] dark:text-white">Detail Notifikasi</h2>
+                </div>
                 {selectedNotif && (
                   <div className="flex items-center gap-3" data-no-tts="true">
                     <button

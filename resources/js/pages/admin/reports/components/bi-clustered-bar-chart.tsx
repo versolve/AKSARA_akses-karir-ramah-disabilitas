@@ -225,7 +225,7 @@ export function BiClusteredBarChart({
                 {/* Hover Tooltip */}
                 {hoverIndex !== null && activeData[hoverIndex] && (
                     <div
-                        className="pointer-events-none absolute -top-2 z-30 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-sm"
+                        className="pointer-events-none absolute -top-2 z-30 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg"
                         style={{
                             left: `${Math.max(16, Math.min(84, ((paddingLeft + (hoverIndex + 0.5) * groupGap) / chartWidth) * 100))}%`,
                             transform: 'translate(-50%, -100%)',

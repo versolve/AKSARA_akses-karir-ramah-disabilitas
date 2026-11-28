@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TimeAgo } from '@/components/time-ago';
+import { AiAnalysisLoadingCard } from '@/components/app/ai-assistant/ai-analysis-loading';
 import AppLayout from '@/layouts/app-layout';
 import CompanyLayout from '@/layouts/company-layout';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
@@ -15,6 +16,7 @@ import {
     Calendar,
     Check,
     CheckCircle2,
+    ChevronLeft,
     ChevronRight,
     Clock,
     DollarSign,
@@ -26,6 +28,7 @@ import {
     Send,
     Share2,
     Sparkles,
+    Star,
     Users,
     Volume2,
     VolumeX,
@@ -101,6 +104,12 @@ interface OtherVacancyItem {
     status: string;
 }
 
+interface ProfileCvInfo {
+    exists: boolean;
+    name: string;
+    url: string;
+}
+
 interface Props {
     vacancy: VacancyDetail;
     alreadyApplied: boolean;
@@ -109,6 +118,7 @@ interface Props {
     applicationsCount?: number;
     pendingApplicationsCount?: number;
     otherVacancies?: OtherVacancyItem[];
+    profileCv?: ProfileCvInfo | null;
 }
 
 const ACCESSIBILITY_LABELS: Record<string, string> = {
@@ -132,6 +142,7 @@ export default function JobShow({
     applicationsCount = 0,
     pendingApplicationsCount = 0,
     otherVacancies = [],
+    profileCv = null,
 }: Props): ReactElement {
     const page = usePage();
     const user = (page.props.auth as any)?.user;
@@ -193,11 +204,13 @@ export default function JobShow({
         };
     }, []);
 
-    const { data, setData, post, processing, errors, reset } = useForm<{
-        cover_letter: string;
+    const hasProfileCv = Boolean(profileCv?.exists);
+
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm<{
+        cv_source: 'profile' | 'upload';
         cv: File | null;
     }>({
-        cover_letter: '',
+        cv_source: hasProfileCv ? 'profile' : 'upload',
         cv: null,
     });
 
@@ -272,7 +285,7 @@ export default function JobShow({
             navigator
                 .share({
                     title: vacancy.title,
-                    text: `Lowongan kerja ramah disabilitas: ${vacancy.title} di ${vacancy.company_profile?.company_name || 'Profabel'}`,
+                    text: `Lowongan kerja ramah disabilitas: ${vacancy.title} di ${vacancy.company_profile?.company_name || 'Prosera'}`,
                     url: window.location.href,
                 })
                 .catch(() => {});
@@ -290,39 +303,34 @@ export default function JobShow({
             />
 
             <div className={isCompany ? "mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 space-y-6" : "space-y-6 py-6 sm:py-8"}>
-                {/* Breadcrumb Navigation */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    {isCompany ? (
-                        <div className="flex items-center gap-2 text-xs font-semibold sm:text-sm">
-                            <Link
-                                href="/company/vacancies"
-                                className="flex items-center gap-1.5 text-[#1674D1] hover:underline"
-                            >
-                                ← Kembali ke Kelola Lowongan
-                            </Link>
-                            <span className="text-slate-300">/</span>
-                            <span className="max-w-[200px] truncate text-slate-500 sm:max-w-xs" title={vacancy.title}>
-                                {vacancy.title}
-                            </span>
-                        </div>
-                    ) : (
-                        <div>
-                            <Link
-                                href="/jobs"
-                                className="flex items-center gap-1.5 text-xs font-semibold text-[#1674D1] hover:underline sm:text-sm"
-                            >
-                                ← Kembali ke Daftar Lowongan
-                            </Link>
-                        </div>
-                    )}
+                {/* Breadcrumb Navigation (Company review mode only) */}
+                {(isCompany || isOwnerOrAdmin) && (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        {isCompany ? (
+                            <div className="flex items-center gap-2 text-xs font-semibold sm:text-sm">
+                                <Link
+                                    href="/company/vacancies"
+                                    className="flex items-center gap-1.5 text-[#1674D1] hover:underline"
+                                >
+                                    ← Kembali ke Kelola Lowongan
+                                </Link>
+                                <span className="text-slate-300">/</span>
+                                <span className="max-w-[200px] truncate text-slate-500 sm:max-w-xs" title={vacancy.title}>
+                                    {vacancy.title}
+                                </span>
+                            </div>
+                        ) : (
+                            <div />
+                        )}
 
-                    {isOwnerOrAdmin && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-[#123B5D]">
-                            <Building2 className="h-3.5 w-3.5 text-[#1769E0]" />
-                            Mode Tinjau Perusahaan
-                        </span>
-                    )}
-                </div>
+                        {isOwnerOrAdmin && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-[#123B5D]">
+                                <Building2 className="h-3.5 w-3.5 text-[#1769E0]" />
+                                Mode Tinjau Perusahaan
+                            </span>
+                        )}
+                    </div>
+                )}
 
                 {/* Banner Pratinjau Perusahaan (Hanya untuk Pemilik / Admin) */}
                 {isOwnerOrAdmin && (
@@ -392,7 +400,17 @@ export default function JobShow({
                             {/* Header Title Row */}
                             <div className="flex flex-col justify-between gap-4 border-b border-[#F1F5F9] dark:border-white/10 pb-6 sm:flex-row sm:items-center">
                                 <div>
-                                    <div className="mb-2 flex flex-wrap items-center gap-2.5">
+                                    <div className="mb-2 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                                        {!isCompany && (
+                                            <Link
+                                                href="/jobs"
+                                                aria-label="Kembali ke Daftar Lowongan"
+                                                title="Kembali ke Daftar Lowongan"
+                                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-white/15 bg-[#F8FAFC] dark:bg-white/5 text-[#102B4B] dark:text-white transition hover:border-[#123B5D] hover:bg-[#EBF5FA] dark:hover:bg-white/10"
+                                            >
+                                                <ChevronLeft className="h-5 w-5" />
+                                            </Link>
+                                        )}
                                         <h1 className="text-2xl font-extrabold tracking-tight text-[#102B4B] dark:text-white sm:text-3xl">
                                             {vacancy.title}
                                         </h1>
@@ -409,18 +427,25 @@ export default function JobShow({
                                         )}
                                         {isFeatured && (
                                             <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200/90 dark:border-amber-700/50 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-300 shadow-2xs">
-                                                ⭐ Lowongan Unggulan
+                                                <Star className="h-3 w-3 fill-amber-500 text-amber-500 shrink-0" aria-hidden="true" />
+                                                <span>Lowongan Unggulan</span>
                                             </span>
                                         )}
                                         {isOwnerOrAdmin && (
                                             <span
-                                                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-bold ${
+                                                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-bold ${
                                                     vacancy.status === 'active'
                                                         ? 'bg-blue-100 dark:bg-blue-950/60 text-[#1769E0] dark:text-blue-300 dark:border dark:border-blue-700/40'
                                                         : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 dark:border dark:border-amber-700/40'
                                                 }`}
                                             >
-                                                ● {vacancy.status === 'active' ? 'Tayang' : vacancy.status === 'draft' ? 'Draf' : 'Ditutup'}
+                                                <span
+                                                    className={`h-1.5 w-1.5 rounded-full ${
+                                                        vacancy.status === 'active' ? 'bg-[#1769E0] dark:bg-blue-400' : 'bg-amber-600 dark:bg-amber-400'
+                                                    }`}
+                                                    aria-hidden="true"
+                                                />
+                                                <span>{vacancy.status === 'active' ? 'Tayang' : vacancy.status === 'draft' ? 'Draf' : 'Ditutup'}</span>
                                             </span>
                                         )}
                                     </div>
@@ -474,7 +499,7 @@ export default function JobShow({
                                         </span>
 
                                         <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase">
-                                            ★ {vacancy.work_model}
+                                            {vacancy.work_model}
                                         </span>
                                     </div>
                                 </div>
@@ -716,7 +741,7 @@ export default function JobShow({
                                                     Pengiriman Berkas:
                                                 </strong>{' '}
                                                 Unggah CV dan surat pengantar
-                                                melalui portal Profabel.
+                                                melalui portal Prosera.
                                             </li>
                                             <li>
                                                 <strong>
@@ -1475,60 +1500,181 @@ export default function JobShow({
                                 onSubmit={handleApplySubmit}
                                 className="mt-5 space-y-4"
                             >
-                                <div>
-                                    <Label
-                                        htmlFor="cv-file"
-                                        className="text-xs font-bold text-[#102B4B] dark:text-white"
-                                    >
-                                        Upload Curriculum Vitae (PDF / Word,
-                                        Maks. 5MB)
-                                    </Label>
-                                    <Input
-                                        id="cv-file"
-                                        type="file"
-                                        accept=".pdf,.doc,.docx"
-                                        onChange={(e) =>
-                                            setData(
-                                                'cv',
-                                                e.target.files
-                                                    ? e.target.files[0]
-                                                    : null,
-                                            )
-                                        }
-                                        className="mt-2 block min-h-[44px] w-full"
-                                        required
-                                    />
-                                    {errors.cv && (
-                                        <p className="mt-1 text-xs text-rose-600">
-                                            {errors.cv}
-                                        </p>
-                                    )}
-                                </div>
+                                <div className="space-y-3">
+                                    <p className="text-xs font-bold text-[#102B4B] dark:text-white">
+                                        Pilih Curriculum Vitae (CV) untuk Lamaran
+                                    </p>
 
-                                <div>
-                                    <Label
-                                        htmlFor="cover_letter"
-                                        className="text-xs font-bold text-[#102B4B] dark:text-white"
+                                    {/* Pilihan 1: Gunakan CV dari Profil */}
+                                    <div
+                                        onClick={() => {
+                                            if (!hasProfileCv) return;
+                                            clearErrors();
+                                            setData((prev) => ({
+                                                ...prev,
+                                                cv_source: 'profile',
+                                                cv: null,
+                                            }));
+                                        }}
+                                        role="radio"
+                                        aria-checked={data.cv_source === 'profile'}
+                                        aria-disabled={!hasProfileCv}
+                                        tabIndex={hasProfileCv ? 0 : -1}
+                                        onKeyDown={(e) => {
+                                            if (hasProfileCv && (e.key === 'Enter' || e.key === ' ')) {
+                                                e.preventDefault();
+                                                clearErrors();
+                                                setData((prev) => ({
+                                                    ...prev,
+                                                    cv_source: 'profile',
+                                                    cv: null,
+                                                }));
+                                            }
+                                        }}
+                                        className={`rounded-2xl border p-4 transition ${
+                                            !hasProfileCv
+                                                ? 'cursor-not-allowed border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 opacity-75'
+                                                : data.cv_source === 'profile'
+                                                    ? 'cursor-pointer border-[#123B5D] dark:border-[#38BDF8] bg-[#EBF5FA] dark:bg-blue-950/40 ring-1 ring-[#123B5D] dark:ring-[#38BDF8]'
+                                                    : 'cursor-pointer border-slate-200 dark:border-white/15 bg-white dark:bg-[#050E2E] hover:border-[#123B5D]/50 dark:hover:border-white/30'
+                                        }`}
                                     >
-                                        Surat Pengantar / Cover Letter
-                                        (Opsional)
-                                    </Label>
-                                    <textarea
-                                        id="cover_letter"
-                                        rows={4}
-                                        value={data.cover_letter}
-                                        onChange={(e) =>
-                                            setData(
-                                                'cover_letter',
-                                                e.target.value,
-                                            )
-                                        }
-                                        placeholder="Ceritakan secara singkat keahlian dan kebutuhan aksesibilitas Anda..."
-                                        className="mt-2 block w-full rounded-xl border border-slate-300 dark:border-white/20 bg-white dark:bg-[#050E2E] p-3 text-xs text-slate-900 dark:text-white outline-none focus:border-[#007F96] focus:ring-2 focus:ring-[#007F96]/20"
-                                    />
-                                    {errors.cover_letter && (
-                                        <p className="mt-1 text-xs text-rose-600">
-                                            {errors.cover_letter}
+                                        <div className="flex items-start gap-3">
+                                            <span
+                                                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                                                    data.cv_source === 'profile' && hasProfileCv
+                                                        ? 'border-[#123B5D] bg-[#123B5D] text-white dark:border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#050E2E]'
+                                                        : 'border-slate-300 dark:border-white/30 bg-white dark:bg-transparent'
+                                                }`}
+                                            >
+                                                {data.cv_source === 'profile' && hasProfileCv && (
+                                                    <Check className="h-3 w-3 stroke-[3]" />
+                                                )}
+                                            </span>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="text-xs font-bold text-[#102B4B] dark:text-white">
+                                                        Gunakan CV dari Profil
+                                                    </span>
+                                                    {hasProfileCv ? (
+                                                        <span className="inline-flex items-center rounded-md bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                                                            Tersedia
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex items-center rounded-md bg-slate-200 dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                                                            Belum Tersimpan
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                {hasProfileCv && profileCv ? (
+                                                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                                                        <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                                                            <FileText className="h-3.5 w-3.5 shrink-0 text-[#123B5D] dark:text-[#38BDF8]" />
+                                                            <span className="truncate font-medium">
+                                                                {profileCv.name}
+                                                            </span>
+                                                        </span>
+                                                        <a
+                                                            href={profileCv.url}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            onClick={(e) => e.stopPropagation()}
+                                                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1674D1] dark:text-[#38BDF8] hover:underline"
+                                                        >
+                                                            <span>Lihat CV</span>
+                                                            <ExternalLink className="h-3 w-3" />
+                                                        </a>
+                                                    </div>
+                                                ) : (
+                                                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                                        Anda belum mengunggah CV di profil.{' '}
+                                                        <Link
+                                                            href="/app/profile/edit"
+                                                            className="font-bold text-[#1674D1] dark:text-[#38BDF8] hover:underline"
+                                                        >
+                                                            Unggah di Profil
+                                                        </Link>
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Pilihan 2: Upload CV Baru */}
+                                    <div
+                                        onClick={() => {
+                                            clearErrors();
+                                            setData('cv_source', 'upload');
+                                        }}
+                                        role="radio"
+                                        aria-checked={data.cv_source === 'upload'}
+                                        tabIndex={0}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                clearErrors();
+                                                setData('cv_source', 'upload');
+                                            }
+                                        }}
+                                        className={`cursor-pointer rounded-2xl border p-4 transition ${
+                                            data.cv_source === 'upload'
+                                                ? 'border-[#123B5D] dark:border-[#38BDF8] bg-[#EBF5FA] dark:bg-blue-950/40 ring-1 ring-[#123B5D] dark:ring-[#38BDF8]'
+                                                : 'border-slate-200 dark:border-white/15 bg-white dark:bg-[#050E2E] hover:border-[#123B5D]/50 dark:hover:border-white/30'
+                                        }`}
+                                    >
+                                        <div className="flex items-start gap-3">
+                                            <span
+                                                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                                                    data.cv_source === 'upload'
+                                                        ? 'border-[#123B5D] bg-[#123B5D] text-white dark:border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#050E2E]'
+                                                        : 'border-slate-300 dark:border-white/30 bg-white dark:bg-transparent'
+                                                }`}
+                                            >
+                                                {data.cv_source === 'upload' && (
+                                                    <Check className="h-3 w-3 stroke-[3]" />
+                                                )}
+                                            </span>
+                                            <div className="min-w-0 flex-1">
+                                                <Label
+                                                    htmlFor="cv-file"
+                                                    className="cursor-pointer text-xs font-bold text-[#102B4B] dark:text-white"
+                                                >
+                                                    Upload CV Baru (PDF / Word, Maks. 5MB)
+                                                </Label>
+                                                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                                    Unggah berkas CV khusus untuk lamaran posisi ini.
+                                                </p>
+
+                                                {data.cv_source === 'upload' && (
+                                                    <div
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        className="mt-3"
+                                                    >
+                                                        <Input
+                                                            id="cv-file"
+                                                            type="file"
+                                                            accept=".pdf,.doc,.docx"
+                                                            onChange={(e) =>
+                                                                setData(
+                                                                    'cv',
+                                                                    e.target.files
+                                                                        ? e.target.files[0]
+                                                                        : null,
+                                                                )
+                                                            }
+                                                            className="block min-h-[44px] w-full bg-white dark:bg-[#071336]"
+                                                            required
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {errors.cv && (
+                                        <p className="mt-1 text-xs font-medium text-rose-600">
+                                            {errors.cv}
                                         </p>
                                     )}
                                 </div>
@@ -1537,17 +1683,22 @@ export default function JobShow({
                                     <Button
                                         type="button"
                                         variant="outline"
-                                        onClick={() =>
-                                            setIsApplyModalOpen(false)
-                                        }
+                                        onClick={() => {
+                                            clearErrors();
+                                            setIsApplyModalOpen(false);
+                                        }}
                                         className="min-h-[44px] text-xs"
                                     >
                                         Batal
                                     </Button>
                                     <Button
                                         type="submit"
-                                        disabled={processing}
-                                        className="min-h-[44px] bg-[#123B5D] dark:bg-blue-600 px-6 text-xs font-bold text-white hover:bg-[#0C2742] dark:hover:bg-blue-500"
+                                        disabled={
+                                            processing ||
+                                            (data.cv_source === 'profile' && !hasProfileCv) ||
+                                            (data.cv_source === 'upload' && !data.cv)
+                                        }
+                                        className="min-h-[44px] bg-[#123B5D] dark:bg-blue-600 px-6 text-xs font-bold text-white hover:bg-[#0C2742] dark:hover:bg-blue-500 disabled:opacity-50"
                                     >
                                         Kirim Lamaran Sekarang
                                     </Button>
@@ -1587,12 +1738,12 @@ export default function JobShow({
                             </div>
 
                             {isMatchingAi ? (
-                                <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
-                                    <Sparkles className="mx-auto mb-3 h-8 w-8 animate-spin text-emerald-700 dark:text-emerald-400" />
-                                    <p>
-                                        Sedang mengevaluasi kecocokan kompetensi
-                                        dan aksesibilitas...
-                                    </p>
+                                <div className="mt-4">
+                                    <AiAnalysisLoadingCard
+                                        mode="job_match"
+                                        targetLabel={vacancy.title}
+                                        compact
+                                    />
                                 </div>
                             ) : aiMatch ? (
                                 <div className="mt-4 space-y-4">
@@ -1679,7 +1830,7 @@ export default function JobShow({
                         className="fixed right-6 bottom-[6.5rem] z-40 flex h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] bg-white p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95"
                     >
                         <img
-                            src="/images/logos/logo_profabel_ai.svg"
+                            src="/images/logos/logo_prosera_ai.svg"
                             alt=""
                             className="h-full w-full object-contain"
                         />

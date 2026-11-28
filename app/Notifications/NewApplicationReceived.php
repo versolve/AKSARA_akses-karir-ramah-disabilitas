@@ -33,7 +33,7 @@ class NewApplicationReceived extends Notification
             'applicant_name' => $applicantName,
             'job_title' => $vacancyTitle,
             'company_name' => $notifiable->companyProfile?->company_name ?? 'Perusahaan',
-            'app_name' => config('app.name', 'Profabel'),
+            'app_name' => config('app.name', 'Prosera'),
         ], "Lamaran Baru Masuk: {$applicantName} - {$vacancyTitle}");
 
         \App\Models\EmailLog::log($notifiable->email, $subject, 'new_application', $notifiable->name ?? null);
