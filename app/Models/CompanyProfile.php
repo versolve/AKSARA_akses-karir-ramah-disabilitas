@@ -52,10 +52,7 @@ class CompanyProfile extends Model
 
         $user = $this->relationLoaded('user') ? $this->user : ($this->user_id ? $this->user()->first() : null);
         if ($user && $user->avatar) {
-            if (str_starts_with($user->avatar, 'http')) {
-                return $user->avatar;
-            }
-            return asset('storage/' . ltrim($user->avatar, '/'));
+            return $user->avatar;
         }
 
         return null;

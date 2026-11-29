@@ -207,7 +207,7 @@ export default function CompanyApplicationsIndex({
     const [notifyMessage, setNotifyMessage] = useState<string>('');
     const [isSendingNotify, setIsSendingNotify] = useState<boolean>(false);
 
-    const [chatModal, setChatModal] = useState<{ id: number; name: string } | null>(null);
+    const [chatModal, setChatModal] = useState<{ id: number; name: string; avatar?: string | null } | null>(null);
     const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
     const isFilteringApps = useNavigationLoading({ pathPrefix: '/company/applications' });
@@ -1550,6 +1550,7 @@ export default function CompanyApplicationsIndex({
                                                                         setChatModal({
                                                                             id: app.id,
                                                                             name: app.candidate?.name || 'Kandidat',
+                                                                            avatar: app.candidate?.avatar ?? null,
                                                                         })
                                                                     }
                                                                     className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0] cursor-pointer"
@@ -2073,6 +2074,7 @@ export default function CompanyApplicationsIndex({
                                         setChatModal({
                                             id: selectedApp.id,
                                             name: selectedApp.candidate?.name || 'Kandidat',
+                                            avatar: selectedApp.candidate?.avatar ?? null,
                                         })
                                     }
                                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-sm cursor-pointer"
@@ -3006,6 +3008,7 @@ export default function CompanyApplicationsIndex({
                 <ApplicationChatModal
                     applicationId={chatModal.id}
                     recipientName={chatModal.name}
+                    recipientAvatar={chatModal.avatar}
                     isOpen={true}
                     onClose={() => setChatModal(null)}
                 />

@@ -87,6 +87,7 @@ class MessageController extends Controller
 
         // 1. Load users for autocomplete / dropdown
         $usersQuery = User::where('role', '!=', 'admin')
+            ->with('companyProfile:id,user_id,logo_path')
             ->select('id', 'name', 'email', 'role', 'avatar')
             ->orderBy('name');
 
@@ -192,6 +193,15 @@ class MessageController extends Controller
                 $activeMessages = $conversationsByUser[$selectedUserId] ?? [];
                 usort($activeMessages, fn ($a, $b) => strcmp($a['created_at'], $b['created_at']));
 
+                $activeMessages = array_map(function ($m) use ($admin, $targetUser) {
+                    $isAdmin = ($m['sender_role'] ?? null) === 'admin' || (int) ($m['sender_id'] ?? 0) === (int) $admin->id;
+                    $m['sender_avatar'] = $isAdmin
+                        ? $admin->avatar
+                        : ($targetUser['avatar'] ?? ($m['sender_avatar'] ?? null));
+
+                    return $m;
+                }, $activeMessages);
+
                 // Mark unread messages sent to admin as read
                 $updatedAny = false;
                 foreach ($allDirectMessages as &$m) {
@@ -261,6 +271,7 @@ class MessageController extends Controller
             'sender_id' => $admin->id,
             'sender_name' => $admin->name,
             'sender_role' => 'admin',
+            'sender_avatar' => $admin->avatar,
             'recipient_id' => $recipient->id,
             'recipient_name' => $recipient->name,
             'subject' => $validated['subject'] ?? null,

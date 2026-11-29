@@ -72,4 +72,62 @@ class ApplicationMessageTest extends TestCase
         ]);
         $postResponse->assertStatus(403);
     }
+
+    public function test_chat_inbox_and_thread_include_account_avatars_and_company_logo(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'avatar' => 'avatars/admin.png',
+        ]);
+        $hrUser = User::factory()->create([
+            'role' => 'perusahaan',
+            'avatar' => null,
+        ]);
+        $company = CompanyProfile::factory()->create([
+            'user_id' => $hrUser->id,
+            'company_name' => 'PT Inklusif Nusantara',
+            'logo_path' => 'company_logos/inklusif.png',
+        ]);
+        $vacancy = Vacancy::factory()->create(['company_profile_id' => $company->id]);
+
+        $seekerUser = User::factory()->create([
+            'role' => 'pelamar',
+            'avatar' => 'avatars/budi.png',
+        ]);
+        $seeker = JobSeekerProfile::factory()->create(['user_id' => $seekerUser->id]);
+        $application = Application::factory()->create([
+            'vacancy_id' => $vacancy->id,
+            'job_seeker_profile_id' => $seeker->id,
+        ]);
+
+        Message::create([
+            'application_id' => $application->id,
+            'sender_id' => $seekerUser->id,
+            'body' => 'Halo HR',
+            'is_read' => false,
+        ]);
+        Message::create([
+            'application_id' => $application->id,
+            'sender_id' => $hrUser->id,
+            'body' => 'Halo Pelamar',
+            'is_read' => false,
+        ]);
+
+        $inboxResponse = $this->actingAs($seekerUser)->get('/messages');
+        $inboxResponse->assertStatus(200);
+        $inboxResponse->assertInertia(fn ($page) => $page
+            ->component('applications/messages')
+            ->where('adminContact.id', $admin->id)
+            ->where('adminContact.avatar', fn ($val) => is_string($val) && str_contains($val, 'avatars/admin.png'))
+            ->where('conversations.0.vacancy.company_profile.logo_url', fn ($val) => is_string($val) && str_contains($val, 'company_logos/inklusif.png'))
+            ->where('messages.0.sender.avatar', fn ($val) => is_string($val) && str_contains($val, 'avatars/budi.png'))
+            ->where('messages.1.sender.avatar', fn ($val) => is_string($val) && str_contains($val, 'company_logos/inklusif.png'))
+        );
+
+        $jsonResponse = $this->actingAs($hrUser)->getJson('/applications/' . $application->id . '/messages');
+        $jsonResponse->assertStatus(200);
+        $jsonMessages = $jsonResponse->json();
+        $this->assertStringContainsString('avatars/budi.png', (string) ($jsonMessages[0]['sender']['avatar'] ?? ''));
+        $this->assertStringContainsString('company_logos/inklusif.png', (string) ($jsonMessages[1]['sender']['avatar'] ?? ''));
+    }
 }

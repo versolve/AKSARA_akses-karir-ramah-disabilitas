@@ -1,4 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
+import { AccessibilityToolbar } from '@/components/accessibility/AccessibilityToolbar';
 import { BrandLogo } from '@/components/BrandLogo';
 import {
     Bell,
@@ -62,6 +63,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
     const seekerUnreadCount = Number((page.props as any).seekerUnreadNotificationsCount || 0);
     const currentUrl = page.url;
     const isWelcomePage = isWelcome || currentUrl === '/' || currentUrl.startsWith('/?');
+    const isMessagesPage = currentUrl.startsWith('/messages');
     const getInitials = useInitials();
     const { resolvedAppearance, updateAppearance } = useAppearance();
 
@@ -162,7 +164,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                 </nav>
 
                 {/* Right: User Profile & Quick Actions */}
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                     {user ? (
                         <>
                             {/* Notification Bell Dropdown (Matches Admin & Company mini list) */}
@@ -314,12 +316,15 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                 <Mail className="h-5 w-5" />
                             </Link>
 
+                            {/* Move accessibility controls into header on chat pages so floating FAB never covers the Send button */}
+                            {isMessagesPage && <AccessibilityToolbar variant="header" showMovedNotice />}
+
                             {/* User Avatar & Info Dropdown */}
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <button
                                         type="button"
-                                        className="flex items-center gap-2.5 p-1 pl-2 pr-2.5 rounded-full hover:bg-slate-50 transition border border-transparent hover:border-[#E2E8F0] min-h-[44px] dark:hover:bg-white/10 dark:hover:border-white/15"
+                                        className="flex items-center gap-1.5 sm:gap-2.5 p-1 sm:pl-2 sm:pr-2.5 rounded-full hover:bg-slate-50 transition border border-transparent hover:border-[#E2E8F0] min-h-[44px] dark:hover:bg-white/10 dark:hover:border-white/15"
                                     >
                                         <Avatar className="h-8 w-8 overflow-hidden rounded-full border border-slate-200 bg-white dark:border-white/20">
                                             {user.avatar || (user as any).company_profile?.logo_url ? (
@@ -343,7 +348,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                             </span>
                                         </div>
 
-                                        <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                                        <ChevronDown className="hidden sm:block h-3.5 w-3.5 text-slate-400" />
                                     </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent className="w-56 rounded-xl shadow-lg border border-[#E2E8F0] p-1.5" align="end">

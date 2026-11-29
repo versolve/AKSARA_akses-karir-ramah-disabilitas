@@ -1,8 +1,9 @@
+import { ChatAvatar } from '@/components/chat/ChatAvatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AdminLayout from '@/layouts/admin-layout';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
   AlertCircle,
   Bell,
@@ -42,6 +43,7 @@ interface MessageItem {
   sender_id: number;
   sender_name: string;
   sender_role: string;
+  sender_avatar?: string | null;
   recipient_id: number;
   recipient_name: string;
   subject?: string | null;
@@ -108,6 +110,7 @@ export default function AdminMessagesIndex({
     perusahaan_count: 0,
   },
 }: Props): ReactElement {
+  const adminAvatar: string | null = ((usePage().props as any).auth?.user?.avatar) ?? null;
   const [activeTab, setActiveTab] = useState<'chat' | 'announcements'>('chat');
 
   // Search & filter for conversation list
@@ -270,15 +273,6 @@ export default function AdminMessagesIndex({
   // Quick reply template insert
   const insertTemplate = (text: string): void => {
     setMessageInput(text);
-  };
-
-  const getInitials = (name: string): string => {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase();
   };
 
   return (
@@ -494,17 +488,12 @@ export default function AdminMessagesIndex({
                         >
                           {/* Avatar */}
                           <div className="relative">
-                            {conv.user.avatar ? (
-                              <img
-                                src={conv.user.avatar}
-                                alt={conv.user.name}
-                                className="h-10 w-10 rounded-full border border-slate-200 object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#101B4D] text-xs font-bold text-white">
-                                {getInitials(conv.user.name)}
-                              </div>
-                            )}
+                            <ChatAvatar
+                              src={conv.user.avatar}
+                              name={conv.user.name}
+                              className="h-10 w-10 border-slate-200 bg-[#101B4D] text-white"
+                              fallbackClassName="bg-[#101B4D] text-white"
+                            />
                             {conv.unread_count > 0 && (
                               <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
                                 {conv.unread_count}
@@ -563,17 +552,12 @@ export default function AdminMessagesIndex({
                     {/* Chat Header */}
                     <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-white">
                       <div className="flex items-center gap-3.5">
-                        {activeConversation.user.avatar ? (
-                          <img
-                            src={activeConversation.user.avatar}
-                            alt={activeConversation.user.name}
-                            className="h-11 w-11 rounded-full border border-slate-200 object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#101B4D] text-xs font-bold text-white">
-                            {getInitials(activeConversation.user.name)}
-                          </div>
-                        )}
+                        <ChatAvatar
+                          src={activeConversation.user.avatar}
+                          name={activeConversation.user.name}
+                          className="h-11 w-11 border-slate-200 bg-[#101B4D] text-white"
+                          fallbackClassName="bg-[#101B4D] text-white"
+                        />
                         <div>
                           <div className="flex items-center gap-2">
                             <h2 className="text-sm font-bold text-[#102B4B]">
@@ -618,48 +602,62 @@ export default function AdminMessagesIndex({
                       ) : (
                         messages.map((m) => {
                           const isAdminSender = m.sender_role === 'admin';
+                          const senderAvatar = isAdminSender
+                            ? m.sender_avatar || adminAvatar
+                            : m.sender_avatar || activeConversation.user.avatar || null;
+                          const senderLabel = isAdminSender ? 'Administrator Prosera' : m.sender_name;
 
                           return (
                             <div
                               key={m.id}
-                              className={`flex flex-col ${isAdminSender ? 'items-end' : 'items-start'}`}
+                              className={`flex items-end gap-2.5 ${isAdminSender ? 'flex-row-reverse' : 'flex-row'}`}
                             >
-                              <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mb-1 px-1">
-                                <span className="font-bold text-slate-600">
-                                  {isAdminSender ? 'Administrator Prosera' : m.sender_name}
-                                </span>
-                                <span>•</span>
-                                <span>{m.time_ago}</span>
-                              </div>
+                              <ChatAvatar
+                                src={senderAvatar}
+                                name={senderLabel}
+                                className="h-8 w-8 border-slate-200 bg-[#101B4D] text-white"
+                                fallbackClassName={isAdminSender ? 'bg-[#1769E0] text-white' : 'bg-[#101B4D] text-white'}
+                                fallbackIcon={isAdminSender ? <ShieldCheck className="h-4 w-4" /> : undefined}
+                              />
 
                               <div
-                                className={`rounded-2xl p-4 text-xs leading-relaxed max-w-lg shadow-xs ${
-                                  isAdminSender
-                                    ? 'rounded-tr-xs bg-[#1769E0] text-white shadow-[0_2px_8px_rgba(23,105,224,0.15)]'
-                                    : 'rounded-tl-xs bg-white text-slate-800 border border-slate-100'
-                                }`}
+                                className={`flex flex-col max-w-lg ${isAdminSender ? 'items-end' : 'items-start'}`}
                               >
-                                {m.subject && (
-                                  <p className="font-bold border-b pb-1.5 mb-1.5 opacity-90">
-                                    Subjek: {m.subject}
-                                  </p>
-                                )}
-                                <p className="whitespace-pre-line">{m.body}</p>
-                              </div>
-
-                              {isAdminSender && (
-                                <div className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-400 px-1">
-                                  {m.is_read ? (
-                                    <span className="flex items-center gap-0.5 text-blue-600 font-semibold">
-                                      <CheckCheck className="h-3 w-3" /> Dibaca
-                                    </span>
-                                  ) : (
-                                    <span className="flex items-center gap-0.5">
-                                      <Check className="h-3 w-3" /> Terkirim
-                                    </span>
-                                  )}
+                                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mb-1 px-1">
+                                  <span className="font-bold text-slate-600">{senderLabel}</span>
+                                  <span>•</span>
+                                  <span>{m.time_ago}</span>
                                 </div>
-                              )}
+
+                                <div
+                                  className={`rounded-2xl p-4 text-xs leading-relaxed shadow-xs ${
+                                    isAdminSender
+                                      ? 'rounded-br-xs bg-[#1769E0] text-white shadow-[0_2px_8px_rgba(23,105,224,0.15)]'
+                                      : 'rounded-bl-xs bg-white text-slate-800 border border-slate-100'
+                                  }`}
+                                >
+                                  {m.subject && (
+                                    <p className="font-bold border-b pb-1.5 mb-1.5 opacity-90">
+                                      Subjek: {m.subject}
+                                    </p>
+                                  )}
+                                  <p className="whitespace-pre-line">{m.body}</p>
+                                </div>
+
+                                {isAdminSender && (
+                                  <div className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-400 px-1">
+                                    {m.is_read ? (
+                                      <span className="flex items-center gap-0.5 text-blue-600 font-semibold">
+                                        <CheckCheck className="h-3 w-3" /> Dibaca
+                                      </span>
+                                    ) : (
+                                      <span className="flex items-center gap-0.5">
+                                        <Check className="h-3 w-3" /> Terkirim
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           );
                         })

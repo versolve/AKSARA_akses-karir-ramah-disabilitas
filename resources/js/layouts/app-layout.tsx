@@ -13,7 +13,9 @@ export default function AppLayout({
     breadcrumbs?: BreadcrumbItem[];
     children: ReactNode;
 }) {
-    const user = (usePage().props.auth as { user?: { role?: string } } | undefined)?.user;
+    const page = usePage();
+    const user = (page.props.auth as { user?: { role?: string } } | undefined)?.user;
+    const isMessagesPage = page.url.startsWith('/messages');
     const layout = user?.role === 'admin' ? (
         <AdminLayout breadcrumbs={breadcrumbs}>{children}</AdminLayout>
     ) : user?.role === 'perusahaan' ? (
@@ -25,7 +27,7 @@ export default function AppLayout({
     return (
         <div className="min-h-screen bg-[#F4F8FC] font-sans text-[#023D87] dark:bg-[#020B3C] dark:text-[#F8FAFC]">
             {layout}
-            {user?.role !== 'perusahaan' && user?.role !== 'admin' && <AccessibilityToolbar />}
+            {user?.role !== 'perusahaan' && user?.role !== 'admin' && !isMessagesPage && <AccessibilityToolbar />}
         </div>
     );
 }

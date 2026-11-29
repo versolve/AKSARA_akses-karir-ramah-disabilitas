@@ -9,6 +9,7 @@ type ScaleValue = 80 | 90 | 100 | 110 | 125;
 
 interface AccessibilityToolbarProps {
     variant?: 'floating' | 'header';
+    showMovedNotice?: boolean;
 }
 
 function AccessibilityFigureIcon({ className }: { className?: string }): ReactElement {
@@ -25,10 +26,16 @@ function AccessibilityFigureIcon({ className }: { className?: string }): ReactEl
     );
 }
 
-export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityToolbarProps = {}): ReactElement {
+export function AccessibilityToolbar({
+    variant = 'floating',
+    showMovedNotice = false,
+}: AccessibilityToolbarProps = {}): ReactElement {
     const isHeader = variant === 'header';
     const containerRef = useRef<HTMLDivElement>(null);
     const { resolvedAppearance, updateAppearance } = useAppearance();
+    const [showMovedNoticeBanner, setShowMovedNoticeBanner] = useState<boolean>(
+        Boolean(isHeader && showMovedNotice),
+    );
 
     const [textScale, setTextScale] = useState<number>(() => {
         if (typeof window === 'undefined') return 100;
@@ -168,6 +175,10 @@ export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityTool
         }
     }, [highContrast, resolvedAppearance]);
 
+    useEffect(() => {
+        setShowMovedNoticeBanner(Boolean(isHeader && showMovedNotice));
+    }, [isHeader, showMovedNotice]);
+
     // Tutup panel jika klik di luar atau menekan Escape saat ditempatkan di header
     useEffect(() => {
         if (!showSettings) return;
@@ -205,18 +216,31 @@ export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityTool
             {!showSettings || isHeader ? (
                 <button
                     type="button"
-                    onClick={() => setShowSettings((prev) => !prev)}
+                    onClick={() => {
+                        setShowMovedNoticeBanner(false);
+                        setShowSettings((prev) => !prev);
+                    }}
                     aria-label="Buka preferensi aksesibilitas"
                     aria-expanded={showSettings}
                     title="Preferensi Aksesibilitas"
                     className={
                         isHeader
-                            ? 'relative flex h-10 w-10 items-center justify-center rounded-full text-[#101B4D] dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0]'
+                            ? `relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-slate-100 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0] ${
+                                  showMovedNoticeBanner && !showSettings
+                                      ? 'bg-[#EBF5FA] text-[#1769E0] ring-2 ring-[#1769E0]/35 dark:bg-[#0D2352] dark:text-[#38BDF8] dark:ring-[#38BDF8]/40'
+                                      : 'text-[#101B4D] dark:text-slate-200'
+                              }`
                             : 'relative flex items-center justify-center rounded-full bg-[#123B5D] text-white shadow-xl ring-2 ring-white transition hover:bg-[#0C2742] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95'
                     }
                     style={isHeader ? undefined : { width: '56px', height: '56px' }}
                 >
                     <AccessibilityFigureIcon className={isHeader ? 'h-5 w-5' : 'h-7 w-7'} />
+                    {isHeader && showMovedNoticeBanner && !showSettings && !ttsEnabled && (
+                        <span
+                            aria-hidden="true"
+                            className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#1769E0] dark:bg-[#38BDF8]"
+                        />
+                    )}
                     {ttsEnabled && (
                         <span
                             className={
@@ -239,13 +263,40 @@ export function AccessibilityToolbar({ variant = 'floating' }: AccessibilityTool
                 </button>
             ) : null}
 
+            {isHeader && showMovedNoticeBanner && !showSettings && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className="absolute -right-20 sm:right-0 top-full mt-2.5 z-40 w-[min(85vw,270px)] rounded-xl border border-[#1769E0]/30 bg-[#023D87] p-3 text-white shadow-lg dark:border-[#38BDF8]/30 dark:bg-[#0D2352]"
+                >
+                    <span
+                        aria-hidden="true"
+                        className="absolute right-[5.9rem] sm:right-3.5 -top-1.5 h-3 w-3 rotate-45 border-l border-t border-[#1769E0]/30 bg-[#023D87] dark:border-[#38BDF8]/30 dark:bg-[#0D2352]"
+                    />
+                    <div className="relative flex items-start gap-2.5">
+                        <p className="text-xs leading-snug text-white/95">
+                            Tombol aksesibilitas dipindah ke header agar tidak menutupi tombol kirim pesan.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => setShowMovedNoticeBanner(false)}
+                            aria-label="Tutup pemberitahuan aksesibilitas"
+                            title="Tutup"
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                        >
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                    </div>
+                </div>
+            )}
+
             {showSettings && (
                 <div
                     role="dialog"
                     aria-label="Preferensi aksesibilitas"
                     className={
                         isHeader
-                            ? 'absolute right-0 top-full mt-2.5 z-50 w-[min(92vw,360px)] rounded-2xl border border-[#D0E5F0] bg-white p-6 text-left text-[#023D87] shadow-2xl dark:border-slate-700 dark:bg-[#07132B] dark:text-white max-h-[82vh] overflow-y-auto'
+                            ? 'fixed inset-x-4 top-[4.25rem] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2.5 z-50 sm:w-[min(92vw,360px)] rounded-2xl border border-[#D0E5F0] bg-white p-6 text-left text-[#023D87] shadow-2xl dark:border-slate-700 dark:bg-[#07132B] dark:text-white max-h-[82vh] overflow-y-auto'
                             : 'w-[calc(100vw-3rem)] max-w-sm rounded-2xl border border-[#D0E5F0] bg-white p-6 text-left text-[#023D87] shadow-2xl dark:border-slate-700 dark:bg-[#07132B] dark:text-white max-h-[90vh] overflow-y-auto'
                     }
                 >

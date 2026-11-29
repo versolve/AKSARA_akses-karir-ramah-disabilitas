@@ -34,19 +34,19 @@ class ApplicationMessageController extends Controller
         if ($user->isPelamar()) {
             $seeker = $user->jobSeekerProfile;
             $applicationsQuery = Application::where('job_seeker_profile_id', $seeker?->id ?? 0)
-                ->with(['vacancy.companyProfile', 'latestMessage'])
+                ->with(['vacancy.companyProfile.user:id,name,role,avatar', 'latestMessage'])
                 ->withCount(['messages as unread_messages_count' => function ($q) use ($user) {
                     $q->where('sender_id', '!=', $user->id)->where('is_read', false);
                 }]);
         } elseif ($user->isPerusahaan()) {
             $company = $user->companyProfile;
             $applicationsQuery = Application::whereHas('vacancy', fn ($q) => $q->where('company_profile_id', $company?->id ?? 0))
-                ->with(['jobSeekerProfile.user', 'vacancy', 'latestMessage'])
+                ->with(['jobSeekerProfile.user:id,name,role,avatar', 'vacancy', 'latestMessage'])
                 ->withCount(['messages as unread_messages_count' => function ($q) use ($user) {
                     $q->where('sender_id', '!=', $user->id)->where('is_read', false);
                 }]);
         } else {
-            $applicationsQuery = Application::with(['jobSeekerProfile.user', 'vacancy.companyProfile', 'latestMessage']);
+            $applicationsQuery = Application::with(['jobSeekerProfile.user:id,name,role,avatar', 'vacancy.companyProfile.user:id,name,role,avatar', 'latestMessage']);
         }
 
         $conversations = $applicationsQuery->latest('updated_at')->get();
@@ -62,7 +62,10 @@ class ApplicationMessageController extends Controller
 
         $messages = [];
         if ($activeApplication) {
-            $messages = $activeApplication->messages()->with('sender:id,name,role')->oldest()->get();
+            $messages = $activeApplication->messages()
+                ->with(['sender' => fn ($q) => $q->select('id', 'name', 'role', 'avatar')->with('companyProfile:id,user_id,company_name,logo_path')])
+                ->oldest()
+                ->get();
 
             // Mark as read for this user
             $activeApplication->messages()
@@ -96,12 +99,38 @@ class ApplicationMessageController extends Controller
             \App\Http\Controllers\Admin\MessageController::saveDirectMessages($allDirect);
         }
 
+        // Enrich direct messages and admin contact with current account avatars
+        $adminUser = \App\Models\User::where('role', 'admin')
+            ->select('id', 'name', 'role', 'avatar')
+            ->first();
+
+        $senderIds = array_values(array_unique(array_filter(array_column($userDirectMessages, 'sender_id'))));
+        $sendersById = !empty($senderIds)
+            ? \App\Models\User::whereIn('id', $senderIds)
+                ->with('companyProfile:id,user_id,logo_path')
+                ->select('id', 'name', 'role', 'avatar')
+                ->get()
+                ->keyBy('id')
+            : collect();
+
+        $userDirectMessages = array_map(function ($dm) use ($sendersById) {
+            $senderUser = $sendersById->get($dm['sender_id'] ?? null);
+            $dm['sender_avatar'] = $senderUser?->avatar ?? ($dm['sender_avatar'] ?? null);
+
+            return $dm;
+        }, $userDirectMessages);
+
         return Inertia::render('applications/messages', [
             'conversations' => $conversations,
-            'activeApplication' => $activeApplication ? $activeApplication->load(['vacancy.companyProfile', 'jobSeekerProfile.user']) : null,
+            'activeApplication' => $activeApplication ? $activeApplication->load(['vacancy.companyProfile.user:id,name,role,avatar', 'jobSeekerProfile.user:id,name,role,avatar']) : null,
             'messages' => $messages,
             'adminAnnouncements' => $userAnnouncements,
             'adminDirectMessages' => $userDirectMessages,
+            'adminContact' => $adminUser ? [
+                'id' => $adminUser->id,
+                'name' => $adminUser->name,
+                'avatar' => $adminUser->avatar,
+            ] : null,
         ]);
     }
 
@@ -123,6 +152,7 @@ class ApplicationMessageController extends Controller
             'sender_id' => $user->id,
             'sender_name' => $user->name,
             'sender_role' => $user->role,
+            'sender_avatar' => $user->avatar,
             'recipient_id' => $adminId,
             'recipient_name' => $admin ? $admin->name : 'Administrator',
             'subject' => null,
@@ -143,7 +173,7 @@ class ApplicationMessageController extends Controller
         $this->authorizeParty($request, $application);
 
         $messages = $application->messages()
-            ->with('sender:id,name,role')
+            ->with(['sender' => fn ($q) => $q->select('id', 'name', 'role', 'avatar')->with('companyProfile:id,user_id,company_name,logo_path')])
             ->oldest()
             ->get();
 

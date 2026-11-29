@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import CompanyLayout from '@/layouts/company-layout';
+import { ChatAvatar } from '@/components/chat/ChatAvatar';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
   Building2,
@@ -26,6 +27,7 @@ interface Sender {
   id: number;
   name: string;
   role: string;
+  avatar?: string | null;
 }
 
 interface MessageItem {
@@ -45,12 +47,19 @@ interface ApplicationSummary {
     title: string;
     company_profile: {
       company_name: string;
+      logo_url?: string | null;
+      user?: {
+        id: number;
+        name: string;
+        avatar?: string | null;
+      };
     };
   };
   job_seeker_profile?: {
     user: {
       id: number;
       name: string;
+      avatar?: string | null;
     };
   };
   latest_message?: {
@@ -78,6 +87,7 @@ interface AdminDirectMessage {
   sender_id: number;
   sender_name: string;
   sender_role: string;
+  sender_avatar?: string | null;
   recipient_id: number;
   subject?: string;
   body: string;
@@ -86,12 +96,19 @@ interface AdminDirectMessage {
   time_ago: string;
 }
 
+interface AdminContact {
+  id: number;
+  name: string;
+  avatar?: string | null;
+}
+
 interface Props {
   conversations: ApplicationSummary[];
   activeApplication: ApplicationSummary | null;
   messages: MessageItem[];
   adminAnnouncements?: AdminAnnouncement[];
   adminDirectMessages?: AdminDirectMessage[];
+  adminContact?: AdminContact | null;
 }
 
 export default function ApplicationMessages({
@@ -100,6 +117,7 @@ export default function ApplicationMessages({
   messages = [],
   adminAnnouncements = [],
   adminDirectMessages = [],
+  adminContact = null,
 }: Props): ReactElement {
   const page = usePage();
   const auth = (page.props as any).auth;
@@ -257,12 +275,21 @@ export default function ApplicationMessages({
     return true;
   });
 
+  const getConversationAvatar = (app?: ApplicationSummary | null): string | null => {
+    if (!app) return null;
+    if (isPelamar) {
+      return app.vacancy?.company_profile?.logo_url || app.vacancy?.company_profile?.user?.avatar || null;
+    }
+    return app.job_seeker_profile?.user?.avatar || null;
+  };
+
   const activeTitle = isPelamar
     ? activeApplication?.vacancy?.company_profile?.company_name || 'Perusahaan'
     : activeApplication?.job_seeker_profile?.user?.name || 'Pelamar';
 
   const activeSubtitle = activeApplication?.vacancy?.title || 'Posisi Lowongan';
-  const activeInitials = activeTitle.substring(0, 2).toUpperCase();
+  const activeAvatar = getConversationAvatar(activeApplication);
+  const currentUserAvatar: string | null = auth?.user?.avatar || auth?.user?.company_profile?.logo_url || null;
 
   const unreadAdminCount = adminDirectMessages.filter(
     (m) => m.recipient_id === currentUserId && !m.is_read
@@ -277,7 +304,7 @@ export default function ApplicationMessages({
         className={
           isCompany
             ? "mx-auto max-w-[1440px] w-full px-4 py-3 sm:px-6 lg:px-7 flex flex-col h-[calc(100dvh-72px)] max-h-[calc(100dvh-72px)] overflow-hidden"
-            : "w-full py-2 sm:py-3 flex-1 flex flex-col min-h-0 h-[calc(100dvh-4rem)] max-h-[calc(100dvh-4rem)] overflow-hidden"
+            : "w-full py-2 sm:py-3 flex-1 flex flex-col min-h-0 h-[calc(100dvh-65px)] max-h-[calc(100dvh-65px)] overflow-hidden"
         }
       >
         {/* Master Chat Box - Full-height viewport container with scrollable panels */}
@@ -360,9 +387,12 @@ export default function ApplicationMessages({
                 }`}
               >
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/50 text-[#1769E0] dark:text-[#38BDF8] shrink-0 shadow-xs">
-                    <ShieldCheck className="h-6 w-6" />
-                  </div>
+                  <ChatAvatar
+                    src={adminContact?.avatar}
+                    name={adminContact?.name || 'Administrator Prosera'}
+                    className="h-11 w-11 rounded-2xl border-blue-200 bg-blue-50 text-[#1769E0] shadow-xs dark:border-blue-900/50 dark:bg-blue-950/60 dark:text-[#38BDF8]"
+                    fallbackIcon={<ShieldCheck className="h-6 w-6" />}
+                  />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <h3 className="font-extrabold text-xs text-[#102B4B] dark:text-white truncate">
@@ -411,7 +441,7 @@ export default function ApplicationMessages({
                     ? conv.vacancy.company_profile.company_name
                     : conv.job_seeker_profile?.user.name || 'Pelamar';
                   const subtitle = conv.vacancy.title;
-                  const initials = title.substring(0, 2).toUpperCase();
+                  const convAvatar = getConversationAvatar(conv);
                   const unread = conv.unread_messages_count ?? 0;
                   const snippet = conv.latest_message?.body || 'Klik untuk membuka percakapan...';
                   const timeFormatted = formatMessageTime(conv.latest_message?.created_at || conv.updated_at);
@@ -427,9 +457,11 @@ export default function ApplicationMessages({
                       }`}
                     >
                       <div className="flex items-start gap-3 min-w-0">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F0FDF4] dark:bg-emerald-950/60 border border-[#DCFCE7] dark:border-emerald-900/50 text-[#16A36B] dark:text-emerald-400 font-extrabold text-xs shrink-0">
-                          {initials}
-                        </div>
+                        <ChatAvatar
+                          src={convAvatar}
+                          name={title}
+                          className="h-11 w-11 border-[#D0E5F0] bg-[#EBF5FA] text-[#123B5D] dark:border-[#1E3A6D] dark:bg-[#0D2352] dark:text-[#38BDF8]"
+                        />
                         <div className="min-w-0">
                           <h3 className="font-extrabold text-xs text-[#102B4B] dark:text-white truncate">
                             {title}
@@ -484,9 +516,12 @@ export default function ApplicationMessages({
                       <ChevronLeft className="h-5 w-5" />
                     </button>
 
-                    <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/50 text-[#1769E0] dark:text-[#38BDF8] shrink-0">
-                      <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6" />
-                    </div>
+                    <ChatAvatar
+                      src={adminContact?.avatar}
+                      name={adminContact?.name || 'Administrator Prosera'}
+                      className="h-10 w-10 sm:h-11 sm:w-11 rounded-2xl border-blue-200 bg-blue-50 text-[#1769E0] dark:border-blue-900/50 dark:bg-blue-950/60 dark:text-[#38BDF8]"
+                      fallbackIcon={<ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6" />}
+                    />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <h2 className="font-extrabold text-sm sm:text-base text-[#102B4B] dark:text-white truncate">
@@ -547,37 +582,54 @@ export default function ApplicationMessages({
                     ) : (
                       adminDirectMessages.map((msg) => {
                         const isMine = msg.sender_id === currentUserId;
+                        const senderAvatar = isMine
+                          ? msg.sender_avatar || currentUserAvatar
+                          : msg.sender_avatar || adminContact?.avatar || null;
+                        const senderName = isMine ? auth?.user?.name || 'Saya' : 'Administrator Prosera';
 
                         return (
                           <div
                             key={msg.id}
-                            className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
+                            className={`flex items-end gap-2.5 ${isMine ? 'flex-row-reverse' : 'flex-row'}`}
                           >
-                            <div
-                              className={`flex items-center gap-2 mb-1 text-[11px] text-[#64748B] dark:text-slate-400 ${
-                                isMine ? 'flex-row-reverse' : ''
-                              }`}
-                            >
-                              <span className="font-bold text-[#102B4B] dark:text-white">
-                                {isMine ? 'Saya' : 'Administrator Prosera'}
-                              </span>
-                              <span>•</span>
-                              <span>{msg.time_ago}</span>
-                            </div>
+                            <ChatAvatar
+                              src={senderAvatar}
+                              name={senderName}
+                              className="h-8 w-8 border-[#D0E5F0] dark:border-white/15"
+                              fallbackIcon={!isMine ? <ShieldCheck className="h-4 w-4" /> : undefined}
+                            />
 
                             <div
-                              className={`max-w-[85%] sm:max-w-[70%] rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed ${
-                                isMine
-                                  ? 'bg-[#1769E0] text-white rounded-tr-none shadow-xs'
-                                  : 'bg-white border border-[#E2E8F0] dark:bg-[#0B1E48] dark:border-white/10 text-[#102B4B] dark:text-white rounded-tl-none shadow-xs'
+                              className={`flex flex-col max-w-[80%] sm:max-w-[70%] ${
+                                isMine ? 'items-end' : 'items-start'
                               }`}
                             >
-                              {msg.subject && (
-                                <p className="font-bold border-b dark:border-white/10 pb-1 mb-1 text-xs opacity-90">
-                                  Subjek: {msg.subject}
-                                </p>
-                              )}
-                              <p className="whitespace-pre-wrap">{msg.body}</p>
+                              <div
+                                className={`flex items-center gap-2 mb-1 text-[11px] text-[#64748B] dark:text-slate-400 ${
+                                  isMine ? 'flex-row-reverse' : ''
+                                }`}
+                              >
+                                <span className="font-bold text-[#102B4B] dark:text-white">
+                                  {isMine ? 'Saya' : 'Administrator Prosera'}
+                                </span>
+                                <span>•</span>
+                                <span>{msg.time_ago}</span>
+                              </div>
+
+                              <div
+                                className={`w-full rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed ${
+                                  isMine
+                                    ? 'bg-[#1769E0] text-white rounded-br-none shadow-xs'
+                                    : 'bg-white border border-[#E2E8F0] dark:bg-[#0B1E48] dark:border-white/10 text-[#102B4B] dark:text-white rounded-bl-none shadow-xs'
+                                }`}
+                              >
+                                {msg.subject && (
+                                  <p className="font-bold border-b dark:border-white/10 pb-1 mb-1 text-xs opacity-90">
+                                    Subjek: {msg.subject}
+                                  </p>
+                                )}
+                                <p className="whitespace-pre-wrap">{msg.body}</p>
+                              </div>
                             </div>
                           </div>
                         );
@@ -627,9 +679,11 @@ export default function ApplicationMessages({
                       <ChevronLeft className="h-5 w-5" />
                     </button>
 
-                    <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#F0FDF4] dark:bg-emerald-950/60 border border-[#DCFCE7] dark:border-emerald-900/50 text-[#16A36B] dark:text-emerald-400 font-extrabold text-xs sm:text-sm shrink-0">
-                      {activeInitials}
-                    </div>
+                    <ChatAvatar
+                      src={activeAvatar}
+                      name={activeTitle}
+                      className="h-10 w-10 sm:h-11 sm:w-11 border-[#D0E5F0] bg-[#EBF5FA] text-[#123B5D] dark:border-[#1E3A6D] dark:bg-[#0D2352] dark:text-[#38BDF8]"
+                    />
                     <div className="min-w-0">
                       <h2 className="font-extrabold text-sm sm:text-base text-[#102B4B] dark:text-white truncate">
                         {activeTitle}
@@ -654,39 +708,53 @@ export default function ApplicationMessages({
                   ) : (
                     messages.map((msg) => {
                       const isMine = msg.sender_id === currentUserId;
+                      const senderAvatar =
+                        msg.sender?.avatar || (isMine ? currentUserAvatar : activeAvatar);
 
                       return (
                         <div
                           key={msg.id}
-                          className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
+                          className={`flex items-end gap-2.5 ${isMine ? 'flex-row-reverse' : 'flex-row'}`}
                         >
-                          {/* Sender Meta */}
-                          <div
-                            className={`flex items-center gap-2 mb-1 text-[11px] text-[#64748B] dark:text-slate-400 ${
-                              isMine ? 'flex-row-reverse' : ''
-                            }`}
-                          >
-                            <span className="font-bold text-[#102B4B] dark:text-white">{msg.sender.name}</span>
-                            <span>•</span>
-                            <span>
-                              {new Date(msg.created_at).toLocaleDateString('id-ID', {
-                                day: 'numeric',
-                                month: 'short',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </span>
-                          </div>
+                          <ChatAvatar
+                            src={senderAvatar}
+                            name={msg.sender.name}
+                            className="h-8 w-8 border-[#D0E5F0] dark:border-white/15"
+                          />
 
-                          {/* Message Bubble */}
                           <div
-                            className={`max-w-[85%] sm:max-w-[70%] rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed ${
-                              isMine
-                                ? 'bg-[#1769E0] text-white rounded-tr-none shadow-xs'
-                                : 'bg-[#F8FAFC] border border-[#F1F5F9] dark:bg-[#0B1E48] dark:border-white/10 text-[#102B4B] dark:text-white rounded-tl-none'
+                            className={`flex flex-col max-w-[80%] sm:max-w-[70%] ${
+                              isMine ? 'items-end' : 'items-start'
                             }`}
                           >
-                            <p className="whitespace-pre-wrap">{msg.body}</p>
+                            {/* Sender Meta */}
+                            <div
+                              className={`flex items-center gap-2 mb-1 text-[11px] text-[#64748B] dark:text-slate-400 ${
+                                isMine ? 'flex-row-reverse' : ''
+                              }`}
+                            >
+                              <span className="font-bold text-[#102B4B] dark:text-white">{msg.sender.name}</span>
+                              <span>•</span>
+                              <span>
+                                {new Date(msg.created_at).toLocaleDateString('id-ID', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </span>
+                            </div>
+
+                            {/* Message Bubble */}
+                            <div
+                              className={`w-full rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed ${
+                                isMine
+                                  ? 'bg-[#1769E0] text-white rounded-br-none shadow-xs'
+                                  : 'bg-[#F8FAFC] border border-[#F1F5F9] dark:bg-[#0B1E48] dark:border-white/10 text-[#102B4B] dark:text-white rounded-bl-none'
+                              }`}
+                            >
+                              <p className="whitespace-pre-wrap">{msg.body}</p>
+                            </div>
                           </div>
                         </div>
                       );
