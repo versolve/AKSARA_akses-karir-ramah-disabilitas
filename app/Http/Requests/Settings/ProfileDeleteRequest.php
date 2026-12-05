@@ -17,8 +17,25 @@ class ProfileDeleteRequest extends FormRequest
      */
     public function rules(): array
     {
+        if ($this->user()?->hasPassword() ?? true) {
+            return [
+                'password' => $this->currentPasswordRules(),
+            ];
+        }
+
         return [
-            'password' => $this->currentPasswordRules(),
+            'confirmation' => ['required', 'string', 'in:HAPUS'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'confirmation.required' => 'Ketik HAPUS untuk mengonfirmasi penghapusan akun.',
+            'confirmation.in' => 'Ketik HAPUS dengan huruf kapital untuk mengonfirmasi penghapusan akun.',
         ];
     }
 }

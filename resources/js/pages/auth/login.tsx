@@ -192,10 +192,10 @@ export default function Login({ status, canResetPassword = true }: Props): React
                     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
                         <button
                             type="button"
-                            onClick={() => fillDemoAccount('budi.netra@prosera.id')}
+                            onClick={() => fillDemoAccount('budi.tuli@prosera.id')}
                             className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#123B5D] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
                         >
-                            <strong>Budi</strong> (Netra)
+                            <strong>Budi</strong> (Tuli)
                         </button>
                         <button
                             type="button"

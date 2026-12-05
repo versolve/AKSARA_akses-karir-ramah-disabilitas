@@ -28,7 +28,7 @@ import {
     VolumeX,
     X,
 } from 'lucide-react';
-import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactElement } from 'react';
 
 interface AccessibilityItem {
     id: number;
@@ -165,6 +165,9 @@ interface Props {
     vacancies: {
         data: VacancyItem[];
         total?: number;
+        next_page_url?: string | null;
+        current_page?: number;
+        last_page?: number;
         links: Array<{ url: string | null; label: string; active: boolean }>;
     };
     filters: {
@@ -191,6 +194,10 @@ export default function JobsIndex({
     const auth = (page.props as any).auth;
     const [savedIds, setSavedIds] = useState<number[]>(savedVacancyIds);
     const [togglingId, setTogglingId] = useState<number | null>(null);
+    const [jobItems, setJobItems] = useState<VacancyItem[]>(vacancies.data);
+    const [nextPageUrl, setNextPageUrl] = useState<string | null>(vacancies.next_page_url ?? null);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
 
     const [search, setSearch] = useState(filters.search ?? '');
     const [workModel, setWorkModel] = useState(filters.work_model ?? '');
@@ -433,7 +440,69 @@ export default function JobsIndex({
         window.speechSynthesis.speak(utterance);
     };
 
-    const totalCount = vacancies.total ?? vacancies.data.length;
+    useEffect(() => {
+        setJobItems(vacancies.data);
+        setNextPageUrl(vacancies.next_page_url ?? null);
+        setIsLoadingMore(false);
+    }, [vacancies]);
+
+    const loadMoreJobs = useCallback(async () => {
+        if (!nextPageUrl || isLoadingMore || typeof window === 'undefined') return;
+        setIsLoadingMore(true);
+
+        try {
+            const url = new URL(nextPageUrl, window.location.origin);
+            url.searchParams.set('load_more', '1');
+            const response = await fetch(url.toString(), {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (!response.ok) {
+                setIsLoadingMore(false);
+                return;
+            }
+
+            const payload = (await response.json()) as {
+                data?: VacancyItem[];
+                next_page_url?: string | null;
+            };
+
+            const incoming = Array.isArray(payload.data) ? payload.data : [];
+            setJobItems((prev) => {
+                const seen = new Set(prev.map((item) => item.id));
+                const uniqueIncoming = incoming.filter((item) => !seen.has(item.id));
+                return [...prev, ...uniqueIncoming];
+            });
+            setNextPageUrl(payload.next_page_url ?? null);
+        } catch {
+            // Keep current items on transient network failure
+        } finally {
+            setIsLoadingMore(false);
+        }
+    }, [nextPageUrl, isLoadingMore]);
+
+    useEffect(() => {
+        if (!nextPageUrl || typeof IntersectionObserver === 'undefined') return;
+        const sentinel = loadMoreSentinelRef.current;
+        if (!sentinel) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    void loadMoreJobs();
+                }
+            },
+            { rootMargin: '300px' },
+        );
+
+        observer.observe(sentinel);
+        return () => observer.disconnect();
+    }, [nextPageUrl, loadMoreJobs]);
+
+    const totalCount = vacancies.total ?? jobItems.length;
 
     return (
         <AppLayout>
@@ -922,13 +991,13 @@ export default function JobsIndex({
                         {/* Vacancy Cards List */}
                         {isFilteringJobs ? (
                             <JobListSkeleton count={4} />
-                        ) : vacancies.data.length === 0 ? (
+                        ) : jobItems.length === 0 ? (
                             <div className="rounded-3xl border border-dashed border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-12 text-center text-xs text-slate-400 dark:text-slate-500">
                                 Tidak ada lowongan yang sesuai kriteria filter.
                             </div>
                         ) : (
                             <div className="space-y-3">
-                                {vacancies.data.map((job, idx) => {
+                                {jobItems.map((job, idx) => {
                                     const isSelected =
                                         selectedJob?.id === job.id;
 
@@ -936,7 +1005,7 @@ export default function JobsIndex({
                                         <MotionCard
                                             key={job.id}
                                             index={idx}
-                                            immediate={idx < 4}
+                                            immediate={idx < 4 || idx >= 12}
                                             onClick={() => {
                                                 setSelectedJob(job);
                                                 if (
@@ -1136,6 +1205,29 @@ export default function JobsIndex({
                                         </MotionCard>
                                     );
                                 })}
+
+                                {/* Lazy Loading / Infinite Scroll Footer */}
+                                {isLoadingMore && <JobListSkeleton count={2} />}
+
+                                {nextPageUrl ? (
+                                    <div ref={loadMoreSentinelRef} className="flex flex-col items-center gap-2 pt-2">
+                                        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                            Menampilkan {jobItems.length} dari {totalCount} lowongan
+                                        </span>
+                                        <button
+                                            type="button"
+                                            disabled={isLoadingMore}
+                                            onClick={() => void loadMoreJobs()}
+                                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] px-4 py-2 text-xs font-bold text-[#1D4ED8] dark:text-[#60A5FA] hover:bg-slate-50 dark:hover:bg-white/10 transition cursor-pointer disabled:opacity-50"
+                                        >
+                                            {isLoadingMore ? 'Memuat lowongan...' : 'Muat Lebih Banyak'}
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="pt-2 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                                        Semua {totalCount} lowongan telah ditampilkan.
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>

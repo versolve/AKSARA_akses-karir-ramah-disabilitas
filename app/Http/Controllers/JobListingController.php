@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Vacancy;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -11,7 +12,7 @@ use Inertia\Response;
 
 class JobListingController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         Vacancy::syncPublicationStatuses();
 
@@ -276,6 +277,16 @@ class JobListingController extends Controller
             $item->show_accessibility = (bool) ($skills['show_accessibility'] ?? true);
             return $item;
         });
+
+        if ($request->boolean('load_more') || ($request->wantsJson() && ! $request->header('X-Inertia'))) {
+            return response()->json([
+                'data' => $vacancies->items(),
+                'next_page_url' => $vacancies->nextPageUrl(),
+                'current_page' => $vacancies->currentPage(),
+                'last_page' => $vacancies->lastPage(),
+                'total' => $vacancies->total(),
+            ]);
+        }
 
         return Inertia::render('jobs/index', [
             'vacancies' => $vacancies,

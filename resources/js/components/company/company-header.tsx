@@ -11,6 +11,7 @@ import { useInitials } from '@/hooks/use-initials';
 import type { User } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import { AccessibilityToolbar } from '@/components/accessibility/AccessibilityToolbar';
+import { PasswordSetupNotice } from '@/components/auth/PasswordSetupNotice';
 import { BrandLogo } from '@/components/BrandLogo';
 import {
     Bell,
@@ -242,6 +243,7 @@ export function CompanyHeader({
                 <AccessibilityToolbar variant="header" headerTone="dark" />
 
                 {/* Profile Dropdown */}
+                <div className="relative">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <button
@@ -347,6 +349,8 @@ export function CompanyHeader({
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
+                <PasswordSetupNotice />
+                </div>
             </div>
         </header>
     );

@@ -1,6 +1,7 @@
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -13,11 +14,15 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Form } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
 import { AlertTriangle, Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 
 export default function DeleteUser() {
+    const page = usePage();
+    const hasPassword = Boolean(
+        (page.props.auth as { user?: { has_password?: boolean } })?.user?.has_password ?? true,
+    );
     const passwordInput = useRef<HTMLInputElement>(null);
 
     return (
@@ -53,7 +58,9 @@ export default function DeleteUser() {
                                 Konfirmasi Hapus Akun
                             </DialogTitle>
                             <DialogDescription className="mt-1.5 text-xs leading-relaxed text-[#64748B] dark:text-slate-400">
-                                Apakah Anda benar-benar yakin ingin menghapus akun Anda? Seluruh data akun akan hilang permanen. Masukkan kata sandi akun Anda untuk mengonfirmasi tindakan ini.
+                                {hasPassword
+                                    ? 'Apakah Anda benar-benar yakin ingin menghapus akun Anda? Seluruh data akun akan hilang permanen. Masukkan kata sandi akun Anda untuk mengonfirmasi tindakan ini.'
+                                    : 'Apakah Anda benar-benar yakin ingin menghapus akun Anda? Seluruh data akun akan hilang permanen. Karena akun Anda terdaftar melalui Google tanpa kata sandi, ketik HAPUS untuk mengonfirmasi.'}
                             </DialogDescription>
                         </DialogHeader>
 
@@ -68,28 +75,53 @@ export default function DeleteUser() {
                         >
                             {({ resetAndClearErrors, processing, errors }) => (
                                 <>
-                                    <div className="space-y-1.5">
-                                        <Label
-                                            htmlFor="delete-password"
-                                            className="text-xs font-bold text-[#102B4B] dark:text-white"
-                                        >
-                                            Kata Sandi Anda
-                                        </Label>
+                                    {hasPassword ? (
+                                        <div className="space-y-1.5">
+                                            <Label
+                                                htmlFor="delete-password"
+                                                className="text-xs font-bold text-[#102B4B] dark:text-white"
+                                            >
+                                                Kata Sandi Anda
+                                            </Label>
 
-                                        <PasswordInput
-                                            id="delete-password"
-                                            name="password"
-                                            ref={passwordInput}
-                                            placeholder="Masukkan kata sandi untuk verifikasi"
-                                            autoComplete="current-password"
-                                            className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] focus:border-rose-500 focus:bg-white focus:ring-2 focus:ring-rose-500/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500"
-                                        />
+                                            <PasswordInput
+                                                id="delete-password"
+                                                name="password"
+                                                ref={passwordInput}
+                                                placeholder="Masukkan kata sandi untuk verifikasi"
+                                                autoComplete="current-password"
+                                                className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] focus:border-rose-500 focus:bg-white focus:ring-2 focus:ring-rose-500/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500"
+                                            />
 
-                                        <InputError
-                                            message={errors.password}
-                                            className="text-xs text-rose-600 dark:text-rose-400"
-                                        />
-                                    </div>
+                                            <InputError
+                                                message={errors.password}
+                                                className="text-xs text-rose-600 dark:text-rose-400"
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-1.5">
+                                            <Label
+                                                htmlFor="delete-confirmation"
+                                                className="text-xs font-bold text-[#102B4B] dark:text-white"
+                                            >
+                                                Ketik <span className="font-mono text-rose-600 dark:text-rose-400">HAPUS</span> untuk konfirmasi
+                                            </Label>
+
+                                            <Input
+                                                id="delete-confirmation"
+                                                name="confirmation"
+                                                ref={passwordInput}
+                                                placeholder="Ketik HAPUS"
+                                                autoComplete="off"
+                                                className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] focus:border-rose-500 focus:bg-white focus:ring-2 focus:ring-rose-500/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500"
+                                            />
+
+                                            <InputError
+                                                message={errors.confirmation}
+                                                className="text-xs text-rose-600 dark:text-rose-400"
+                                            />
+                                        </div>
+                                    )}
 
                                     <DialogFooter className="mt-5 gap-2 sm:gap-2">
                                         <DialogClose asChild>

@@ -63,6 +63,7 @@ class SecurityController extends Controller
     {
         $request->user()->update([
             'password' => $request->password,
+            'has_password' => true,
         ]);
 
         // Kirim email peringatan keamanan pembaruan password

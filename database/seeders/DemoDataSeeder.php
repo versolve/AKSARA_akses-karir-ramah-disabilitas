@@ -91,9 +91,9 @@ class DemoDataSeeder extends Seeder
         );
 
         // 3. Job Seeker Accounts (3 diverse disabilities)
-        // Seeker A: Netra
+        // Seeker A: Tuli / Rungu
         $seekerUser1 = User::firstOrCreate(
-            ['email' => 'budi.netra@prosera.id'],
+            ['email' => 'budi.tuli@prosera.id'],
             [
                 'name' => 'Budi Santoso',
                 'password' => $password,
@@ -109,8 +109,8 @@ class DemoDataSeeder extends Seeder
                 'phone' => '081234567890',
                 'current_job_title' => 'Frontend Developer & Accessibility Advocate',
                 'education' => 'S1 Teknik Informatika, Universitas Indonesia',
-                'experience' => '3 tahun mengembangkan web ramah aksesibilitas dengan React dan screen reader.',
-                'bio' => 'Saya penyandang disabilitas netra (low vision) yang mahir dalam pemrograman web frontend dan optimasi ARIA.',
+                'experience' => '3 tahun mengembangkan web ramah aksesibilitas dengan React, TypeScript, dan kolaborasi teks asinkron.',
+                'bio' => 'Saya penyandang disabilitas tuli yang mahir dalam pemrograman web frontend, UI responsif, dan optimasi aksesibilitas.',
                 'profile_completed_percentage' => 100,
             ]
         );
@@ -118,9 +118,9 @@ class DemoDataSeeder extends Seeder
         SeekerAccessibilityProfile::firstOrCreate(
             ['user_id' => $seekerUser1->id],
             [
-                'disability_types' => ['netra'],
-                'accommodations_needed' => ['screen_reader_software', 'remote_option', 'flexible_hours'],
-                'notes' => 'Membutuhkan dukungan pembaca layar NVDA/JAWS dan dokumen kerja dalam format digital yang accessible.',
+                'disability_types' => ['rungu'],
+                'accommodations_needed' => ['written_communication', 'sign_language_interpreter', 'remote_option', 'flexible_hours'],
+                'notes' => 'Komunikasi kerja efektif melalui chat tertulis, teks/subtitle rapat, atau juru bahasa isyarat BISINDO.',
             ]
         );
 

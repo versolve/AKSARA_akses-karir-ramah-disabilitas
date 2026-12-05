@@ -61,6 +61,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => fn () => $user ? array_merge($user->toArray(), [
                     'avatar' => $user->avatar,
+                    'has_password' => $user->hasPassword(),
                     'company_profile' => ($user->role === 'perusahaan') ? $user->companyProfile : null,
                 ]) : null,
             ],

@@ -27,7 +27,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'google_id', 'avatar', 'password', 'role', 'is_verified', 'is_disabled', 'disabled_at', 'scheduled_deletion_at', 'verification_code', 'verification_code_expires_at'])]
+#[Fillable(['name', 'email', 'google_id', 'avatar', 'password', 'has_password', 'role', 'is_verified', 'is_disabled', 'disabled_at', 'scheduled_deletion_at', 'verification_code', 'verification_code_expires_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'verification_code'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -45,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'verification_code_expires_at' => 'datetime',
             'password' => 'hashed',
+            'has_password' => 'boolean',
             'is_verified' => 'boolean',
             'is_disabled' => 'boolean',
             'disabled_at' => 'datetime',
@@ -53,6 +54,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'two_factor_confirmed_at' => 'datetime',
             /* @end-chisel-2fa */
         ];
+    }
+
+    public function hasPassword(): bool
+    {
+        return (bool) ($this->has_password ?? true);
     }
 
     /**

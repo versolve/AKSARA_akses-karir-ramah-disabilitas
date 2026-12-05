@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { AccessibilityToolbar } from '@/components/accessibility/AccessibilityToolbar';
+import { PasswordSetupNotice } from '@/components/auth/PasswordSetupNotice';
 import { BrandLogo } from '@/components/BrandLogo';
 import {
     Bell,
@@ -320,6 +321,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                             {isMessagesPage && <AccessibilityToolbar variant="header" showMovedNotice />}
 
                             {/* User Avatar & Info Dropdown */}
+                            <div className="relative">
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <button
@@ -351,10 +353,14 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                         <ChevronDown className="hidden sm:block h-3.5 w-3.5 text-slate-400" />
                                     </button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent className="w-56 rounded-xl shadow-lg border border-[#E2E8F0] p-1.5" align="end">
-                                    <DropdownMenuLabel className="p-2">
-                                        <div className="font-bold text-xs text-[#102B4B]">{user.name}</div>
-                                        <div className="text-[11px] text-slate-500">{user.email}</div>
+                                <DropdownMenuContent className="w-64 max-w-[calc(100vw-2rem)] rounded-xl shadow-lg border border-[#E2E8F0] p-1.5" align="end">
+                                    <DropdownMenuLabel className="p-2 min-w-0">
+                                        <div className="truncate font-bold text-xs text-[#102B4B] dark:text-slate-100" title={user.name}>
+                                            {user.name}
+                                        </div>
+                                        <div className="truncate text-[11px] font-normal text-slate-500 dark:text-slate-400" title={user.email}>
+                                            {user.email}
+                                        </div>
                                     </DropdownMenuLabel>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuGroup>
@@ -403,6 +409,8 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
+                            <PasswordSetupNotice />
+                            </div>
                         </>
                     ) : (
                         <div className="flex items-center gap-2.5">

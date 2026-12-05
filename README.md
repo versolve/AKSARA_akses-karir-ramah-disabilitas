@@ -140,16 +140,33 @@ Akses aplikasi di browser melalui **`http://localhost:8000`**.
 
 ## 🔑 Kredensial Akun Demo
 
-Setelah menjalankan `php artisan db:seed`, akun berikut siap digunakan untuk pengujian (semua kata sandi default: **`password123`**):
+Setelah menjalankan `php artisan db:seed`, seluruh akun berikut siap digunakan untuk pengujian (semua kata sandi default: **`password123`**):
 
-| Peran (Role) | Email | Kata Sandi | Keterangan / Profil |
+### 1. Akun Administrator
+| Peran | Email | Kata Sandi | Keterangan |
 | :--- | :--- | :--- | :--- |
 | **Administrator** | `admin@prosera.id` | `password123` | Pengelola & verifikator platform |
-| **Perusahaan (HR)** | `hr@inklusiftech.id` | `password123` | PT Inklusif Teknologi Nusantara (IT & Software) |
-| **Perusahaan (HR)** | `hr@karyasama.id` | `password123` | PT Karya Bersama Inklusif (Contact Center & Admin) |
-| **Pelamar (Netra)** | `budi.netra@prosera.id` | `password123` | Budi Santoso — Frontend Developer (Screen Reader) |
-| **Pelamar (Fisik)** | `siti.fisik@prosera.id` | `password123` | Siti Rahmawati — Data Entry (Kursi Roda / Ram) |
-| **Pelamar (Rungu)** | `andi.rungu@prosera.id` | `password123` | Andi Wijaya — Live Chat QA (Komunikasi Tertulis) |
+
+### 2. Akun Perusahaan & UMKM
+| Nama Entitas | Jenis | Email Login | Kata Sandi | Keterangan |
+| :--- | :--- | :--- | :--- | :--- |
+| **PT Inklusif Teknologi Nusantara** | PT Swasta | `hr@inklusiftech.id` | `password123` | IT & Software (Demo utama) |
+| **PT Karya Bersama Inklusif** | PT Swasta | `hr@karyasama.id` | `password123` | Contact Center & Admin (Demo utama) |
+| **PT Nusantara Energi Hijau (Persero)** | BUMN | `rekrutmen@nusantaraenergihijau.co.id` | `password123` | Energi Terbarukan · Kuota 2% (54/2.450 pegawai) · 3 Lowongan |
+| **PT Trans Mobilitas Jakarta** | BUMD | `hrd@transmobilitasjakarta.co.id` | `password123` | Transportasi Publik · Kuota 2% (19/820 pegawai) · 2 Lowongan |
+| **PT Karya Digital Mandiri** | PT Swasta | `talent@karyadigitalmandiri.id` | `password123` | Konsultan IT · Kuota 1% (14/265 pegawai) · 3 Lowongan |
+| **PT Sinar Pangan Nusantara** | PT Swasta | `karir@sinarpangannusantara.co.id` | `password123` | Manufaktur FMCG · Kuota 1% (12/640 pegawai) · 2 Lowongan |
+| **PT Akses Finansial Inklusif (AksesPay)** | Startup | `people@aksespay.id` | `password123` | Fintech · Kuota 1% (9/118 pegawai) · 3 Lowongan |
+| **Kopi Tuli & Roastery Senja** | UMKM | `halo@kopisenjainklusif.id` | `password123` | Kuliner & Kopi · Kuota 1% (9/14 pegawai) · 2 Lowongan |
+| **Batik Tulis Sekar Arum Jogja** | UMKM | `sekararum.batik@gmail.com` | `password123` | Kerajinan Batik · Kuota 1% (6/26 pegawai) · 2 Lowongan |
+| **Dapur Kue Sehat Ibu Ratna** | UMKM | `dapurkuesehat.ratna@gmail.com` | `password123` | Kuliner & Bakery · Kuota 1% (2/11 pegawai) · 2 Lowongan |
+
+### 3. Akun Pelamar
+| Nama | Email Login | Kata Sandi | Keterangan / Profil |
+| :--- | :--- | :--- | :--- |
+| **Budi Santoso** | `budi.tuli@prosera.id` | `password123` | Pelamar (Disabilitas Tuli / Rungu) — Frontend Developer |
+| **Siti Rahmawati** | `siti.fisik@prosera.id` | `password123` | Pelamar (Disabilitas Fisik) — Data Entry (Kursi Roda / Ram) |
+| **Andi Wijaya** | `andi.rungu@prosera.id` | `password123` | Pelamar (Disabilitas Rungu) — Live Chat QA (Komunikasi Tertulis) |
 
 ---
 

@@ -138,6 +138,7 @@ class GoogleAuthController extends Controller
                 'google_id' => $googleId,
                 'avatar' => $googleUser->getAvatar(),
                 'password' => Str::random(40),
+                'has_password' => false,
                 'role' => $role,
                 'is_verified' => false,
             ]);
