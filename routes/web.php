@@ -61,6 +61,7 @@ Route::prefix('company')
     ->middleware(['auth', 'role:perusahaan'])
     ->group(function () {
         Route::get('/dashboard', \App\Http\Controllers\Company\DashboardController::class)->name('company.dashboard');
+        Route::patch('/quota-settings', [\App\Http\Controllers\Company\DashboardController::class, 'updateQuotaSettings'])->name('company.quota.update');
         Route::get('/profile', [App\Http\Controllers\Company\ProfileController::class, 'edit'])->name('company.profile.edit');
         Route::post('/profile', [App\Http\Controllers\Company\ProfileController::class, 'update'])->name('company.profile.update');
         Route::get('/verification', [\App\Http\Controllers\Company\VerificationController::class, 'show'])->name('company.verification.show');

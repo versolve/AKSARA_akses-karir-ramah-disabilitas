@@ -204,6 +204,7 @@ export default function CompanyApplicationsIndex({
     const [rejectNotes, setRejectNotes] = useState<string>('');
 
     const [notifyModalApp, setNotifyModalApp] = useState<ApplicationItem | null>(null);
+    const [notifySubject, setNotifySubject] = useState<string>('');
     const [notifyMessage, setNotifyMessage] = useState<string>('');
     const [isSendingNotify, setIsSendingNotify] = useState<boolean>(false);
 
@@ -564,7 +565,7 @@ export default function CompanyApplicationsIndex({
         );
     };
 
-    // Handle Send Custom Notification
+    // Handle Send Custom Email via Prosera on Company Behalf
     const submitSendNotification = (e: React.FormEvent): void => {
         e.preventDefault();
         if (!notifyModalApp) return;
@@ -572,14 +573,18 @@ export default function CompanyApplicationsIndex({
         setIsSendingNotify(true);
         router.post(
             `/company/applications/${notifyModalApp.id}/notify`,
-            { message: notifyMessage },
+            {
+                subject: notifySubject,
+                message: notifyMessage,
+            },
             {
                 preserveScroll: true,
                 onSuccess: () => {
                     setIsSendingNotify(false);
                     setNotifyModalApp(null);
+                    setNotifySubject('');
                     setNotifyMessage('');
-                    setFeedbackMessage('Notifikasi berhasil dikirimkan kepada kandidat.');
+                    setFeedbackMessage('Email berhasil dikirim melalui Prosera atas nama perusahaan.');
                     setTimeout(() => setFeedbackMessage(null), 3500);
                 },
                 onError: () => {
@@ -1011,11 +1016,12 @@ export default function CompanyApplicationsIndex({
                                 }}
                                 className="h-10 max-w-[165px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 focus:border-[#1769E0] focus:outline-none"
                             >
-                                <option value="all">Semua Disabilitas</option>
+                                <option value="all">Semua Profil</option>
                                 <option value="fisik">Disabilitas Fisik (Kursi Roda)</option>
                                 <option value="rungu">Disabilitas Rungu / Wicara</option>
                                 <option value="netra">Disabilitas Netra</option>
                                 <option value="intelektual">Neurodivergent / Autisme</option>
+                                <option value="non_disability">Non-Disabilitas</option>
                             </select>
 
                             {/* Date Filter */}
@@ -1523,12 +1529,13 @@ export default function CompanyApplicationsIndex({
                                                                 <DropdownMenuItem
                                                                     onClick={() => {
                                                                         setNotifyModalApp(app);
+                                                                        setNotifySubject(`Informasi Lamaran: ${app.vacancy?.title || 'Lowongan Kerja'}`);
                                                                         setNotifyMessage('');
                                                                     }}
-                                                                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0] cursor-pointer"
+                                                                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1D4ED8] cursor-pointer"
                                                                 >
-                                                                    <Send className="h-4 w-4 text-[#008899]" />
-                                                                    <span>Kirim Notifikasi</span>
+                                                                    <Mail className="h-4 w-4 text-[#1D4ED8]" />
+                                                                    <span>Kirim Email</span>
                                                                 </DropdownMenuItem>
 
                                                                 {app.cv_url && (
@@ -1545,18 +1552,14 @@ export default function CompanyApplicationsIndex({
                                                                     </DropdownMenuItem>
                                                                 )}
 
-                                                                <DropdownMenuItem
-                                                                    onClick={() =>
-                                                                        setChatModal({
-                                                                            id: app.id,
-                                                                            name: app.candidate?.name || 'Kandidat',
-                                                                            avatar: app.candidate?.avatar ?? null,
-                                                                        })
-                                                                    }
-                                                                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0] cursor-pointer"
-                                                                >
-                                                                    <MessageSquare className="h-4 w-4 text-blue-600" />
-                                                                    <span>Pesan Kandidat</span>
+                                                                <DropdownMenuItem asChild>
+                                                                    <Link
+                                                                        href={`/messages?application_id=${app.id}`}
+                                                                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1D4ED8] cursor-pointer"
+                                                                    >
+                                                                        <MessageSquare className="h-4 w-4 text-[#1D4ED8]" />
+                                                                        <span>Pesan Kandidat</span>
+                                                                    </Link>
                                                                 </DropdownMenuItem>
                                                             </DropdownMenuContent>
                                                         </DropdownMenu>
@@ -2229,15 +2232,15 @@ export default function CompanyApplicationsIndex({
                                             )}
                                         </div>
                                         <div className="min-w-0">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <h3 className="text-base sm:text-lg font-extrabold text-[#102B4B] truncate">
+                                            <div className="flex flex-wrap items-center gap-2.5">
+                                                <h3 className="text-lg sm:text-xl font-extrabold text-[#102B4B] truncate">
                                                     {headerTitle}
                                                 </h3>
-                                                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${wfApp.status_color}`}>
+                                                <span className={`rounded-full px-3 py-1 text-xs font-bold ${wfApp.status_color}`}>
                                                     Saat ini: {wfApp.stage_badge || wfApp.status_label}
                                                 </span>
                                             </div>
-                                            <p className="text-xs text-slate-600 mt-0.5 truncate">
+                                            <p className="text-sm text-slate-600 mt-1 truncate">
                                                 Pelamar: <strong className="text-[#102B4B]">{cand?.name}</strong> • Posisi:{' '}
                                                 <strong className="text-[#1769E0]">{wfApp.vacancy?.title}</strong> • Melamar {wfApp.applied_at}
                                             </p>
@@ -2254,8 +2257,8 @@ export default function CompanyApplicationsIndex({
                                 </div>
 
                                 {/* Interactive Workflow Bar */}
-                                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
+                                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-1 shrink-0">
                                         Alur Proses:
                                     </span>
                                     {workflowSteps.map((step, idx) => {
@@ -2267,11 +2270,11 @@ export default function CompanyApplicationsIndex({
                                                 (currentStageKey === 'rejected' && !isSelectedTarget));
 
                                         return (
-                                            <div key={step.key} className="flex items-center gap-1.5 shrink-0">
+                                            <div key={step.key} className="flex items-center gap-2 shrink-0">
                                                 <button
                                                     type="button"
                                                     onClick={step.onSelect}
-                                                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold border transition cursor-pointer ${
+                                                    className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold border transition cursor-pointer ${
                                                         isSelectedTarget
                                                             ? isRejectedDecision
                                                                 ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
@@ -2282,24 +2285,24 @@ export default function CompanyApplicationsIndex({
                                                             ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
                                                             : completed
                                                             ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                                            : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-[#1769E0]'
+                                                            : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-[#1769E0]'
                                                     }`}
                                                 >
                                                     <span
-                                                        className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-extrabold ${
+                                                        className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-extrabold ${
                                                             isSelectedTarget
                                                                 ? 'bg-white/25 text-white'
                                                                 : isRejectedDecision
                                                                 ? 'bg-rose-500 text-white'
                                                                 : completed
                                                                 ? 'bg-emerald-500 text-white'
-                                                                : 'bg-slate-100 text-slate-500'
+                                                                : 'bg-slate-100 text-slate-600'
                                                         }`}
                                                     >
                                                         {isRejectedDecision ? (
-                                                            <X className="h-3 w-3" />
+                                                            <X className="h-3.5 w-3.5" />
                                                         ) : completed ? (
-                                                            <Check className="h-3 w-3" />
+                                                            <Check className="h-3.5 w-3.5" />
                                                         ) : (
                                                             step.stepNum
                                                         )}
@@ -2307,7 +2310,7 @@ export default function CompanyApplicationsIndex({
                                                     <span>{step.label}</span>
                                                 </button>
                                                 {idx < workflowSteps.length - 1 && (
-                                                    <ChevronRight className="h-3.5 w-3.5 text-slate-300 shrink-0" />
+                                                    <ChevronRight className="h-4 w-4 text-slate-300 shrink-0" />
                                                 )}
                                             </div>
                                         );
@@ -2320,37 +2323,37 @@ export default function CompanyApplicationsIndex({
                                 {/* LEFT COLUMN: COMPLETE APPLICANT DATA */}
                                 <div className="lg:col-span-6 lg:overflow-y-auto p-5 sm:p-6 bg-slate-50/70 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-4">
                                     <div className="flex items-center justify-between">
-                                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#102B4B] flex items-center gap-1.5">
+                                        <h4 className="text-sm font-extrabold uppercase tracking-wider text-[#102B4B] flex items-center gap-2">
                                             <User className="h-4 w-4 text-[#1769E0]" />
                                             <span>Data Lengkap Pelamar</span>
                                         </h4>
                                         {cand?.profile_completed_percentage != null && (
-                                            <span className="rounded-full bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 text-[10px] font-bold text-[#1769E0]">
+                                            <span className="rounded-full bg-blue-50 border border-blue-200/70 px-3 py-1 text-xs font-bold text-[#1769E0]">
                                                 Profil {cand.profile_completed_percentage}% lengkap
                                             </span>
                                         )}
                                     </div>
 
                                     {/* Contact, Bio & External Links Card */}
-                                    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3 shadow-2xs">
+                                    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 space-y-3.5 shadow-2xs">
                                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                                             <div>
-                                                <p className="text-sm font-extrabold text-[#102B4B]">{cand?.name}</p>
+                                                <p className="text-base font-extrabold text-[#102B4B]">{cand?.name}</p>
                                                 {cand?.current_job_title && (
-                                                    <p className="text-xs font-semibold text-[#1769E0] mt-0.5">
+                                                    <p className="text-sm font-semibold text-[#1769E0] mt-0.5">
                                                         {cand.current_job_title}
                                                     </p>
                                                 )}
                                             </div>
-                                            <div className="flex flex-wrap items-center gap-1.5">
+                                            <div className="flex flex-wrap items-center gap-2">
                                                 {cand?.linkedin_url && (
                                                     <a
                                                         href={cand.linkedin_url}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0]"
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0]"
                                                     >
-                                                        <ExternalLink className="h-3 w-3" />
+                                                        <ExternalLink className="h-3.5 w-3.5" />
                                                         <span>LinkedIn</span>
                                                     </a>
                                                 )}
@@ -2359,32 +2362,32 @@ export default function CompanyApplicationsIndex({
                                                         href={cand.portfolio_url}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0]"
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#1769E0]"
                                                     >
-                                                        <ExternalLink className="h-3 w-3" />
+                                                        <ExternalLink className="h-3.5 w-3.5" />
                                                         <span>Portofolio</span>
                                                     </a>
                                                 )}
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                                            <div className="flex items-center gap-2 text-slate-600">
-                                                <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                            <div className="flex items-center gap-2 text-slate-700">
+                                                <Mail className="h-4 w-4 text-slate-400 shrink-0" />
                                                 <span className="truncate font-medium" title={cand?.email}>
                                                     {cand?.email || '-'}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2 text-slate-600">
-                                                <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                            <div className="flex items-center gap-2 text-slate-700">
+                                                <Phone className="h-4 w-4 text-slate-400 shrink-0" />
                                                 <span className="font-medium">{cand?.phone || '-'}</span>
                                             </div>
-                                            <div className="flex items-center gap-2 text-slate-600">
-                                                <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                            <div className="flex items-center gap-2 text-slate-700">
+                                                <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
                                                 <span className="font-medium">{cand?.domicile || 'Indonesia'}</span>
                                             </div>
-                                            <div className="flex items-center gap-2 text-slate-600">
-                                                <GraduationCap className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                            <div className="flex items-center gap-2 text-slate-700">
+                                                <GraduationCap className="h-4 w-4 text-slate-400 shrink-0" />
                                                 <span className="truncate font-medium" title={cand?.education}>
                                                     {cand?.education || '-'}
                                                 </span>
@@ -2392,42 +2395,42 @@ export default function CompanyApplicationsIndex({
                                         </div>
 
                                         {cand?.bio && (
-                                            <div className="pt-2 border-t border-slate-100">
-                                                <p className="text-[11px] font-bold text-slate-500 mb-1">Ringkasan Profil</p>
-                                                <p className="text-xs text-slate-700 leading-relaxed">{cand.bio}</p>
+                                            <div className="pt-3 border-t border-slate-100">
+                                                <p className="text-xs font-bold text-slate-500 mb-1">Ringkasan Profil</p>
+                                                <p className="text-sm text-slate-700 leading-relaxed">{cand.bio}</p>
                                             </div>
                                         )}
                                     </div>
 
                                     {/* CV Document & Cover Letter */}
-                                    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3 shadow-2xs">
+                                    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 space-y-3 shadow-2xs">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div className="flex items-center gap-2">
                                                 <FileText className="h-4 w-4 text-[#1769E0]" />
-                                                <span className="text-xs font-extrabold text-[#102B4B]">Berkas CV & Lamaran</span>
+                                                <span className="text-sm font-extrabold text-[#102B4B]">Berkas CV & Lamaran</span>
                                             </div>
                                             {wfApp.cv_url ? (
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex items-center gap-2">
                                                     <button
                                                         type="button"
                                                         onClick={() => setShowInlineCv(!showInlineCv)}
-                                                        className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#1769E0] hover:bg-blue-100 cursor-pointer"
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1769E0] hover:bg-blue-100 cursor-pointer"
                                                     >
-                                                        <Eye className="h-3 w-3" />
+                                                        <Eye className="h-3.5 w-3.5" />
                                                         <span>{showInlineCv ? 'Sembunyikan CV' : 'Pratinjau CV'}</span>
                                                     </button>
                                                     <a
                                                         href={wfApp.cv_url}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
                                                     >
-                                                        <Download className="h-3 w-3" />
+                                                        <Download className="h-3.5 w-3.5" />
                                                         <span>Unduh</span>
                                                     </a>
                                                 </div>
                                             ) : (
-                                                <span className="text-[11px] text-slate-400">CV belum diunggah</span>
+                                                <span className="text-xs text-slate-500">CV belum diunggah</span>
                                             )}
                                         </div>
 
@@ -2438,11 +2441,11 @@ export default function CompanyApplicationsIndex({
                                         )}
 
                                         {wfApp.cover_letter && (
-                                            <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                                                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                            <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                                                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
                                                     Surat Lamaran (Cover Letter)
                                                 </p>
-                                                <p className="text-xs text-slate-700 italic leading-relaxed">
+                                                <p className="text-sm text-slate-700 italic leading-relaxed">
                                                     "{wfApp.cover_letter}"
                                                 </p>
                                             </div>
@@ -2450,30 +2453,30 @@ export default function CompanyApplicationsIndex({
                                     </div>
 
                                     {/* Accessibility & Accommodations */}
-                                    <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 space-y-2">
+                                    <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 sm:p-5 space-y-2.5">
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+                                            <span className="text-sm font-extrabold text-emerald-900 flex items-center gap-2">
                                                 <Accessibility className="h-4 w-4 text-emerald-600" />
                                                 <span>Profil Disabilitas & Akomodasi</span>
                                             </span>
-                                            <span className="rounded-full bg-white border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                                            <span className="rounded-full bg-white border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
                                                 {cand?.disability_type || 'Non-Disabilitas'}
                                             </span>
                                         </div>
                                         {cand?.accommodations && cand.accommodations.length > 0 ? (
-                                            <div className="flex flex-wrap gap-1.5 pt-1">
+                                            <div className="flex flex-wrap gap-2 pt-1">
                                                 {cand.accommodations.map((accItem, idx) => (
                                                     <span
                                                         key={idx}
-                                                        className="inline-flex items-center gap-1 rounded-lg bg-white border border-emerald-200/70 px-2 py-1 text-[11px] font-semibold text-emerald-800"
+                                                        className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-emerald-200/70 px-2.5 py-1 text-xs font-semibold text-emerald-800"
                                                     >
-                                                        <Check className="h-3 w-3 text-emerald-600" />
+                                                        <Check className="h-3.5 w-3.5 text-emerald-600" />
                                                         {accItem}
                                                     </span>
                                                 ))}
                                             </div>
                                         ) : (
-                                            <p className="text-[11px] text-emerald-800/80">
+                                            <p className="text-xs sm:text-sm text-emerald-800/85">
                                                 Tidak ada kebutuhan akomodasi khusus yang dicantumkan.
                                             </p>
                                         )}
@@ -2481,13 +2484,13 @@ export default function CompanyApplicationsIndex({
 
                                     {/* Skills */}
                                     {cand?.skills && cand.skills.length > 0 && (
-                                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-2 shadow-2xs">
-                                            <p className="text-xs font-extrabold text-[#102B4B]">Keahlian (Skills)</p>
-                                            <div className="flex flex-wrap gap-1.5">
+                                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 space-y-2.5 shadow-2xs">
+                                            <p className="text-sm font-extrabold text-[#102B4B]">Keahlian (Skills)</p>
+                                            <div className="flex flex-wrap gap-2">
                                                 {cand.skills.map((skill, idx) => (
                                                     <span
                                                         key={idx}
-                                                        className="rounded-lg bg-blue-50/70 border border-blue-100 px-2.5 py-1 text-[11px] font-bold text-[#1769E0]"
+                                                        className="rounded-lg bg-blue-50/70 border border-blue-100 px-3 py-1 text-xs font-bold text-[#1769E0]"
                                                     >
                                                         {skill}
                                                     </span>
@@ -2498,48 +2501,48 @@ export default function CompanyApplicationsIndex({
 
                                     {/* Work Experiences & Education */}
                                     {(workExps.length > 0 || cand?.experience || educations.length > 0) && (
-                                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3 shadow-2xs">
+                                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 space-y-3.5 shadow-2xs">
                                             {(workExps.length > 0 || cand?.experience) && (
-                                                <div className="space-y-2">
-                                                    <p className="text-xs font-extrabold text-[#102B4B] flex items-center gap-1.5">
-                                                        <Briefcase className="h-3.5 w-3.5 text-[#1769E0]" />
+                                                <div className="space-y-2.5">
+                                                    <p className="text-sm font-extrabold text-[#102B4B] flex items-center gap-2">
+                                                        <Briefcase className="h-4 w-4 text-[#1769E0]" />
                                                         <span>Pengalaman Kerja</span>
                                                     </p>
                                                     {workExps.length > 0 ? (
                                                         <div className="space-y-2">
                                                             {workExps.map((exp, idx) => (
-                                                                <div key={idx} className="rounded-xl bg-slate-50 border border-slate-100 p-2.5 text-xs">
+                                                                <div key={idx} className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-sm">
                                                                     <p className="font-bold text-slate-800">
                                                                         {exp.position || exp.title || exp.role || 'Pengalaman Kerja'}
                                                                     </p>
-                                                                    <p className="text-[11px] text-slate-500">
+                                                                    <p className="text-xs text-slate-600 mt-0.5">
                                                                         {[exp.company, exp.period || exp.duration || exp.years].filter(Boolean).join(' • ')}
                                                                     </p>
                                                                     {exp.description && (
-                                                                        <p className="text-[11px] text-slate-600 mt-1">{exp.description}</p>
+                                                                        <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{exp.description}</p>
                                                                     )}
                                                                 </div>
                                                             ))}
                                                         </div>
                                                     ) : (
-                                                        <p className="text-xs text-slate-600 leading-relaxed">{cand.experience}</p>
+                                                        <p className="text-sm text-slate-700 leading-relaxed">{cand.experience}</p>
                                                     )}
                                                 </div>
                                             )}
 
                                             {educations.length > 0 && (
-                                                <div className="space-y-2 pt-2 border-t border-slate-100">
-                                                    <p className="text-xs font-extrabold text-[#102B4B] flex items-center gap-1.5">
-                                                        <GraduationCap className="h-3.5 w-3.5 text-[#1769E0]" />
+                                                <div className="space-y-2.5 pt-3 border-t border-slate-100">
+                                                    <p className="text-sm font-extrabold text-[#102B4B] flex items-center gap-2">
+                                                        <GraduationCap className="h-4 w-4 text-[#1769E0]" />
                                                         <span>Riwayat Pendidikan</span>
                                                     </p>
-                                                    <div className="space-y-1.5">
+                                                    <div className="space-y-2">
                                                         {educations.map((edu, idx) => (
-                                                            <div key={idx} className="rounded-xl bg-slate-50 border border-slate-100 p-2.5 text-xs">
+                                                            <div key={idx} className="rounded-xl bg-slate-50 border border-slate-100 p-3 text-sm">
                                                                 <p className="font-bold text-slate-800">
                                                                     {[edu.degree, edu.major].filter(Boolean).join(' ') || 'Pendidikan'}
                                                                 </p>
-                                                                <p className="text-[11px] text-slate-500">
+                                                                <p className="text-xs text-slate-600 mt-0.5">
                                                                     {[edu.institution || edu.school, edu.year || edu.graduation_year].filter(Boolean).join(' • ')}
                                                                 </p>
                                                             </div>
@@ -2552,12 +2555,12 @@ export default function CompanyApplicationsIndex({
 
                                     {/* Certifications & Projects */}
                                     {(certifications.length > 0 || projects.length > 0) && (
-                                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-2 shadow-2xs">
-                                            <p className="text-xs font-extrabold text-[#102B4B] flex items-center gap-1.5">
-                                                <Award className="h-3.5 w-3.5 text-amber-500" />
+                                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 space-y-2.5 shadow-2xs">
+                                            <p className="text-sm font-extrabold text-[#102B4B] flex items-center gap-2">
+                                                <Award className="h-4 w-4 text-amber-500" />
                                                 <span>Sertifikasi & Proyek</span>
                                             </p>
-                                            <div className="space-y-1.5 text-xs">
+                                            <div className="space-y-1.5 text-sm">
                                                 {certifications.map((cert, idx) => (
                                                     <div key={`c-${idx}`} className="text-slate-700">
                                                         • <strong>{cert.name || cert.title || 'Sertifikat'}</strong>
@@ -2582,14 +2585,14 @@ export default function CompanyApplicationsIndex({
                                             {/* UNIFIED FINAL DECISION SELECTOR (Accept or Reject) */}
                                             {selectedWorkflowStepKey === 'decision' && (
                                                 <div className="space-y-2">
-                                                    <label className="block text-xs font-bold text-slate-700">
+                                                    <label className="block text-sm font-bold text-slate-700">
                                                         Pilih Keputusan Akhir
                                                     </label>
                                                     <div className="grid grid-cols-2 gap-2.5">
                                                         <button
                                                             type="button"
                                                             onClick={() => openFlowAction(wfApp, 'hire', true)}
-                                                            className={`flex items-center justify-center gap-2 rounded-2xl border p-3 text-xs font-extrabold transition cursor-pointer ${
+                                                            className={`flex items-center justify-center gap-2 rounded-2xl border p-3.5 text-sm font-extrabold transition cursor-pointer ${
                                                                 activeWorkflow.kind === 'flow' && activeWorkflow.action === 'hire'
                                                                     ? 'border-emerald-600 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-500/20'
                                                                     : 'border-slate-200 bg-white text-slate-600 hover:bg-emerald-50/40 hover:border-emerald-200'
@@ -2601,7 +2604,7 @@ export default function CompanyApplicationsIndex({
                                                         <button
                                                             type="button"
                                                             onClick={() => openRejectModal(wfApp, true)}
-                                                            className={`flex items-center justify-center gap-2 rounded-2xl border p-3 text-xs font-extrabold transition cursor-pointer ${
+                                                            className={`flex items-center justify-center gap-2 rounded-2xl border p-3.5 text-sm font-extrabold transition cursor-pointer ${
                                                                 activeWorkflow.kind === 'rejected'
                                                                     ? 'border-rose-600 bg-rose-50 text-rose-700 ring-2 ring-rose-500/20'
                                                                     : 'border-slate-200 bg-white text-slate-600 hover:bg-rose-50/40 hover:border-rose-200'
@@ -2618,21 +2621,21 @@ export default function CompanyApplicationsIndex({
                                             {activeWorkflow.kind === 'flow' && selectedWorkflowStepKey !== 'decision' && (
                                                 (selectedWorkflowStepKey !== 'reopen' && isStepCompleted(selectedWorkflowStepKey as 'screening' | 'interview' | 'offering' | 'decision')) ||
                                                 (wfApp.stage_badge || '') === FLOW_META[activeWorkflow.action].toLabel ? (
-                                                    <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-800">
-                                                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                                    <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3.5 text-sm text-emerald-800 leading-relaxed">
+                                                        <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                                                         <span>
                                                             Tahap <strong>{FLOW_META[activeWorkflow.action].toLabel}</strong> sudah selesai. Anda dapat memperbarui catatan atau langsung lanjut ke tahap berikutnya di atas.
                                                         </span>
                                                     </div>
                                                 ) : (
-                                                    <div className="flex items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs">
+                                                    <div className="flex items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3.5 text-sm">
                                                         <div>
-                                                            <span className="text-[10px] uppercase font-bold text-slate-400 block">Tahap Saat Ini</span>
+                                                            <span className="text-xs uppercase font-bold text-slate-500 block">Tahap Saat Ini</span>
                                                             <span className="font-bold text-slate-700">{wfApp.stage_badge || FLOW_META[activeWorkflow.action].fromLabel}</span>
                                                         </div>
                                                         <ArrowRight className="h-4 w-4 text-[#1769E0] shrink-0" />
                                                         <div className="text-right">
-                                                            <span className="text-[10px] uppercase font-bold text-[#1769E0] block">Tahap Tujuan</span>
+                                                            <span className="text-xs uppercase font-bold text-[#1769E0] block">Tahap Tujuan</span>
                                                             <span className="font-extrabold text-[#1769E0]">{FLOW_META[activeWorkflow.action].toLabel}</span>
                                                         </div>
                                                     </div>
@@ -2640,25 +2643,25 @@ export default function CompanyApplicationsIndex({
                                             )}
 
                                             {currentStageKey !== 'submitted' && wfApp.status_notes && (
-                                                <div className="rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-[11px] text-slate-600">
-                                                    <span className="font-bold text-slate-700">Catatan HR sebelumnya:</span> {wfApp.status_notes}
+                                                <div className="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-700 leading-relaxed">
+                                                    <span className="font-bold text-slate-800">Catatan HR sebelumnya:</span> {wfApp.status_notes}
                                                 </div>
                                             )}
 
                                             {/* FORM BODY: GUIDED FLOW */}
                                             {activeWorkflow.kind === 'flow' && (
-                                                <div className="space-y-3">
+                                                <div className="space-y-3.5">
                                                     <div>
-                                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                                        <label className="block text-sm font-bold text-slate-700 mb-2">
                                                             Template Pesan Tahap (Opsional)
                                                         </label>
-                                                        <div className="flex flex-wrap gap-1.5">
+                                                        <div className="flex flex-wrap gap-2">
                                                             {FLOW_META[activeWorkflow.action].presets.map((preset, i) => (
                                                                 <button
                                                                     key={i}
                                                                     type="button"
                                                                     onClick={() => setFlowNotes(preset)}
-                                                                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-blue-50 hover:text-[#1769E0] text-left transition cursor-pointer"
+                                                                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-[#1769E0] text-left transition cursor-pointer"
                                                                 >
                                                                     {preset.length > 68 ? preset.slice(0, 68) + '...' : preset}
                                                                 </button>
@@ -2666,14 +2669,14 @@ export default function CompanyApplicationsIndex({
                                                         </div>
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                        <label className="block text-sm font-bold text-slate-700 mb-1.5">
                                                             Catatan Tahap Seleksi & Riwayat HR
                                                         </label>
                                                         <textarea
                                                             rows={3}
                                                             value={flowNotes}
                                                             onChange={(e) => setFlowNotes(e.target.value)}
-                                                            className="w-full rounded-xl border border-slate-200 p-3 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
+                                                            className="w-full rounded-xl border border-slate-200 p-3.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none leading-relaxed"
                                                         />
                                                     </div>
                                                 </div>
@@ -2681,10 +2684,10 @@ export default function CompanyApplicationsIndex({
 
                                             {/* FORM BODY: INTERVIEW INVITATION */}
                                             {activeWorkflow.kind === 'interview' && (
-                                                <div className="space-y-3">
+                                                <div className="space-y-3.5">
                                                     <div className="grid grid-cols-2 gap-3">
                                                         <div>
-                                                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                            <label className="block text-sm font-bold text-slate-700 mb-1.5">
                                                                 Tanggal Wawancara <span className="text-rose-500">*</span>
                                                             </label>
                                                             <input
@@ -2692,11 +2695,11 @@ export default function CompanyApplicationsIndex({
                                                                 required
                                                                 value={ivDate}
                                                                 onChange={(e) => setIvDate(e.target.value)}
-                                                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 focus:border-[#1769E0] focus:outline-none"
+                                                                className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm font-semibold text-slate-800 focus:border-[#1769E0] focus:outline-none"
                                                             />
                                                         </div>
                                                         <div>
-                                                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                            <label className="block text-sm font-bold text-slate-700 mb-1.5">
                                                                 Jam (WIB) <span className="text-rose-500">*</span>
                                                             </label>
                                                             <input
@@ -2704,20 +2707,20 @@ export default function CompanyApplicationsIndex({
                                                                 required
                                                                 value={ivTime}
                                                                 onChange={(e) => setIvTime(e.target.value)}
-                                                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-800 focus:border-[#1769E0] focus:outline-none"
+                                                                className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm font-semibold text-slate-800 focus:border-[#1769E0] focus:outline-none"
                                                             />
                                                         </div>
                                                     </div>
 
                                                     <div>
-                                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                                        <label className="block text-sm font-bold text-slate-700 mb-1.5">
                                                             Metode Wawancara
                                                         </label>
-                                                        <div className="grid grid-cols-2 gap-2">
+                                                        <div className="grid grid-cols-2 gap-2.5">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setIvMode('online')}
-                                                                className={`h-9 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                                                                className={`h-10 rounded-xl border text-sm font-bold transition cursor-pointer ${
                                                                     ivMode === 'online'
                                                                         ? 'border-cyan-700 bg-[#E0F9FB] text-[#023D87] ring-1 ring-cyan-700'
                                                                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -2728,7 +2731,7 @@ export default function CompanyApplicationsIndex({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setIvMode('onsite')}
-                                                                className={`h-9 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                                                                className={`h-10 rounded-xl border text-sm font-bold transition cursor-pointer ${
                                                                     ivMode === 'onsite'
                                                                         ? 'border-cyan-700 bg-[#E0F9FB] text-[#023D87] ring-1 ring-cyan-700'
                                                                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -2740,7 +2743,7 @@ export default function CompanyApplicationsIndex({
                                                     </div>
 
                                                     <div>
-                                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                        <label className="block text-sm font-bold text-slate-700 mb-1.5">
                                                             {ivMode === 'online' ? 'Tautan Meeting' : 'Alamat Kantor / Ruangan'} <span className="text-rose-500">*</span>
                                                         </label>
                                                         <input
@@ -2753,25 +2756,25 @@ export default function CompanyApplicationsIndex({
                                                                     ? 'Contoh: https://meet.google.com/abc-defg-hij'
                                                                     : 'Contoh: Gedung Prosera Lt. 3, Ruang Inklusi'
                                                             }
-                                                            className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
+                                                            className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
                                                         />
                                                     </div>
 
                                                     {/* Optional Test / Assessment Inside Interview Stage */}
-                                                    <div className="rounded-xl border border-amber-200/80 bg-amber-50/40 p-3 space-y-2.5">
+                                                    <div className="rounded-xl border border-amber-200/80 bg-amber-50/40 p-3.5 space-y-2.5">
                                                         <label className="flex items-start gap-2.5 cursor-pointer">
                                                             <input
                                                                 type="checkbox"
                                                                 checked={ivIncludeAssessment}
                                                                 onChange={(e) => setIvIncludeAssessment(e.target.checked)}
-                                                                className="mt-0.5 h-4 w-4 rounded text-amber-600 focus:ring-amber-500"
+                                                                className="mt-1 h-4 w-4 rounded text-amber-600 focus:ring-amber-500"
                                                             />
-                                                            <div className="text-xs">
+                                                            <div className="text-sm">
                                                                 <p className="font-bold text-amber-900 flex items-center gap-1.5">
-                                                                    <FileCheck className="h-3.5 w-3.5 text-amber-600" />
+                                                                    <FileCheck className="h-4 w-4 text-amber-600" />
                                                                     <span>Sertakan Tes Kemampuan / Asesmen (Opsional)</span>
                                                                 </p>
-                                                                <p className="text-[11px] text-amber-800/80">
+                                                                <p className="text-xs sm:text-sm text-amber-800/85 mt-0.5">
                                                                     Centang jika perusahaan ingin menyertakan studi kasus atau tes teknis pada tahap wawancara.
                                                                 </p>
                                                             </div>
@@ -2782,28 +2785,28 @@ export default function CompanyApplicationsIndex({
                                                                 value={ivAssessmentNote}
                                                                 onChange={(e) => setIvAssessmentNote(e.target.value)}
                                                                 placeholder="Masukkan instruksi tes atau tautan soal asesmen (misal: kerjakan studi kasus Figma dan kirim sebelum sesi wawancara)..."
-                                                                className="w-full rounded-xl border border-amber-200 bg-white p-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-amber-500 focus:outline-none"
+                                                                className="w-full rounded-xl border border-amber-200 bg-white p-3 text-sm font-medium text-slate-800 placeholder-slate-400 focus:border-amber-500 focus:outline-none"
                                                             />
                                                         )}
                                                     </div>
 
-                                                    <label className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 cursor-pointer">
+                                                    <label className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 cursor-pointer">
                                                         <input
                                                             type="checkbox"
                                                             checked={ivNeedJbi}
                                                             onChange={(e) => setIvNeedJbi(e.target.checked)}
-                                                            className="mt-0.5 h-4 w-4 rounded text-emerald-600"
+                                                            className="mt-1 h-4 w-4 rounded text-emerald-600"
                                                         />
-                                                        <div className="text-xs">
+                                                        <div className="text-sm">
                                                             <p className="font-bold text-emerald-900">Sediakan Dukungan Aksesibilitas (JBI / Teks)</p>
-                                                            <p className="text-[11px] text-emerald-700">
+                                                            <p className="text-xs sm:text-sm text-emerald-700 mt-0.5">
                                                                 Cantumkan konfirmasi ketersediaan Juru Bahasa Isyarat & transkrip teks di undangan.
                                                             </p>
                                                         </div>
                                                     </label>
 
                                                     <div>
-                                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                        <label className="block text-sm font-bold text-slate-700 mb-1.5">
                                                             Instruksi Persiapan Wawancara (Opsional)
                                                         </label>
                                                         <textarea
@@ -2811,7 +2814,7 @@ export default function CompanyApplicationsIndex({
                                                             value={ivExtraNotes}
                                                             onChange={(e) => setIvExtraNotes(e.target.value)}
                                                             placeholder="Contoh: Harap siapkan portofolio desain untuk dipresentasikan 10 menit."
-                                                            className="w-full rounded-xl border border-slate-200 p-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
+                                                            className="w-full rounded-xl border border-slate-200 p-3 text-sm font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
                                                         />
                                                     </div>
                                                 </div>
@@ -2819,12 +2822,12 @@ export default function CompanyApplicationsIndex({
 
                                             {/* FORM BODY: REJECTION FEEDBACK */}
                                             {activeWorkflow.kind === 'rejected' && (
-                                                <div className="space-y-3">
+                                                <div className="space-y-3.5">
                                                     <div>
-                                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                                        <label className="block text-sm font-bold text-slate-700 mb-2">
                                                             Pilih Alasan / Feedback Empatik
                                                         </label>
-                                                        <div className="flex flex-wrap gap-1.5">
+                                                        <div className="flex flex-wrap gap-2">
                                                             {[
                                                                 'Terima kasih telah melamar. Saat ini profil Anda belum dapat kami lanjutkan karena kebutuhan kualifikasi posisi yang lebih spesifik.',
                                                                 'Posisi ini telah terisi oleh kandidat lain, namun profil Anda kami simpan di Database Kandidat untuk peluang berikutnya.',
@@ -2834,7 +2837,7 @@ export default function CompanyApplicationsIndex({
                                                                     key={i}
                                                                     type="button"
                                                                     onClick={() => setRejectNotes(reason)}
-                                                                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 text-left transition cursor-pointer"
+                                                                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 hover:bg-rose-50 hover:text-rose-700 text-left transition cursor-pointer"
                                                                 >
                                                                     {reason.slice(0, 68)}...
                                                                 </button>
@@ -2842,7 +2845,7 @@ export default function CompanyApplicationsIndex({
                                                         </div>
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                                                        <label className="block text-sm font-bold text-slate-700 mb-1.5">
                                                             Catatan Keputusan Tidak Lolos <span className="text-rose-500">*</span>
                                                         </label>
                                                         <textarea
@@ -2850,7 +2853,7 @@ export default function CompanyApplicationsIndex({
                                                             required
                                                             value={rejectNotes}
                                                             onChange={(e) => setRejectNotes(e.target.value)}
-                                                            className="w-full rounded-xl border border-slate-200 p-3 text-xs font-medium text-slate-800 focus:border-rose-500 focus:outline-none"
+                                                            className="w-full rounded-xl border border-slate-200 p-3.5 text-sm font-medium text-slate-800 focus:border-rose-500 focus:outline-none leading-relaxed"
                                                         />
                                                     </div>
                                                 </div>
@@ -2863,22 +2866,22 @@ export default function CompanyApplicationsIndex({
                                                         type="checkbox"
                                                         checked={sendEmailNotif}
                                                         onChange={(e) => setSendEmailNotif(e.target.checked)}
-                                                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1769E0] focus:ring-[#1769E0]"
+                                                        className="mt-1 h-4 w-4 rounded border-slate-300 text-[#1769E0] focus:ring-[#1769E0]"
                                                     />
-                                                    <div className="text-xs">
+                                                    <div className="text-sm">
                                                         <p className="font-extrabold text-[#102B4B] flex items-center gap-1.5">
-                                                            <Mail className="h-3.5 w-3.5 text-[#1769E0]" />
+                                                            <Mail className="h-4 w-4 text-[#1769E0]" />
                                                             <span>Kirim email notifikasi ke pelamar</span>
                                                         </p>
-                                                        <p className="text-[11px] text-slate-600 mt-0.5">
+                                                        <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                                                             Dikirim otomatis ke <strong className="text-slate-800">{cand?.email || '-'}</strong> sesuai template email sistem.
                                                         </p>
                                                     </div>
                                                 </label>
 
                                                 {sendEmailNotif ? (
-                                                    <div className="pt-2.5 border-t border-blue-200/70">
-                                                        <label className="block text-[11px] font-bold text-[#102B4B] mb-1">
+                                                    <div className="pt-3 border-t border-blue-200/70">
+                                                        <label className="block text-xs sm:text-sm font-bold text-[#102B4B] mb-1.5">
                                                             Tambahan Catatan di Email (Opsional)
                                                         </label>
                                                         <textarea
@@ -2886,11 +2889,11 @@ export default function CompanyApplicationsIndex({
                                                             value={emailExtraNote}
                                                             onChange={(e) => setEmailExtraNote(e.target.value)}
                                                             placeholder="Tambahkan pesan personal, jadwal/kontak HR, atau instruksi khusus yang akan dicantumkan di dalam email pelamar..."
-                                                            className="w-full rounded-xl border border-blue-200 bg-white p-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
+                                                            className="w-full rounded-xl border border-blue-200 bg-white p-3 text-sm font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none leading-relaxed"
                                                         />
                                                     </div>
                                                 ) : (
-                                                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+                                                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-800">
                                                         Email tidak akan dikirim. Status lamaran tetap diperbarui di dashboard Prosera pelamar dan riwayat HR.
                                                     </p>
                                                 )}
@@ -2899,21 +2902,21 @@ export default function CompanyApplicationsIndex({
 
                                         {/* Sticky Form Footer Actions */}
                                         <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100">
-                                            <span className="text-[11px] font-semibold text-slate-400">
+                                            <span className="text-xs sm:text-sm font-semibold text-slate-500">
                                                 {sendEmailNotif ? 'Notifikasi email aktif' : 'Mode silent (tanpa email)'}
                                             </span>
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex items-center gap-2.5">
                                                 <button
                                                     type="button"
                                                     onClick={closeWorkflowModal}
-                                                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                                    className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
                                                 >
                                                     Batal
                                                 </button>
                                                 <button
                                                     type="submit"
                                                     disabled={isUpdatingStatus}
-                                                    className={`rounded-xl px-4 py-2 text-xs font-bold transition shadow-xs cursor-pointer ${
+                                                    className={`rounded-xl px-5 py-2.5 text-sm font-bold transition shadow-xs cursor-pointer ${
                                                         activeWorkflow.kind === 'interview'
                                                             ? 'bg-cyan-700 hover:bg-cyan-800 text-white'
                                                             : activeWorkflow.kind === 'rejected'
@@ -2954,9 +2957,12 @@ export default function CompanyApplicationsIndex({
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/70">
-                            <h3 className="text-sm font-extrabold text-[#102B4B]">
-                                Kirim Notifikasi ke Kandidat
-                            </h3>
+                            <div className="flex items-center gap-2">
+                                <Mail className="h-4 w-4 text-[#1D4ED8]" />
+                                <h3 className="text-sm font-extrabold text-[#102B4B]">
+                                    Kirim Email ke Kandidat
+                                </h3>
+                            </div>
                             <button
                                 type="button"
                                 onClick={() => setNotifyModalApp(null)}
@@ -2967,17 +2973,39 @@ export default function CompanyApplicationsIndex({
                         </div>
 
                         <form onSubmit={submitSendNotification} className="p-6 space-y-4">
+                            <div className="rounded-xl border border-blue-100 bg-blue-50/70 px-3.5 py-2.5 text-[11px] text-slate-600">
+                                Dikirim melalui email resmi <strong>Prosera</strong> atas nama perusahaan ke{' '}
+                                <strong className="text-slate-800">
+                                    {notifyModalApp.candidate?.email || 'email kandidat'}
+                                </strong>
+                                .
+                            </div>
+
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                                    Pesan Notifikasi
+                                    Subjek Email
+                                </label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={notifySubject}
+                                    onChange={(e) => setNotifySubject(e.target.value)}
+                                    placeholder="Contoh: Undangan atau Informasi Seleksi"
+                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Isi Pesan Email
                                 </label>
                                 <textarea
                                     rows={4}
                                     required
                                     value={notifyMessage}
                                     onChange={(e) => setNotifyMessage(e.target.value)}
-                                    placeholder="Tulis pesan pengumuman atau instruksi jadwal seleksi kepada kandidat..."
-                                    className="w-full rounded-xl border border-slate-200 p-3 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
+                                    placeholder="Tulis pesan resmi atau instruksi seleksi untuk dikirim ke email kandidat..."
+                                    className="w-full rounded-xl border border-slate-200 p-3 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1D4ED8] focus:outline-none"
                                 />
                             </div>
 
@@ -2992,10 +3020,10 @@ export default function CompanyApplicationsIndex({
                                 <button
                                     type="submit"
                                     disabled={isSendingNotify}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#1769E0] px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-brand-cta px-4 py-2 text-xs font-bold text-white hover:opacity-95 transition cursor-pointer"
                                 >
-                                    <Send className="h-3.5 w-3.5" />
-                                    <span>{isSendingNotify ? 'Mengirim...' : 'Kirim Sekarang'}</span>
+                                    <Mail className="h-3.5 w-3.5" />
+                                    <span>{isSendingNotify ? 'Mengirim...' : 'Kirim Email'}</span>
                                 </button>
                             </div>
                         </form>

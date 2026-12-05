@@ -130,7 +130,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
     };
 
     return (
-        <header className="sticky top-0 z-40 w-full border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md dark:border-white/10 dark:bg-[#020B3C]/95">
+        <header className="sticky top-0 z-40 w-full border-b border-[#D1D5DB] bg-white/95 backdrop-blur-md dark:border-[#2B3750] dark:bg-[#0A0F1A]/95">
             <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 {/* Left: Logo */}
                 <div className="flex items-center gap-6 shrink-0">
@@ -153,8 +153,8 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                 href={link.href}
                                 className={`inline-flex items-center text-sm transition select-none ${
                                     active
-                                        ? 'font-bold text-[#123B5D] border-b-2 border-[#123B5D] h-16 pt-0.5 dark:text-white dark:border-[#38BDF8]'
-                                        : 'font-medium text-[#64748B] hover:text-[#123B5D] h-16 pt-0.5 border-b-2 border-transparent dark:text-slate-300 dark:hover:text-white'
+                                        ? 'font-bold text-[#1D4ED8] border-b-2 border-[#1D4ED8] h-16 pt-0.5 dark:text-[#60A5FA] dark:border-[#60A5FA]'
+                                        : 'font-medium text-[#4B5563] hover:text-[#111827] h-16 pt-0.5 border-b-2 border-transparent dark:text-slate-300 dark:hover:text-white'
                                 }`}
                             >
                                 {link.title}
@@ -172,7 +172,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                 <DropdownMenuTrigger asChild>
                                     <button
                                         type="button"
-                                        className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#64748B] hover:bg-slate-100 hover:text-[#123B5D] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1674D1] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                                        className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#4B5563] hover:bg-slate-100 hover:text-[#111827] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
                                         aria-label="Buka notifikasi"
                                     >
                                         <Bell className="h-5 w-5" />
@@ -186,14 +186,14 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                 <DropdownMenuContent
                                     align="end"
                                     sideOffset={8}
-                                    className="w-80 sm:w-96 rounded-2xl border border-slate-100 dark:border-white/10 p-0 shadow-2xl z-50 bg-white dark:bg-[#071336]"
+                                    className="w-80 sm:w-96 rounded-2xl border border-[#D1D5DB] dark:border-[#2B3750] p-0 shadow-2xl z-50 bg-white dark:bg-[#131B2E]"
                                 >
                                     {/* Header */}
-                                    <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 px-4 py-3">
+                                    <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#2B3750] px-4 py-3">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-bold text-sm text-[#102B4B] dark:text-white">Notifikasi</span>
+                                            <span className="font-bold text-sm text-[#111827] dark:text-white">Notifikasi</span>
                                             {seekerUnreadCount > 0 && (
-                                                <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 text-[10px] font-bold text-[#1674D1] dark:text-[#38BDF8]">
+                                                <span className="rounded-full bg-[#EEF2FF] dark:bg-[#172554] px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
                                                     {seekerUnreadCount} Baru
                                                 </span>
                                             )}
@@ -202,7 +202,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                             <button
                                                 type="button"
                                                 onClick={handleMarkAllSeekerRead}
-                                                className="flex items-center gap-1 text-[11px] font-bold text-[#1674D1] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                                                className="flex items-center gap-1 text-[11px] font-bold text-[#1D4ED8] dark:text-[#60A5FA] hover:underline cursor-pointer"
                                             >
                                                 <CheckCheck className="h-3.5 w-3.5" />
                                                 Tandai dibaca
@@ -334,7 +334,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                                     className="h-full w-full object-cover object-center"
                                                 />
                                             ) : null}
-                                            <AvatarFallback className="bg-[#123B5D] dark:bg-[#1D64EC] text-white text-xs font-bold">
+                                            <AvatarFallback className="bg-[#0F172A] dark:bg-[#2563EB] text-white text-xs font-bold">
                                                 {getInitials(user.name)}
                                             </AvatarFallback>
                                         </Avatar>
@@ -408,13 +408,13 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                         <div className="flex items-center gap-2.5">
                             <Link
                                 href="/login"
-                                className="rounded-xl border border-slate-300 bg-white px-5 py-2 text-xs sm:text-sm font-semibold text-[#0B1528] hover:bg-slate-50 transition min-h-[40px] flex items-center dark:border-white/20 dark:bg-transparent dark:text-white dark:hover:bg-white/10"
+                                className="rounded-xl border border-[#D1D5DB] bg-white px-5 py-2 text-xs sm:text-sm font-semibold text-[#111827] hover:bg-slate-50 transition min-h-[40px] flex items-center dark:border-[#2B3750] dark:bg-transparent dark:text-white dark:hover:bg-white/10"
                             >
                                 Masuk
                             </Link>
                             <Link
                                 href="/register"
-                                className="rounded-xl bg-[#0B1528] px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#15233D] transition min-h-[40px] flex items-center dark:bg-white dark:text-[#0B1528] dark:hover:bg-slate-100"
+                                className="rounded-xl bg-brand-cta px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition min-h-[40px] flex items-center"
                             >
                                 Daftar
                             </Link>
@@ -435,7 +435,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
 
             {/* Mobile Drawer Navigation */}
             {isMobileMenuOpen && (
-                <div className="md:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-2 dark:border-slate-800 dark:bg-[#020B3C]">
+                <div className="md:hidden border-t border-[#D1D5DB] bg-white px-4 py-4 space-y-2 dark:border-[#2B3750] dark:bg-[#0A0F1A]">
                     {navLinks.map((link) => {
                         const active = isActive(link.href);
                         return (
@@ -445,8 +445,8 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
                                     active
-                                        ? 'bg-[#EBF5FA] text-[#123B5D] dark:bg-blue-950/60 dark:text-[#38BDF8]'
-                                        : 'text-[#64748B] hover:bg-slate-50 hover:text-[#102B4B] dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
+                                        ? 'bg-[#EEF2FF] text-[#1D4ED8] dark:bg-[#172554] dark:text-[#60A5FA]'
+                                        : 'text-[#4B5563] hover:bg-slate-50 hover:text-[#111827] dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
                                 }`}
                             >
                                 {link.icon && <link.icon className="h-4 w-4" />}

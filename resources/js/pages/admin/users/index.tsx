@@ -204,7 +204,7 @@ export default function AdminUsersIndex({
   counts,
   availableDomiciles = [],
 }: Props): ReactElement {
-  const activeRole = filters.role ?? 'pelamar';
+  const activeRole = filters.role === 'all' || filters.role === '' ? 'all' : (filters.role ?? 'pelamar');
   const [role, setRole] = useState(activeRole);
   const [search, setSearch] = useState(filters.search ?? '');
   const [status, setStatus] = useState(filters.status ?? '');
@@ -221,8 +221,9 @@ export default function AdminUsersIndex({
   const [errorBag, setErrorBag] = useState<Record<string, string>>({});
 
   const applyFilters = (overrides: Partial<Filters> = {}): void => {
+    const nextRole = overrides.role !== undefined ? overrides.role : role;
     const query = {
-      role: overrides.role !== undefined ? overrides.role : role || undefined,
+      role: nextRole || 'pelamar',
       search: overrides.search !== undefined ? overrides.search : search || undefined,
       status: overrides.status !== undefined ? overrides.status : status || undefined,
       gender: overrides.gender !== undefined ? overrides.gender : gender || undefined,
@@ -303,28 +304,29 @@ export default function AdminUsersIndex({
   return (
     <AdminLayout>
       <Head title="Kelola Pengguna - Prosera" />
-      <main className="min-h-screen bg-[#F8FBFE] dark:bg-[#020B3C] px-4 py-8 sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[#F4F5F7] dark:bg-[#0A0F1A] px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px] space-y-6">
           {/* Header */}
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-[#102B4B] dark:text-white sm:text-3xl">Kelola Pengguna</h1>
+            <h1 className="text-2xl font-black tracking-tight text-[#111827] dark:text-white sm:text-3xl">Kelola Pengguna</h1>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
               Kelola data pengguna yang terdaftar di Prosera, baik pelamar maupun perusahaan.
             </p>
           </div>
 
           {/* Role Navigation Tabs */}
-          <nav className="flex gap-2" aria-label="Navigasi Jenis Pengguna">
+          <nav className="flex flex-wrap gap-2" aria-label="Navigasi Jenis Pengguna">
             <button
               type="button"
               onClick={() => {
                 setRole('pelamar');
                 applyFilters({ role: 'pelamar' });
               }}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition shadow-sm ${
+              aria-pressed={activeRole === 'pelamar'}
+              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition shadow-xs cursor-pointer ${
                 activeRole === 'pelamar'
-                  ? 'bg-white dark:bg-[#071336] text-[#1769E0] dark:text-[#38BDF8] ring-1 ring-[#1769E0]/20 dark:ring-white/10 shadow-[0_4px_14px_rgba(23,105,224,0.08)]'
-                  : 'bg-white/60 dark:bg-white/5 text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-white/10 hover:text-slate-800 dark:hover:text-white'
+                  ? 'bg-brand-cta text-white shadow-sm'
+                  : 'border border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-slate-50 hover:text-[#111827] dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
               }`}
             >
               <UserRound className="h-4 w-4" />
@@ -337,10 +339,11 @@ export default function AdminUsersIndex({
                 setRole('perusahaan');
                 applyFilters({ role: 'perusahaan' });
               }}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition shadow-sm ${
+              aria-pressed={activeRole === 'perusahaan'}
+              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition shadow-xs cursor-pointer ${
                 activeRole === 'perusahaan'
-                  ? 'bg-white dark:bg-[#071336] text-[#1769E0] dark:text-[#38BDF8] ring-1 ring-[#1769E0]/20 dark:ring-white/10 shadow-[0_4px_14px_rgba(23,105,224,0.08)]'
-                  : 'bg-white/60 dark:bg-white/5 text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-white/10 hover:text-slate-800 dark:hover:text-white'
+                  ? 'bg-brand-cta text-white shadow-sm'
+                  : 'border border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-slate-50 hover:text-[#111827] dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
               }`}
             >
               <Building2 className="h-4 w-4" />
@@ -350,15 +353,17 @@ export default function AdminUsersIndex({
             <button
               type="button"
               onClick={() => {
-                setRole('');
-                applyFilters({ role: '' });
+                setRole('all');
+                applyFilters({ role: 'all' });
               }}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition shadow-sm ${
-                activeRole === ''
-                  ? 'bg-white dark:bg-[#071336] text-[#1769E0] dark:text-[#38BDF8] ring-1 ring-[#1769E0]/20 dark:ring-white/10 shadow-[0_4px_14px_rgba(23,105,224,0.08)]'
-                  : 'bg-white/60 dark:bg-white/5 text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-white/10 hover:text-slate-800 dark:hover:text-white'
+              aria-pressed={activeRole === 'all'}
+              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition shadow-xs cursor-pointer ${
+                activeRole === 'all'
+                  ? 'bg-brand-cta text-white shadow-sm'
+                  : 'border border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-slate-50 hover:text-[#111827] dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
               }`}
             >
+              <Users className="h-4 w-4" />
               <span>Semua Pengguna</span>
             </button>
           </nav>
@@ -494,12 +499,13 @@ export default function AdminUsersIndex({
                 }}
                 className="min-h-10 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#050E2E] px-3 text-xs font-semibold text-slate-600 dark:text-slate-200 outline-none focus:border-[#1769E0]"
               >
-                <option value="">Semua Disabilitas</option>
+                <option value="">Semua Profil</option>
                 <option value="Fisik">Disabilitas Fisik</option>
                 <option value="Sensorik">Disabilitas Sensorik</option>
                 <option value="Intelektual">Disabilitas Intelektual</option>
                 <option value="Mental">Disabilitas Mental</option>
                 <option value="Ganda">Disabilitas Ganda</option>
+                <option value="non_disability">Non-Disabilitas</option>
               </select>
 
               {/* Reset Button */}
@@ -518,16 +524,13 @@ export default function AdminUsersIndex({
               <table className="min-w-[900px] w-full text-left text-xs">
                 <thead className="bg-[#F8FBFE] dark:bg-[#050E2E] border-b border-slate-200/80 dark:border-[#1E2B4D] font-extrabold uppercase tracking-wider text-[11px] text-slate-500 dark:text-slate-400">
                   <tr>
-                    <th className="w-12 px-5 py-3.5 text-center">
-                      <input type="checkbox" aria-label="Pilih semua" className="h-4 w-4 rounded border-slate-300 dark:border-white/20 dark:bg-[#050E2E] text-[#1769E0] focus:ring-0" />
-                    </th>
                     <th className="px-5 py-3.5">Nama</th>
                     <th className="px-5 py-3.5">Email</th>
                     {activeRole === 'pelamar' && <th className="px-5 py-3.5">Jenis Disabilitas</th>}
                     {activeRole === 'pelamar' && <th className="px-5 py-3.5">Domisili</th>}
                     {activeRole === 'perusahaan' && <th className="px-5 py-3.5">Industri</th>}
                     {activeRole === 'perusahaan' && <th className="px-5 py-3.5">Verifikasi</th>}
-                    {activeRole === '' && <th className="px-5 py-3.5">Tipe</th>}
+                    {activeRole === 'all' && <th className="px-5 py-3.5">Tipe</th>}
                     <th className="px-5 py-3.5">Status Akun</th>
                     <th className="px-5 py-3.5">Tanggal Daftar</th>
                     <th className="px-5 py-3.5 text-center">Aksi</th>
@@ -535,10 +538,10 @@ export default function AdminUsersIndex({
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-[#1E2B4D] text-slate-700 dark:text-slate-200">
                   {isFilteringUsers ? (
-                    <TableRowsSkeleton rows={6} cols={activeRole === '' ? 7 : 8} hasAvatar />
+                    <TableRowsSkeleton rows={6} cols={activeRole === 'all' ? 6 : 7} hasAvatar />
                   ) : users.data.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-5 py-12 text-center text-xs font-medium text-slate-400">
+                      <td colSpan={activeRole === 'all' ? 6 : 7} className="px-5 py-12 text-center text-xs font-medium text-slate-400">
                         Tidak ada pengguna yang cocok dengan filter yang dipilih.
                       </td>
                     </tr>
@@ -551,11 +554,6 @@ export default function AdminUsersIndex({
                           selectedUser?.id === user.id ? 'bg-blue-50/70 dark:bg-[#0B2256]' : 'hover:bg-slate-50 dark:hover:bg-[#0E2254]'
                         }`}
                       >
-                        {/* Checkbox */}
-                        <td className="px-5 py-4 text-center" onClick={(e) => e.stopPropagation()}>
-                          <input type="checkbox" aria-label={`Pilih ${user.name}`} className="h-4 w-4 rounded border-slate-300 dark:border-white/20 dark:bg-[#050E2E] text-[#1769E0] focus:ring-0" />
-                        </td>
-
                         {/* Nama */}
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3 text-left group">
@@ -619,7 +617,7 @@ export default function AdminUsersIndex({
                         )}
 
                         {/* Role All: Tipe */}
-                        {activeRole === '' && (
+                        {activeRole === 'all' && (
                           <td className="px-5 py-4">
                             <span className="rounded-full bg-slate-100 dark:bg-[#050E2E] dark:border dark:border-white/10 px-2.5 py-0.5 text-[11px] font-bold capitalize text-slate-600 dark:text-slate-300">
                               {user.role}

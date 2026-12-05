@@ -229,4 +229,43 @@ class VacancyCrudTest extends TestCase
         $this->assertEquals('active', $fresh->status);
         $this->assertEquals(2, $fresh->getQuotaLimit());
     }
+
+    public function test_company_can_filter_vacancies_by_work_model_and_disability(): void
+    {
+        $user = User::factory()->create(['role' => 'perusahaan']);
+        $company = CompanyProfile::factory()->create(['user_id' => $user->id]);
+
+        Vacancy::factory()->create([
+            'company_profile_id' => $company->id,
+            'title' => 'Remote Inclusive Dev',
+            'work_model' => 'remote',
+            'is_for_disability' => true,
+        ]);
+        Vacancy::factory()->create([
+            'company_profile_id' => $company->id,
+            'title' => 'Onsite Non-Disability Driver',
+            'work_model' => 'onsite',
+            'is_for_disability' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->get('/company/vacancies?work_model=remote&disability=inclusive')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('vacancies.data', 1)
+                ->where('vacancies.data.0.title', 'Remote Inclusive Dev')
+                ->where('vacancies.data.0.work_model', 'remote')
+                ->where('vacancies.data.0.is_for_disability', true)
+            );
+
+        $this->actingAs($user)
+            ->get('/company/vacancies?work_model=onsite&disability=non_disability')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('vacancies.data', 1)
+                ->where('vacancies.data.0.title', 'Onsite Non-Disability Driver')
+                ->where('vacancies.data.0.work_model', 'onsite')
+                ->where('vacancies.data.0.is_for_disability', false)
+            );
+    }
 }

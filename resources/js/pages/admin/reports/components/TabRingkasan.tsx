@@ -236,32 +236,32 @@ export function TabRingkasan({ summary }: TabRingkasanProps): ReactElement {
                         </div>
 
                         <div className="space-y-3">
-                            <div className="flex items-start gap-3 rounded-xl bg-emerald-50/60 p-2.5 text-xs">
-                                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                            <div className="flex items-start gap-3 rounded-xl border border-emerald-100/80 bg-emerald-50/60 p-2.5 text-xs dark:border-emerald-800/40 dark:bg-emerald-950/40">
+                                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                 <div>
-                                    <p className="font-bold text-[#101B4D]">Penempatan kerja meningkat 45%</p>
-                                    <p className="text-[11px] text-slate-500">Terdapat peningkatan signifikan dibanding tahun lalu.</p>
+                                    <p className="font-bold text-[#101B4D] dark:text-slate-100">Penempatan kerja meningkat 45%</p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-300">Terdapat peningkatan signifikan dibanding tahun lalu.</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-3 rounded-xl bg-blue-50/60 p-2.5 text-xs">
-                                <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                            <div className="flex items-start gap-3 rounded-xl border border-blue-100/80 bg-blue-50/60 p-2.5 text-xs dark:border-blue-800/40 dark:bg-blue-950/40">
+                                <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
                                 <div>
-                                    <p className="font-bold text-[#101B4D]">Industri TI paling banyak peluang</p>
-                                    <p className="text-[11px] text-slate-500">38% lowongan berasal dari industri teknologi informasi.</p>
+                                    <p className="font-bold text-[#101B4D] dark:text-slate-100">Industri TI paling banyak peluang</p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-300">38% lowongan berasal dari industri teknologi informasi.</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-3 rounded-xl bg-amber-50/60 p-2.5 text-xs">
-                                <Users className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                            <div className="flex items-start gap-3 rounded-xl border border-amber-100/80 bg-amber-50/60 p-2.5 text-xs dark:border-amber-800/40 dark:bg-amber-950/40">
+                                <Users className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                                 <div>
-                                    <p className="font-bold text-[#101B4D]">Pertumbuhan perusahaan baru tinggi</p>
-                                    <p className="text-[11px] text-slate-500">Jumlah perusahaan terdaftar naik 27% dibanding tahun lalu.</p>
+                                    <p className="font-bold text-[#101B4D] dark:text-slate-100">Pertumbuhan perusahaan baru tinggi</p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-300">Jumlah perusahaan terdaftar naik 27% dibanding tahun lalu.</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-3 rounded-xl bg-cyan-50/70 p-2.5 text-xs">
-                                <Award className="mt-0.5 h-4 w-4 shrink-0 text-[#008899]" />
+                            <div className="flex items-start gap-3 rounded-xl border border-cyan-100/80 bg-cyan-50/70 p-2.5 text-xs dark:border-cyan-800/40 dark:bg-cyan-950/40">
+                                <Award className="mt-0.5 h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
                                 <div>
-                                    <p className="font-bold text-[#101B4D]">Kesadaran inklusi meningkat</p>
-                                    <p className="text-[11px] text-slate-500">Perusahaan mencantumkan fasilitas aksesibilitas naik 32%.</p>
+                                    <p className="font-bold text-[#101B4D] dark:text-slate-100">Kesadaran inklusi meningkat</p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-300">Perusahaan mencantumkan fasilitas aksesibilitas naik 32%.</p>
                                 </div>
                             </div>
                         </div>

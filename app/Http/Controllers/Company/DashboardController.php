@@ -8,6 +8,7 @@ use App\Models\CompanyProfile;
 use App\Models\JobSeekerProfile;
 use App\Models\Vacancy;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -434,8 +435,16 @@ class DashboardController extends Controller
         // Available vacancies for dropdown filter
         $vacancyOptions = $company->vacancies()->select('id', 'title')->get();
 
+        // Recent vacancies summary for quick overview on company dashboard
+        $recentVacancies = $company->vacancies()
+            ->withCount('applications')
+            ->latest()
+            ->limit(5)
+            ->get(['id', 'title', 'slug', 'work_model', 'job_type', 'location', 'status', 'is_for_disability', 'created_at']);
+
         return Inertia::render('company/dashboard', [
             'company' => $company,
+            'quotaCompliance' => $company->resolveDisabilityQuotaSummary(),
             'stats' => $stats,
             'trends' => $trends,
             'statusDistribution' => $statusDistribution,
@@ -443,6 +452,7 @@ class DashboardController extends Controller
             'vacancyStatus' => $vacancyStatus,
             'recentActivities' => $recentActivities,
             'vacancyOptions' => $vacancyOptions,
+            'recentVacancies' => $recentVacancies,
             'filters' => [
                 'period' => $period,
                 'start_date' => $startDate,
@@ -452,5 +462,31 @@ class DashboardController extends Controller
                 'vacancy_id' => $vacancyId,
             ],
         ]);
+    }
+
+    public function updateQuotaSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'total_employees' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'existing_disability_employees' => ['required', 'integer', 'min:0', 'lte:total_employees'],
+        ], [
+            'total_employees.min' => 'Jumlah total pegawai minimal 1 orang.',
+            'existing_disability_employees.lte' => 'Jumlah pegawai disabilitas tidak boleh melebihi total seluruh pegawai.',
+        ]);
+
+        $company = $request->user()->companyProfile()->firstOrCreate(
+            ['user_id' => $request->user()->id],
+            [
+                'company_name' => $request->user()->name,
+                'address' => 'Belum diisi',
+            ]
+        );
+
+        $company->update([
+            'total_employees' => (int) $validated['total_employees'],
+            'existing_disability_employees' => (int) $validated['existing_disability_employees'],
+        ]);
+
+        return back()->with('success', 'Data kepatuhan kuota pegawai disabilitas berhasil diperbarui.');
     }
 }

@@ -24,11 +24,11 @@ export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
     const imgScale = authBanner?.image_scale && authBanner.image_scale > 100 ? authBanner.image_scale / 100 : 1;
 
     return (
-        <div className="flex min-h-screen w-full flex-col lg:flex-row bg-white font-sans selection:bg-[#00BFD1]/20 selection:text-[#023D87]">
-            {/* Left Column: Dark Navy / Admin-configurable branding panel (Visible on Desktop lg+) */}
+        <div className="flex min-h-screen w-full flex-col lg:flex-row bg-white dark:bg-[#0A0F1A] font-sans selection:bg-[#1D4ED8]/20 selection:text-[#1E3A8A]">
+            {/* Left Column: Deep Slate-Sapphire / Admin-configurable branding panel (Visible on Desktop lg+) */}
             <div
                 data-banner-root="true"
-                className="relative hidden lg:flex lg:w-1/2 bg-[#023D87] items-center justify-center p-12 select-none sticky top-0 h-screen overflow-hidden"
+                className="relative hidden lg:flex lg:w-1/2 bg-[#0F172A] items-center justify-center p-12 select-none sticky top-0 h-screen overflow-hidden"
             >
                 {hasCustomImage && authBanner?.image_url && (
                     <img
@@ -45,8 +45,8 @@ export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
                 <div
                     className={`absolute inset-0 ${
                         hasCustomImage
-                            ? 'bg-gradient-to-br from-[#023D87]/82 via-[#023D87]/65 to-[#01285C]/85'
-                            : 'bg-gradient-to-br from-[#023D87] via-[#023D87] to-[#01285C]'
+                            ? 'bg-gradient-to-br from-[#0F172A]/86 via-[#172554]/74 to-[#1D4ED8]/78'
+                            : 'bg-brand-hero'
                     }`}
                 />
                 <div className="relative z-10 max-w-md w-full flex flex-col items-center justify-center text-center">
@@ -60,10 +60,10 @@ export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
                 </div>
             </div>
 
-            {/* Mobile Header Banner: Dark Navy / Custom Image on mobile only */}
+            {/* Mobile Header Banner: Deep Slate-Sapphire / Custom Image on mobile only */}
             <div
                 data-banner-root="true"
-                className="relative flex lg:hidden w-full bg-[#023D87] items-center justify-center py-8 px-6 overflow-hidden"
+                className="relative flex lg:hidden w-full bg-brand-hero items-center justify-center py-8 px-6 overflow-hidden"
             >
                 {hasCustomImage && authBanner?.image_url && (
                     <img
@@ -75,7 +75,7 @@ export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
                         className="absolute inset-0 h-full w-full object-cover"
                     />
                 )}
-                <div className="absolute inset-0 bg-[#023D87]/75" />
+                <div className="absolute inset-0 bg-[#0F172A]/75" />
                 <Link href="/" className="relative z-10" aria-label="Kembali ke beranda Prosera">
                     <BrandLogo
                         surface="dark"
@@ -86,7 +86,7 @@ export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
             </div>
 
             {/* Right Column: Form Content */}
-            <div className="flex flex-1 flex-col justify-center px-6 py-10 sm:px-12 md:px-16 lg:px-14 xl:px-20 bg-white overflow-y-auto">
+            <div className="flex flex-1 flex-col justify-center px-6 py-10 sm:px-12 md:px-16 lg:px-14 xl:px-20 bg-white dark:bg-[#0A0F1A] overflow-y-auto">
                 <div className="mx-auto w-full max-w-lg">
                     {children}
                 </div>

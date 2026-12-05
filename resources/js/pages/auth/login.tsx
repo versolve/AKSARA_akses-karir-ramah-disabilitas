@@ -58,7 +58,7 @@ export default function Login({ status, canResetPassword = true }: Props): React
 
     return (
         <>
-            <Head title="Masuk ke Prosera" />
+            <Head title="Login" />
 
             {status && (
                 <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center text-xs font-semibold text-emerald-800">
@@ -74,7 +74,7 @@ export default function Login({ status, canResetPassword = true }: Props): React
 
             <div className="mb-8">
                 <h1 className="text-3xl sm:text-4xl font-extrabold text-[#102B4B] tracking-tight">
-                    Masuk ke Prosera
+                    Login
                 </h1>
                 <p className="mt-2 text-sm text-[#64748B] leading-relaxed">
                     Lanjutkan perjalanan kariermu dengan peluang yang lebih inklusif dan setara.

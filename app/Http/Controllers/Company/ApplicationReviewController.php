@@ -106,10 +106,18 @@ class ApplicationReviewController extends Controller
 
         // Filter by Disability
         if ($disabilityFilter !== 'all') {
-            $query->whereHas('jobSeekerProfile.user.accessibilityProfile', function ($aq) use ($disabilityFilter) {
-                $aq->whereJsonContains('disability_types', $disabilityFilter)
-                   ->orWhere('disability_types', 'like', "%{$disabilityFilter}%");
-            });
+            if ($disabilityFilter === 'non_disability') {
+                $query->whereDoesntHave('jobSeekerProfile.user.accessibilityProfile', function ($aq) {
+                    $aq->whereNotNull('disability_types')
+                       ->where('disability_types', '!=', '[]')
+                       ->where('disability_types', '!=', '');
+                });
+            } else {
+                $query->whereHas('jobSeekerProfile.user.accessibilityProfile', function ($aq) use ($disabilityFilter) {
+                    $aq->whereJsonContains('disability_types', $disabilityFilter)
+                       ->orWhere('disability_types', 'like', "%{$disabilityFilter}%");
+                });
+            }
         }
 
         // Filter by Unified Stage (works across all tabs)
@@ -492,24 +500,55 @@ class ApplicationReviewController extends Controller
         abort_if($application->vacancy->company_profile_id !== $company->id, 403);
 
         $validated = $request->validate([
-            'message' => ['required', 'string', 'max:1000'],
+            'subject' => ['nullable', 'string', 'max:200'],
+            'message' => ['required', 'string', 'max:2000'],
         ]);
 
         $applicantUser = $application->jobSeekerProfile?->user;
-        if ($applicantUser) {
-            try {
-                $applicantUser->notify(
-                    new \App\Notifications\ApplicationStatusChanged(
-                        $application,
-                        $application->status,
-                        $validated['message']
-                    )
-                );
-            } catch (\Throwable $e) {
-                // Continue
-            }
+        if (!$applicantUser || empty($applicantUser->email)) {
+            return back()->with('error', 'Alamat email kandidat tidak tersedia.');
         }
 
-        return back()->with('status', 'Notifikasi berhasil dikirimkan kepada kandidat.');
+        $companyName = $company->company_name ?: $request->user()->name;
+        $vacancyTitle = $application->vacancy?->title ?? 'Posisi Pekerjaan';
+        $subject = trim((string) ($validated['subject'] ?? ''));
+        if ($subject === '') {
+            $subject = "Informasi Lamaran: {$vacancyTitle}";
+        }
+
+        \Illuminate\Support\Facades\Mail::to($applicantUser->email)->send(
+            new \App\Mail\CompanyCandidateMail(
+                candidateName: $applicantUser->name ?? 'Kandidat',
+                companyName: $companyName,
+                vacancyTitle: $vacancyTitle,
+                emailSubject: $subject,
+                messageBody: $validated['message'],
+                companyReplyToEmail: $request->user()->email,
+                applicationUrl: url('/app/applications'),
+            )
+        );
+
+        \App\Models\EmailLog::log(
+            $applicantUser->email,
+            "[{$companyName}] {$subject}",
+            'company_candidate_email',
+            $applicantUser->name ?? null
+        );
+
+        try {
+            $applicantUser->notify(
+                new \App\Notifications\ApplicationStatusChanged(
+                    $application,
+                    $application->status,
+                    $validated['message'],
+                    null,
+                    false
+                )
+            );
+        } catch (\Throwable $e) {
+            // Continue if in-app notification fails
+        }
+
+        return back()->with('status', "Email berhasil dikirim melalui Prosera atas nama {$companyName} ke {$applicantUser->email}.");
     }
 }

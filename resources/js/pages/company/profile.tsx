@@ -43,6 +43,8 @@ interface CompanyData {
     company_size: string;
     founded_year: string;
     company_type: string;
+    total_employees?: number | null;
+    existing_disability_employees?: number;
     logo_url?: string | null;
     is_approved?: boolean;
 }
@@ -78,6 +80,7 @@ export default function CompanyProfilePage({
         'Perseroan Terbatas (PT)',
         'Commanditaire Vennootschap (CV)',
         'Badan Usaha Milik Negara (BUMN)',
+        'Badan Usaha Milik Daerah (BUMD)',
         'Startup',
         'Yayasan / Lembaga Swadaya Masyarakat (NGO)',
         'Pemerintah / Institusi Publik',
@@ -97,6 +100,8 @@ export default function CompanyProfilePage({
         company_size: string;
         founded_year: string;
         company_type: string;
+        total_employees: string;
+        existing_disability_employees: string;
         logo: File | null;
     }>({
         company_name: company.company_name ?? '',
@@ -109,6 +114,8 @@ export default function CompanyProfilePage({
         company_size: company.company_size ?? '51 – 200 karyawan',
         founded_year: company.founded_year ?? '2020',
         company_type: company.company_type ?? 'Perseroan Terbatas (PT)',
+        total_employees: company.total_employees != null ? String(company.total_employees) : '',
+        existing_disability_employees: String(company.existing_disability_employees ?? 0),
         logo: null,
     });
 
@@ -545,6 +552,43 @@ export default function CompanyProfilePage({
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
                                         </div>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-bold text-slate-700">
+                                            Total Pegawai Saat Ini
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min={1}
+                                            value={data.total_employees}
+                                            onChange={(e) => setData('total_employees', e.target.value)}
+                                            placeholder="Contoh: 150"
+                                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition focus:outline-none focus:ring-2 focus:ring-[#1769E0]"
+                                        />
+                                        {errors.total_employees && (
+                                            <p className="text-xs font-medium text-rose-600">{errors.total_employees}</p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-bold text-slate-700">
+                                            Pekerja Disabilitas Eksisting
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            value={data.existing_disability_employees}
+                                            onChange={(e) => setData('existing_disability_employees', e.target.value)}
+                                            placeholder="Contoh: 1"
+                                            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition focus:outline-none focus:ring-2 focus:ring-[#1769E0]"
+                                        />
+                                        <p className="text-[11px] text-slate-500">
+                                            Digunakan untuk menghitung kepatuhan kuota 1% (swasta) atau 2% (Pemerintah/Pemda/BUMN/BUMD) sesuai UU No. 8 Tahun 2016 Pasal 53.
+                                        </p>
+                                        {errors.existing_disability_employees && (
+                                            <p className="text-xs font-medium text-rose-600">{errors.existing_disability_employees}</p>
+                                        )}
                                     </div>
                                 </div>
                             </div>

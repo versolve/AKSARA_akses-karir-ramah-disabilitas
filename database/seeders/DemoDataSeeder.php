@@ -55,6 +55,10 @@ class DemoDataSeeder extends Seeder
                 'logo_path' => 'company_logos/KoQAbwnvNOM3CCSZM2raPybRZF9iLvzPRg6KRSVZ.png',
                 'description' => 'Perusahaan konsultan perangkat lunak dengan budaya kerja ramah disabilitas dan infrastruktur aksesibel.',
                 'is_approved' => true,
+                'verification_status' => 'verified',
+                'badge_legal_verified' => true,
+                'badge_accessible_workplace' => true,
+                'badge_inclusive_remote' => true,
             ]
         );
 
@@ -79,6 +83,10 @@ class DemoDataSeeder extends Seeder
                 'logo_path' => 'company_logos/karya_bersama_logo.png',
                 'description' => 'Penyedia layanan contact center dan administrasi berbasis digital yang mengutamakan keberagaman karyawan.',
                 'is_approved' => true,
+                'verification_status' => 'verified',
+                'badge_legal_verified' => true,
+                'badge_accessible_workplace' => true,
+                'badge_inclusive_remote' => true,
             ]
         );
 

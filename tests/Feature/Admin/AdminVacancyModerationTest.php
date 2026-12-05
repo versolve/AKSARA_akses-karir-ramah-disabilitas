@@ -58,4 +58,43 @@ class AdminVacancyModerationTest extends TestCase
         $response->assertRedirect();
         $this->assertSoftDeleted('vacancies', ['id' => $vacancy->id]);
     }
+
+    public function test_admin_can_filter_vacancies_by_work_model_and_disability(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $company = CompanyProfile::factory()->create();
+
+        Vacancy::factory()->create([
+            'company_profile_id' => $company->id,
+            'title' => 'Hybrid Inclusive QA',
+            'work_model' => 'hybrid',
+            'is_for_disability' => true,
+        ]);
+        Vacancy::factory()->create([
+            'company_profile_id' => $company->id,
+            'title' => 'Onsite General Staff',
+            'work_model' => 'onsite',
+            'is_for_disability' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/vacancies?work_model=hybrid&disability=inclusive')
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('vacancies.data', 1)
+                ->where('vacancies.data.0.title', 'Hybrid Inclusive QA')
+                ->where('vacancies.data.0.work_model', 'hybrid')
+                ->where('vacancies.data.0.is_for_disability', true)
+            );
+
+        $this->actingAs($admin)
+            ->get('/admin/vacancies?work_model=onsite&disability=non_disability')
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('vacancies.data', 1)
+                ->where('vacancies.data.0.title', 'Onsite General Staff')
+                ->where('vacancies.data.0.work_model', 'onsite')
+                ->where('vacancies.data.0.is_for_disability', false)
+            );
+    }
 }

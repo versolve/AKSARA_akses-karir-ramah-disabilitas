@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         {{-- Inline script to apply theme preference from cookie/localStorage --}}
@@ -28,13 +29,13 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: #FFFFFF;
                 overflow-y: scroll;
                 scrollbar-gutter: stable;
             }
 
             html.dark {
-                background-color: #020B3C;
+                background-color: #0A0F1A;
             }
         </style>
 

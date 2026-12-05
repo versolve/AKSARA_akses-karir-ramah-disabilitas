@@ -419,6 +419,7 @@ class DashboardController extends Controller
             ->get();
 
         $recentVacancies = Vacancy::with('companyProfile')
+            ->withCount('applications')
             ->latest()
             ->limit(5)
             ->get();

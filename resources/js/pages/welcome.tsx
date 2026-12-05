@@ -94,6 +94,7 @@ export default function Welcome({
 
   const hasHeroPhoto = Boolean(heroBanner?.image_url);
   const isLightOverlayHero = hasHeroPhoto && heroBanner?.text_color === 'light';
+  const isHeroDarkSurface = !hasHeroPhoto || isLightOverlayHero;
   const heroScale = heroBanner?.image_scale && heroBanner.image_scale > 100 ? heroBanner.image_scale / 100 : 1;
 
   const hasShowcasePhoto = Boolean(showcaseBanner?.image_url);
@@ -111,16 +112,18 @@ export default function Welcome({
   return (
     <>
       <Head title="Prosera - Profesi Setara, Portal Karier Inklusif" />
-      <div className="min-h-screen bg-[#F4F8FC] text-[#023D87] flex flex-col font-sans selection:bg-[#00BFD1]/20 selection:text-[#023D87] dark:bg-[#020B3C] dark:text-white selection:dark:bg-blue-900 selection:dark:text-white">
+      <div className="min-h-screen bg-[#F4F5F7] text-[#111827] flex flex-col font-sans selection:bg-[#1D4ED8]/20 selection:text-[#1E3A8A] dark:bg-[#0A0F1A] dark:text-[#F9FAFB] selection:dark:bg-blue-900 selection:dark:text-white">
         {/* Header Konsisten Pelamar / Platform */}
         <AppHeader isWelcome />
 
         <main className="flex-1">
-          {/* Hero Section (Parallax + 60% #F4F8FC + 30% #023D87 + 10% #00BFD1) */}
+          {/* Hero Section (Deep Slate-Sapphire Gradient + Optional Parallax Photo) */}
           <section
             ref={heroRef}
-            data-banner-root={isLightOverlayHero ? 'true' : undefined}
-            className="relative overflow-hidden pt-8 pb-12 sm:pt-14 sm:pb-20 bg-gradient-to-b from-[#F4F8FC] via-[#EEF5FB] to-[#F4F8FC] dark:bg-gradient-to-b dark:from-[#020B3C] dark:via-[#040E48] dark:to-[#020B3C]"
+            data-banner-root={isHeroDarkSurface ? 'true' : undefined}
+            className={`relative overflow-hidden pt-8 pb-12 sm:pt-14 sm:pb-20 ${
+              hasHeroPhoto ? 'bg-[#0F172A]' : 'bg-brand-hero text-white'
+            }`}
           >
             {/* Parallax Background Photo Layer (Admin configurable in Kelola Banner) */}
             {hasHeroPhoto && heroBanner?.image_url ? (
@@ -144,19 +147,19 @@ export default function Welcome({
                 <div
                   className={`pointer-events-none absolute inset-0 z-0 ${
                     isLightOverlayHero
-                      ? 'bg-gradient-to-r from-[#023D87]/92 via-[#023D87]/78 to-[#023D87]/45 dark:from-[#020B3C]/94 dark:via-[#020B3C]/82 dark:to-[#020B3C]/55'
-                      : 'bg-gradient-to-r from-[#F4F8FC]/95 via-[#F4F8FC]/85 to-[#F4F8FC]/40 dark:from-[#020B3C]/94 dark:via-[#020B3C]/82 dark:to-[#020B3C]/55'
+                      ? 'bg-gradient-to-r from-[#0F172A]/88 from-15% via-[#172554]/52 via-48% to-[#0F172A]/12 to-90% dark:from-[#05080F]/90 dark:via-[#0F172A]/58 dark:to-[#05080F]/18'
+                      : 'bg-gradient-to-r from-[#F4F5F7]/92 from-15% via-[#F4F5F7]/55 via-48% to-[#F4F5F7]/8 to-90% dark:from-[#0A0F1A]/88 dark:via-[#0A0F1A]/56 dark:to-[#0A0F1A]/15'
                   }`}
                 />
               </>
             ) : (
-              /* Ambient Parallax Gradient Glows when no custom background photo is active */
+              /* Ambient Parallax Sapphire Glows when no custom background photo is active */
               <motion.div
                 style={{ y: parallaxOrbY }}
                 className="pointer-events-none absolute inset-0 z-0 will-change-transform"
               >
-                <div className="absolute -top-24 right-0 h-[650px] w-[650px] rounded-full bg-gradient-to-br from-[#00BFD1]/15 via-[#023D87]/8 to-transparent blur-3xl dark:from-[#1D4ED8]/25 dark:via-[#0E285F]/20" />
-                <div className="absolute top-1/2 -left-32 h-[450px] w-[450px] rounded-full bg-gradient-to-tr from-[#00BFD1]/12 to-transparent blur-3xl dark:from-blue-900/20" />
+                <div className="absolute -top-24 right-0 h-[620px] w-[620px] rounded-full bg-gradient-to-br from-[#3B82F6]/25 via-[#1D4ED8]/15 to-transparent blur-3xl" />
+                <div className="absolute top-1/2 -left-32 h-[420px] w-[420px] rounded-full bg-gradient-to-tr from-[#60A5FA]/15 to-transparent blur-3xl" />
               </motion.div>
             )}
 
@@ -167,12 +170,12 @@ export default function Welcome({
                   {/* Pill Badge */}
                   <div
                     className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                      isLightOverlayHero
-                        ? 'bg-[#023D87]/85 text-white border border-white/25'
-                        : 'bg-[#023D87]/8 text-[#023D87] dark:bg-[#0D2352]/90 dark:border dark:border-[#1E3A8A]/70 dark:text-[#60A5FA]'
+                      isHeroDarkSurface
+                        ? 'bg-white/12 text-white border border-white/25'
+                        : 'bg-[#EEF2FF] text-[#1E3A8A] border border-[#BFDBFE] dark:bg-[#172554]/90 dark:border-[#1E3A8A] dark:text-[#93C5FD]'
                     }`}
                   >
-                    <Users className={`h-3.5 w-3.5 ${isLightOverlayHero ? 'text-[#00BFD1]' : 'text-[#00A4B4] dark:text-[#00BFD1]'}`} />
+                    <Users className={`h-3.5 w-3.5 ${isHeroDarkSurface ? 'text-[#93C5FD]' : 'text-[#1D4ED8] dark:text-[#60A5FA]'}`} />
                     <span>Prosera • Profesi Setara</span>
                   </div>
 
@@ -181,16 +184,16 @@ export default function Welcome({
                     as="h1"
                     immediate
                     className={`mt-5 text-4xl font-black tracking-tight sm:text-5xl lg:text-[56px] leading-[1.12] ${
-                      isLightOverlayHero ? 'text-white' : 'text-[#023D87] dark:text-white'
+                      isHeroDarkSurface ? 'text-white' : 'text-[#111827] dark:text-white'
                     }`}
                     segments={[
                       { text: 'Kesempatan Kerja Setara', breakAfter: true },
                       { text: 'untuk' },
                       {
                         text: 'Semua Talenta',
-                        className: isLightOverlayHero
-                          ? 'text-[#00BFD1] underline decoration-[#00BFD1] decoration-4 underline-offset-8'
-                          : 'text-[#008C9B] underline decoration-[#00BFD1] decoration-4 underline-offset-8 dark:text-[#00BFD1]',
+                        className: isHeroDarkSurface
+                          ? 'text-[#93C5FD] underline decoration-[#60A5FA] decoration-4 underline-offset-8'
+                          : 'text-[#1D4ED8] underline decoration-[#2563EB] decoration-4 underline-offset-8 dark:text-[#60A5FA]',
                       },
                     ]}
                   />
@@ -198,7 +201,7 @@ export default function Welcome({
                   {/* Subtitle Description */}
                   <p
                     className={`mt-6 max-w-xl text-base sm:text-lg leading-relaxed ${
-                      isLightOverlayHero ? 'text-blue-100' : 'text-[#475569] dark:text-slate-300'
+                      isHeroDarkSurface ? 'text-slate-200' : 'text-[#374151] dark:text-slate-300'
                     }`}
                   >
                     Prosera (Profesi Setara) menghubungkan pencari kerja umum dan talenta disabilitas dengan perusahaan inklusif yang menyediakan akomodasi kerja nyata.
@@ -208,7 +211,12 @@ export default function Welcome({
                   <div className="mt-8 flex flex-wrap items-center gap-4">
                     <Link
                       href="/jobs"
-                      className="inline-flex items-center gap-2.5 rounded-xl bg-[#00BFD1] px-7 py-3.5 text-sm font-extrabold text-[#023D87] shadow-md hover:bg-[#10CFE0] transition min-h-[44px]"
+                      className={
+                        isHeroDarkSurface
+                          ? 'inline-flex items-center gap-2.5 rounded-xl bg-white px-7 py-3.5 text-sm font-extrabold text-[#111827] shadow-lg hover:bg-slate-100 transition min-h-[44px]'
+                          : 'inline-flex items-center gap-2.5 rounded-xl bg-brand-cta px-7 py-3.5 text-sm font-extrabold text-white shadow-md transition min-h-[44px]'
+                      }
+                      data-keep-light={isHeroDarkSurface ? 'true' : undefined}
                     >
                       <Search className="h-4 w-4" />
                       <span>Cari Lowongan</span>
@@ -216,9 +224,9 @@ export default function Welcome({
                     <Link
                       href="/register"
                       className={`inline-flex items-center gap-2.5 rounded-xl border px-7 py-3.5 text-sm font-bold shadow-xs transition min-h-[44px] ${
-                        isLightOverlayHero
-                          ? 'border-white/40 bg-white/10 text-white hover:bg-white hover:text-[#023D87]'
-                          : 'border-[#DCE7F4] bg-white text-[#023D87] hover:border-[#023D87] hover:bg-[#023D87] hover:text-white active:border-[#023D87] dark:border-white/40 dark:bg-transparent dark:text-white dark:hover:bg-white/10'
+                        isHeroDarkSurface
+                          ? 'border-white/35 bg-white/10 text-white hover:bg-white/20'
+                          : 'border-[#D1D5DB] bg-white text-[#111827] hover:border-[#1D4ED8] hover:text-[#1D4ED8] dark:border-[#2B3750] dark:bg-transparent dark:text-white dark:hover:bg-white/10'
                       }`}
                     >
                       <Building2 className="h-4 w-4" />
@@ -228,92 +236,101 @@ export default function Welcome({
                 </div>
               </div>
 
-              {/* Floating 3-Features Banner Card with gentle parallax */}
+              {/* 3-Features Gradient Cards (Unified Biru Safir Palette) */}
               <motion.div style={{ y: parallaxCardY }} className="will-change-transform">
-                <MotionCard
-                  immediate
-                  hoverLift={false}
-                  className="mt-12 sm:mt-16 rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-[0_15px_50px_-10px_rgba(2,61,135,0.08)]"
+                <div
+                  data-banner-root="true"
+                  className="mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5"
                 >
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-100">
                   {/* Item 1: Inklusif */}
-                  <div className="flex items-center gap-4.5 pt-4 md:pt-0">
-                    <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#023D87]">
-                      <Accessibility className="size-7 text-[#00A4B4]" strokeWidth={2.2} />
+                  <MotionCard
+                    immediate
+                    index={0}
+                    className="bg-feature-card flex items-center gap-4.5 rounded-2xl border border-white/20 p-6 text-white shadow-[0_18px_38px_-12px_rgba(29,78,216,0.40)]"
+                  >
+                    <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-white">
+                      <Accessibility className="size-7 text-white" strokeWidth={2.2} />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black tracking-tight text-[#023D87]">
+                      <h2 className="text-xl font-black tracking-tight text-white">
                         Inklusif
                       </h2>
-                      <p className="mt-1 text-sm font-medium text-[#475569] leading-snug">
+                      <p className="mt-1 text-sm font-medium text-white leading-snug">
                         Kesempatan kerja tanpa diskriminasi.
                       </p>
                     </div>
-                  </div>
+                  </MotionCard>
 
                   {/* Item 2: Terpercaya */}
-                  <div className="flex items-center gap-4.5 pt-4 md:pt-0 md:pl-8">
-                    <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#023D87]">
-                      <ShieldCheck className="size-7 text-[#00A4B4]" strokeWidth={2.2} />
+                  <MotionCard
+                    immediate
+                    index={1}
+                    className="bg-feature-card flex items-center gap-4.5 rounded-2xl border border-white/20 p-6 text-white shadow-[0_18px_38px_-12px_rgba(29,78,216,0.40)]"
+                  >
+                    <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-white">
+                      <ShieldCheck className="size-7 text-white" strokeWidth={2.2} />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black tracking-tight text-[#023D87]">
+                      <h2 className="text-xl font-black tracking-tight text-white">
                         Terpercaya
                       </h2>
-                      <p className="mt-1 text-sm font-medium text-[#475569] leading-snug">
+                      <p className="mt-1 text-sm font-medium text-white leading-snug">
                         Proses rekrutmen yang aman dan transparan.
                       </p>
                     </div>
-                  </div>
+                  </MotionCard>
 
                   {/* Item 3: Mudah Digunakan */}
-                  <div className="flex items-center gap-4.5 pt-4 md:pt-0 md:pl-8">
-                    <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#023D87]">
-                      <CheckCircle2 className="size-7 text-[#00A4B4]" strokeWidth={2.2} />
+                  <MotionCard
+                    immediate
+                    index={2}
+                    className="bg-feature-card flex items-center gap-4.5 rounded-2xl border border-white/20 p-6 text-white shadow-[0_18px_38px_-12px_rgba(29,78,216,0.40)]"
+                  >
+                    <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-white">
+                      <CheckCircle2 className="size-7 text-white" strokeWidth={2.2} />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black tracking-tight text-[#023D87]">
+                      <h2 className="text-xl font-black tracking-tight text-white">
                         Mudah Digunakan
                       </h2>
-                      <p className="mt-1 text-sm font-medium text-[#475569] leading-snug">
+                      <p className="mt-1 text-sm font-medium text-white leading-snug">
                         Akses praktis untuk pelamar dan perusahaan.
                       </p>
                     </div>
-                  </div>
+                  </MotionCard>
                 </div>
-              </MotionCard>
               </motion.div>
             </div>
           </section>
 
           {/* Quick Search & Filter Section */}
-          <section className="border-y border-[#E5EDF6] bg-[#F4F8FC] py-14 sm:py-18 dark:border-slate-800 dark:bg-[#040A28]">
+          <section className="border-y border-[#D1D5DB] bg-brand-surface-gradient py-14 sm:py-18 dark:border-[#2B3750] dark:bg-[#0D1424]">
             <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
               {/* SDG & WCAG Badges */}
               <div className="mb-6 flex flex-wrap items-center justify-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5EDF6] bg-white px-3.5 py-1 text-xs font-bold text-[#023D87] dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-300">
-                  <Globe className="h-3.5 w-3.5 text-[#00A4B4]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-3.5 py-1 text-xs font-bold text-[#111827] dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-slate-200">
+                  <Globe className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
                   Mendukung SDG 8 (Pekerjaan Layak) & SDG 10 (Pengurangan Kesenjangan)
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E0F9FB] px-3.5 py-1 text-xs font-bold text-[#023D87] dark:border-slate-700 dark:bg-[#071336] dark:text-slate-300">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#0099A8]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] border border-[#BFDBFE] px-3.5 py-1 text-xs font-bold text-[#1E3A8A] dark:border-[#1E3A8A] dark:bg-[#172554] dark:text-[#93C5FD]">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
                   Standar Aksesibilitas WCAG 2.1
                 </span>
               </div>
 
               <WordReveal
                 as="h2"
-                className="text-2xl sm:text-3xl font-extrabold text-[#023D87] tracking-tight dark:text-white"
+                className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight dark:text-white"
                 segments={[{ text: 'Temukan Peluang yang Sesuai dengan Kebutuhan Anda' }]}
               />
-              <p className="mx-auto mt-2 max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              <p className="mx-auto mt-2 max-w-2xl text-sm sm:text-base text-[#4B5563] dark:text-slate-400">
                 Cari lowongan dengan akomodasi tempat kerja spesifik untuk mendukung produktivitas maksimal Anda.
               </p>
 
               {/* Quick Search Bar */}
               <form
                 onSubmit={handleSearch}
-                className="mx-auto mt-8 flex max-w-2xl flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-md sm:flex-row sm:items-center dark:border-slate-700 dark:bg-[#071336]"
+                className="mx-auto mt-8 flex max-w-2xl flex-col gap-2 rounded-2xl border border-[#D1D5DB] bg-white p-2.5 shadow-md sm:flex-row sm:items-center dark:border-[#2B3750] dark:bg-[#131B2E]"
               >
                 <div className="relative flex-1">
                   <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
@@ -328,36 +345,36 @@ export default function Welcome({
                 </div>
                 <Button
                   type="submit"
-                  className="bg-[#00BFD1] hover:bg-[#10CFE0] text-[#023D87] font-extrabold px-6 min-h-[44px] rounded-xl cursor-pointer"
+                  className="bg-brand-cta text-white font-extrabold px-6 min-h-[44px] rounded-xl cursor-pointer shadow-xs"
                 >
                   Cari Lowongan
                 </Button>
               </form>
 
               {/* Quick Navigation Pills */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[#4B5563] dark:text-slate-400">
                 <span className="font-medium">Pencarian Cepat:</span>
                 <Link
                   href="/jobs?work_model=remote"
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-[#023D87] hover:border-[#00BFD1] hover:bg-[#E0F9FB]/60 transition dark:border-slate-700 dark:bg-[#071336] dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                  className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1 font-semibold text-[#111827] hover:border-[#2563EB] hover:bg-[#EEF2FF] hover:text-[#1D4ED8] transition dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-slate-200 dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA]"
                 >
                   Kerja Remote
                 </Link>
                 <Link
                   href="/jobs?accessibility=screen_reader_software"
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-[#023D87] hover:border-[#00BFD1] hover:bg-[#E0F9FB]/60 transition dark:border-slate-700 dark:bg-[#071336] dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                  className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1 font-semibold text-[#111827] hover:border-[#2563EB] hover:bg-[#EEF2FF] hover:text-[#1D4ED8] transition dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-slate-200 dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA]"
                 >
                   Ramah Netra
                 </Link>
                 <Link
                   href="/jobs?accessibility=ramp_access"
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-[#023D87] hover:border-[#00BFD1] hover:bg-[#E0F9FB]/60 transition dark:border-slate-700 dark:bg-[#071336] dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                  className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1 font-semibold text-[#111827] hover:border-[#2563EB] hover:bg-[#EEF2FF] hover:text-[#1D4ED8] transition dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-slate-200 dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA]"
                 >
                   Akses Kursi Roda
                 </Link>
                 <Link
                   href="/jobs?accessibility=written_communication"
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-[#023D87] hover:border-[#00BFD1] hover:bg-[#E0F9FB]/60 transition dark:border-slate-700 dark:bg-[#071336] dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                  className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1 font-semibold text-[#111827] hover:border-[#2563EB] hover:bg-[#EEF2FF] hover:text-[#1D4ED8] transition dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-slate-200 dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA]"
                 >
                   Komunikasi Tertulis
                 </Link>
@@ -369,7 +386,7 @@ export default function Welcome({
           <section
             ref={showcaseRef}
             data-banner-root={isLightOverlayShowcase ? 'true' : undefined}
-            className="relative overflow-hidden border-t border-[#E5EDF6] bg-[#F4F8FC] py-16 sm:py-22 dark:border-slate-800 dark:bg-[#020B3C]"
+            className="relative overflow-hidden border-t border-[#D1D5DB] bg-[#F4F5F7] py-16 sm:py-22 dark:border-[#2B3750] dark:bg-[#0A0F1A]"
           >
             {/* Lapisan Foto Parallax / Gradien Latar Menyatu */}
             {hasShowcasePhoto && showcaseBanner?.image_url ? (
@@ -395,8 +412,8 @@ export default function Welcome({
                 <div
                   className={`pointer-events-none absolute inset-0 z-0 ${
                     isLightOverlayShowcase
-                      ? 'bg-gradient-to-b from-[#023D87]/88 via-[#023D87]/80 to-[#023D87]/92 dark:from-[#020B3C]/90 dark:via-[#020B3C]/85 dark:to-[#020B3C]/94'
-                      : 'bg-gradient-to-b from-[#F4F8FC]/88 via-[#F4F8FC]/78 to-[#F4F8FC]/90 dark:from-[#020B3C]/90 dark:via-[#020B3C]/85 dark:to-[#020B3C]/94'
+                      ? 'bg-gradient-to-b from-[#0F172A]/72 from-0% via-[#172554]/28 via-35% to-[#0F172A]/38 to-95% dark:from-[#05080F]/76 dark:via-[#0A0F1A]/36 dark:to-[#05080F]/46'
+                      : 'bg-gradient-to-b from-[#F4F5F7]/70 from-0% via-[#F4F5F7]/20 via-35% to-[#F4F5F7]/28 to-95% dark:from-[#0A0F1A]/75 dark:via-[#0A0F1A]/32 dark:to-[#0A0F1A]/42'
                   }`}
                 />
               </>
@@ -405,8 +422,8 @@ export default function Welcome({
                 style={{ y: showcaseOrbY }}
                 className="pointer-events-none absolute inset-0 z-0 will-change-transform"
               >
-                <div className="absolute -top-20 left-1/4 h-[520px] w-[520px] rounded-full bg-gradient-to-br from-[#00BFD1]/14 via-[#023D87]/8 to-transparent blur-3xl dark:from-[#00BFD1]/15" />
-                <div className="absolute bottom-0 right-10 h-[440px] w-[440px] rounded-full bg-gradient-to-tr from-[#023D87]/10 via-[#00BFD1]/10 to-transparent blur-3xl dark:from-blue-900/25" />
+                <div className="absolute -top-20 left-1/4 h-[520px] w-[520px] rounded-full bg-gradient-to-br from-[#2563EB]/10 via-[#1E40AF]/6 to-transparent blur-3xl dark:from-[#2563EB]/18" />
+                <div className="absolute bottom-0 right-10 h-[440px] w-[440px] rounded-full bg-gradient-to-tr from-[#1D4ED8]/10 via-[#60A5FA]/8 to-transparent blur-3xl dark:from-blue-900/20" />
               </motion.div>
             )}
 
@@ -416,8 +433,8 @@ export default function Welcome({
                 <div className="flex flex-col justify-between gap-4 mb-10 sm:flex-row sm:items-end">
                   <div>
                     <span
-                      className={`text-xs font-bold ${
-                        isLightOverlayShowcase ? 'text-[#00BFD1]' : 'text-[#008C9B] dark:text-[#00BFD1]'
+                      className={`text-xs font-extrabold uppercase tracking-wider ${
+                        isLightOverlayShowcase ? 'text-[#93C5FD]' : 'text-[#1D4ED8] dark:text-[#60A5FA]'
                       }`}
                     >
                       Jelajahi berdasarkan kebutuhan
@@ -425,7 +442,7 @@ export default function Welcome({
                     <WordReveal
                       as="h2"
                       className={`mt-1 text-2xl font-black sm:text-3xl ${
-                        isLightOverlayShowcase ? 'text-white' : 'text-[#023D87] dark:text-white'
+                        isLightOverlayShowcase ? 'text-white' : 'text-[#111827] dark:text-white'
                       }`}
                       segments={[{ text: 'Kategori Akomodasi Tempat Kerja' }]}
                     />
@@ -434,12 +451,12 @@ export default function Welcome({
                     href="/jobs"
                     className={`inline-flex items-center gap-1.5 text-sm font-bold hover:underline min-h-[44px] ${
                       isLightOverlayShowcase
-                        ? 'text-white hover:text-[#00BFD1]'
-                        : 'text-[#023D87] hover:text-[#008C9B] dark:text-[#38BDF8]'
+                        ? 'text-white hover:text-[#93C5FD]'
+                        : 'text-[#1D4ED8] hover:text-[#1E40AF] dark:text-[#60A5FA]'
                     }`}
                   >
                     <span>Lihat Seluruh Lowongan</span>
-                    <ChevronRight className="h-4 w-4 text-[#00BFD1]" />
+                    <ChevronRight className="h-4 w-4" />
                   </Link>
                 </div>
 
@@ -450,21 +467,21 @@ export default function Welcome({
                         data-tts-card="category"
                         data-tts-text={`Kategori ${cat.label}: Tersedia ${cat.count} lowongan. ${cat.description}`}
                         href={`/jobs?accessibility=${cat.key}`}
-                        className="group flex h-full flex-col justify-between rounded-2xl border border-[#DCE7F4] bg-white p-6 shadow-[0_12px_32px_-10px_rgba(2,61,135,0.12)] transition hover:border-[#00BFD1] hover:shadow-lg dark:border-slate-800 dark:bg-[#071336] dark:hover:border-[#38BDF8]"
+                        className="group flex h-full flex-col justify-between rounded-2xl border border-[#D1D5DB] bg-white p-6 shadow-xs transition hover:border-[#2563EB] hover:shadow-lg dark:border-[#2B3750] dark:bg-[#131B2E] dark:hover:border-[#60A5FA]"
                       >
                         <div>
-                          <span className="rounded-full bg-[#E0F9FB] px-2.5 py-1 text-[11px] font-bold text-[#023D87] inline-block mb-3.5 dark:bg-blue-950/80 dark:text-blue-300">
+                          <span className="rounded-full bg-[#EEF2FF] px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8] inline-block mb-3.5 dark:bg-[#172554] dark:text-[#93C5FD]">
                             {cat.count}
                           </span>
-                          <h3 className="text-base font-bold text-[#023D87] group-hover:text-[#008C9B] transition dark:text-white dark:group-hover:text-[#38BDF8]">
+                          <h3 className="text-base font-bold text-[#111827] group-hover:text-[#1D4ED8] transition dark:text-white dark:group-hover:text-[#60A5FA]">
                             {cat.label}
                           </h3>
-                          <p className="mt-2 text-xs text-slate-600 leading-relaxed dark:text-slate-300">
+                          <p className="mt-2 text-xs text-[#4B5563] leading-relaxed dark:text-slate-300">
                             {cat.description}
                           </p>
                         </div>
-                        <span className="mt-5 text-xs font-bold text-[#023D87] flex items-center gap-1 group-hover:text-[#008C9B] group-hover:translate-x-1 transition-all dark:text-[#38BDF8]">
-                          Buka Lowongan <ArrowRight className="h-3.5 w-3.5 text-[#00BFD1]" />
+                        <span className="mt-5 text-xs font-bold text-[#111827] flex items-center gap-1 group-hover:text-[#1D4ED8] group-hover:translate-x-1 transition-all dark:text-[#60A5FA]">
+                          Buka Lowongan <ArrowRight className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
                         </span>
                       </Link>
                     </MotionCard>
@@ -476,42 +493,42 @@ export default function Welcome({
               <div className="mt-16 sm:mt-20">
                 <MotionCard
                   hoverLift={false}
-                  className="rounded-3xl border border-[#DCE7F4] bg-white p-8 sm:p-12 shadow-[0_20px_50px_-15px_rgba(2,61,135,0.16)] dark:border-slate-800 dark:bg-[#071336]"
+                  className="rounded-3xl border border-[#D1D5DB] bg-white p-8 sm:p-12 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.10)] dark:border-[#2B3750] dark:bg-[#131B2E]"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <div className="lg:col-span-7">
-                      <div className="inline-flex items-center gap-2 rounded-full bg-[#E0F9FB] px-3.5 py-1.5 text-xs font-bold text-[#023D87] mb-4 dark:bg-blue-950/80 dark:text-blue-300">
-                        <Bot className="h-3.5 w-3.5 text-[#00A4B4]" />
+                      <div className="inline-flex items-center gap-2 rounded-full bg-[#EEF2FF] px-3.5 py-1.5 text-xs font-bold text-[#1E3A8A] mb-4 dark:bg-[#172554] dark:text-[#93C5FD]">
+                        <Bot className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
                         <span>Bertenaga Google Gemini AI</span>
                       </div>
                       <WordReveal
                         as="h2"
-                        className="text-2xl sm:text-3xl font-black text-[#023D87] tracking-tight dark:text-white"
+                        className="text-2xl sm:text-3xl font-black text-[#111827] tracking-tight dark:text-white"
                         segments={[{ text: 'AI Career Assistant: Panduan Karier Inklusif Anda' }]}
                       />
-                      <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed dark:text-slate-300">
+                      <p className="mt-3 text-sm sm:text-base text-[#4B5563] leading-relaxed dark:text-slate-300">
                         Bandingkan keahlian dan kebutuhan akomodasi Anda dengan syarat lowongan, petakan keterampilan yang perlu dipelajari, dan periksa kesiapan CV ATS sebelum melamar.
                       </p>
 
                       <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="rounded-xl border border-slate-200/80 bg-[#F4F8FC] p-4 dark:border-slate-700 dark:bg-[#09184D]">
-                          <div className="font-bold text-[#023D87] text-sm dark:text-white">Job Matching</div>
-                          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Skor kompetensi dan akomodasi kerja.</p>
+                        <div className="rounded-xl border border-[#D1D5DB] bg-[#F4F5F7] p-4 dark:border-[#2B3750] dark:bg-[#0D1424]">
+                          <div className="font-bold text-[#111827] text-sm dark:text-white">Job Matching</div>
+                          <p className="text-xs text-[#4B5563] mt-1 dark:text-slate-400">Skor kompetensi dan akomodasi kerja.</p>
                         </div>
-                        <div className="rounded-xl border border-slate-200/80 bg-[#F4F8FC] p-4 dark:border-slate-700 dark:bg-[#09184D]">
-                          <div className="font-bold text-[#023D87] text-sm dark:text-white">Skill Gap Analysis</div>
-                          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Rekomendasi belajar terarah.</p>
+                        <div className="rounded-xl border border-[#D1D5DB] bg-[#F4F5F7] p-4 dark:border-[#2B3750] dark:bg-[#0D1424]">
+                          <div className="font-bold text-[#111827] text-sm dark:text-white">Skill Gap Analysis</div>
+                          <p className="text-xs text-[#4B5563] mt-1 dark:text-slate-400">Rekomendasi belajar terarah.</p>
                         </div>
-                        <div className="rounded-xl border border-slate-200/80 bg-[#F4F8FC] p-4 dark:border-slate-700 dark:bg-[#09184D]">
-                          <div className="font-bold text-[#023D87] text-sm dark:text-white">CV ATS Review</div>
-                          <p className="text-xs text-slate-500 mt-1 dark:text-slate-400">Audit keyword & keramahan ATS.</p>
+                        <div className="rounded-xl border border-[#D1D5DB] bg-[#F4F5F7] p-4 dark:border-[#2B3750] dark:bg-[#0D1424]">
+                          <div className="font-bold text-[#111827] text-sm dark:text-white">CV ATS Review</div>
+                          <p className="text-xs text-[#4B5563] mt-1 dark:text-slate-400">Audit keyword & keramahan ATS.</p>
                         </div>
                       </div>
 
                       <div className="mt-8">
                         <Link
                           href="/app/ai-assistant"
-                          className="inline-flex items-center gap-2 rounded-xl bg-[#00BFD1] px-6 py-3 text-sm font-extrabold text-[#023D87] shadow hover:bg-[#10CFE0] transition min-h-[44px]"
+                          className="inline-flex items-center gap-2 rounded-xl bg-brand-cta px-6 py-3 text-sm font-extrabold text-white shadow transition min-h-[44px]"
                         >
                           <Bot className="h-4 w-4" />
                           <span>Coba AI Career Assistant</span>
@@ -520,21 +537,21 @@ export default function Welcome({
                     </div>
 
                     <div className="lg:col-span-5 flex justify-center">
-                      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-[#F4F8FC] p-6 shadow-sm dark:border-slate-700 dark:bg-[#09184D]">
-                        <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800">
+                      <div className="w-full max-w-sm rounded-2xl border border-[#D1D5DB] bg-[#F4F5F7] p-6 shadow-sm dark:border-[#2B3750] dark:bg-[#0D1424]">
+                        <div className="flex items-center justify-between pb-4 border-b border-[#D1D5DB] dark:border-[#2B3750]">
                           <div className="flex items-center gap-2.5">
-                            <div className="size-8 rounded-lg bg-[#023D87] flex items-center justify-center text-[#00BFD1] dark:bg-blue-900/60 dark:text-blue-300">
+                            <div className="size-8 rounded-lg bg-[#0F172A] flex items-center justify-center text-[#93C5FD] dark:bg-[#172554]">
                               <ShieldCheck className="size-4" />
                             </div>
-                            <span className="font-bold text-xs text-[#023D87] dark:text-white">Skor Kecocokan AI</span>
+                            <span className="font-bold text-xs text-[#111827] dark:text-white">Skor Kecocokan AI</span>
                           </div>
-                          <span className="text-xs font-black text-[#023D87] bg-[#00BFD1]/25 px-2.5 py-0.5 rounded-full dark:bg-blue-900/60 dark:text-blue-300">92% Cocok</span>
+                          <span className="text-xs font-black text-[#1D4ED8] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full dark:bg-[#172554] dark:text-[#93C5FD]">92% Cocok</span>
                         </div>
                         <div className="mt-4 space-y-3 text-xs">
                           <div>
-                            <div className="flex justify-between text-slate-600 mb-1 dark:text-slate-300">
+                            <div className="flex justify-between text-[#4B5563] mb-1 dark:text-slate-300">
                               <span>Kecocokan Kompetensi</span>
-                              <span className="font-bold text-[#023D87] dark:text-white">95%</span>
+                              <span className="font-bold text-[#111827] dark:text-white">95%</span>
                             </div>
                             <div className="h-2 w-full bg-white rounded-full overflow-hidden dark:bg-slate-800">
                               <motion.div
@@ -542,14 +559,14 @@ export default function Welcome({
                                 whileInView={{ width: '95%' }}
                                 viewport={{ once: true, amount: 0.4 }}
                                 transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                                className="h-full bg-[#023D87] rounded-full"
+                                className="h-full bg-gradient-to-r from-[#0F172A] to-[#1D4ED8] rounded-full dark:from-[#2563EB] dark:to-[#60A5FA]"
                               />
                             </div>
                           </div>
                           <div>
-                            <div className="flex justify-between text-slate-600 mb-1 dark:text-slate-300">
+                            <div className="flex justify-between text-[#4B5563] mb-1 dark:text-slate-300">
                               <span>Kesesuaian Akomodasi</span>
-                              <span className="font-bold text-[#023D87] dark:text-white">90%</span>
+                              <span className="font-bold text-[#111827] dark:text-white">90%</span>
                             </div>
                             <div className="h-2 w-full bg-white rounded-full overflow-hidden dark:bg-slate-800">
                               <motion.div
@@ -557,7 +574,7 @@ export default function Welcome({
                                 whileInView={{ width: '90%' }}
                                 viewport={{ once: true, amount: 0.4 }}
                                 transition={{ duration: 0.95, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                                className="h-full bg-[#00BFD1] rounded-full"
+                                className="h-full bg-gradient-to-r from-[#1D4ED8] to-[#60A5FA] rounded-full"
                               />
                             </div>
                           </div>
@@ -573,28 +590,29 @@ export default function Welcome({
           {/* Testimonials Carousel Section */}
           <TestimonialsCarousel />
 
-          {/* Join CTA Section (30% Navy Blue #023D87 + 10% Turquoise #00BFD1) */}
-          <section className="bg-[#023D87] py-16 sm:py-20 text-white dark:bg-[#030919]">
+          {/* Join CTA Section (Deep Slate-Sapphire Gradient) */}
+          <section data-banner-root="true" className="bg-brand-hero py-16 sm:py-20 text-white">
             <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
               <WordReveal
                 as="h2"
                 className="text-3xl font-black sm:text-4xl tracking-tight text-white"
                 segments={[{ text: 'Mulai Melamar atau Rekrut Talenta Hari Ini' }]}
               />
-              <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-blue-100 leading-relaxed">
+              <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-200 leading-relaxed">
                 Pencari kerja umum, talenta disabilitas, maupun perusahaan dapat membuat akun dan langsung menggunakan seluruh fitur Prosera.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                 <Link
                   href="/register"
-                  className="rounded-xl bg-[#00BFD1] px-7 py-3.5 text-sm font-extrabold text-[#023D87] shadow-md hover:bg-[#10CFE0] transition min-h-[44px] flex items-center"
+                  data-keep-light="true"
+                  className="rounded-xl bg-white px-7 py-3.5 text-sm font-extrabold text-[#111827] shadow-md hover:bg-slate-100 transition min-h-[44px] flex items-center"
                 >
                   Daftar sebagai Pencari Kerja
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-xl border border-white/30 bg-white/10 px-7 py-3.5 text-sm font-bold text-white hover:bg-white/20 transition min-h-[44px] flex items-center"
+                  className="rounded-xl border border-white/35 bg-white/10 px-7 py-3.5 text-sm font-bold text-white hover:bg-white/20 transition min-h-[44px] flex items-center"
                 >
                   Daftar sebagai Mitra Perusahaan
                 </Link>
@@ -603,31 +621,31 @@ export default function Welcome({
           </section>
         </main>
 
-        {/* Footer (30% Navy Blue #023D87 + 10% Turquoise #00BFD1 accents) */}
-        <footer className="border-t border-white/15 bg-[#023D87] py-10 text-xs text-blue-100 dark:border-slate-800/80 dark:bg-[#01061E]">
+        {/* Footer (Deep Obsidian Slate Gradient) */}
+        <footer className="border-t border-white/10 bg-brand-footer py-10 text-xs text-slate-300">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
             <div className="flex items-center gap-2">
               <span className="font-black text-white text-sm">Prosera</span>
-              <span className="text-[#00BFD1]">•</span>
-              <span className="font-medium text-blue-100">Profesi Setara, Portal Karier Inklusif</span>
+              <span className="text-[#60A5FA]">•</span>
+              <span className="font-medium text-slate-200">Profesi Setara, Portal Karier Inklusif</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-6 font-semibold">
-              <Link href="/jobs" className="hover:text-[#00BFD1] transition">
+              <Link href="/jobs" className="hover:text-[#93C5FD] transition">
                 Katalog Lowongan
               </Link>
-              <Link href="/app/ai-assistant" className="hover:text-[#00BFD1] transition">
+              <Link href="/app/ai-assistant" className="hover:text-[#93C5FD] transition">
                 AI Career Assistant
               </Link>
-              <Link href="/login" className="hover:text-[#00BFD1] transition">
+              <Link href="/login" className="hover:text-[#93C5FD] transition">
                 Masuk
               </Link>
-              <Link href="/register" className="hover:text-[#00BFD1] transition">
+              <Link href="/register" className="hover:text-[#93C5FD] transition">
                 Daftar
               </Link>
             </div>
 
-            <p className="text-blue-200/80">© 2026 Prosera. Pemrograman Web Enterprise.</p>
+            <p className="text-slate-400">© 2026 Prosera. Pemrograman Web Enterprise.</p>
           </div>
         </footer>
 

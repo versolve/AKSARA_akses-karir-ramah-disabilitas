@@ -1,3 +1,4 @@
+import { DisabilityFriendlyBadge, WorkModelBadge } from '@/components/vacancies/VacancyBadges';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -104,6 +105,8 @@ interface Props {
   filters: {
     status?: string;
     search?: string;
+    work_model?: string;
+    disability?: string;
   };
   counts?: {
     total: number;
@@ -240,6 +243,8 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
   const { flash } = usePage().props as { flash?: { status?: string; error?: string } };
   const [status, setStatus] = useState(filters.status ?? '');
   const [search, setSearch] = useState(filters.search ?? '');
+  const [workModel, setWorkModel] = useState(filters.work_model ?? '');
+  const [disability, setDisability] = useState(filters.disability ?? '');
   const [selectedVacancy, setSelectedVacancy] = useState<VacancyItem | null>(null);
   const [drawerTab, setDrawerTab] = useState<'details' | 'company'>('details');
   const [reactivatingVacancy, setReactivatingVacancy] = useState<VacancyItem | null>(null);
@@ -250,10 +255,19 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
 
   const todayString = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-  const applyFilters = (nextStatus = status): void => {
+  const applyFilters = (
+    nextStatus = status,
+    nextWorkModel = workModel,
+    nextDisability = disability,
+  ): void => {
     router.get(
       '/admin/vacancies',
-      { status: nextStatus || undefined, search: search || undefined },
+      {
+        status: nextStatus || undefined,
+        search: search || undefined,
+        work_model: nextWorkModel || undefined,
+        disability: nextDisability || undefined,
+      },
       { preserveState: true, preserveScroll: true }
     );
   };
@@ -437,7 +451,7 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
                 value={status}
                 onChange={(event) => {
                   setStatus(event.target.value);
-                  applyFilters(event.target.value);
+                  applyFilters(event.target.value, workModel, disability);
                 }}
                 className="min-h-11 rounded-xl border border-slate-200 dark:border-[#1E2B4D] bg-white dark:bg-[#050E2E] px-3 text-sm text-slate-600 dark:text-slate-200 cursor-pointer"
                 aria-label="Filter status"
@@ -446,6 +460,33 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
                 <option value="active">Aktif</option>
                 <option value="closed">Ditutup</option>
                 <option value="draft">Draft</option>
+              </select>
+              <select
+                value={workModel}
+                onChange={(event) => {
+                  setWorkModel(event.target.value);
+                  applyFilters(status, event.target.value, disability);
+                }}
+                className="min-h-11 rounded-xl border border-slate-200 dark:border-[#1E2B4D] bg-white dark:bg-[#050E2E] px-3 text-sm text-slate-600 dark:text-slate-200 cursor-pointer"
+                aria-label="Filter model kerja"
+              >
+                <option value="">Semua model kerja</option>
+                <option value="remote">Remote</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="onsite">Onsite</option>
+              </select>
+              <select
+                value={disability}
+                onChange={(event) => {
+                  setDisability(event.target.value);
+                  applyFilters(status, workModel, event.target.value);
+                }}
+                className="min-h-11 rounded-xl border border-slate-200 dark:border-[#1E2B4D] bg-white dark:bg-[#050E2E] px-3 text-sm text-slate-600 dark:text-slate-200 cursor-pointer"
+                aria-label="Filter aksesibilitas disabilitas"
+              >
+                <option value="">Semua aksesibilitas</option>
+                <option value="inclusive">Ramah Disabilitas</option>
+                <option value="non_disability">Non-Disabilitas</option>
               </select>
               <Button
                 onClick={() => applyFilters()}
@@ -484,11 +525,15 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
                       >
                         {/* Judul Lowongan */}
                         <td className="px-5 py-4">
-                          <div className="text-left">
+                          <div className="text-left space-y-1.5">
                             <span className="block font-bold text-slate-800 dark:text-white group-hover:text-[#1769E0] dark:group-hover:text-[#38BDF8] transition">
                               {vacancy.title}
                             </span>
-                            <span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <DisabilityFriendlyBadge isForDisability={vacancy.is_for_disability} />
+                              <WorkModelBadge workModel={vacancy.work_model} />
+                            </div>
+                            <span className="block text-xs text-slate-500 dark:text-slate-400">
                               {new Date(vacancy.created_at).toLocaleDateString('id-ID', {
                                 day: 'numeric',
                                 month: 'short',
@@ -536,7 +581,10 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
 
                         {/* Lokasi & Model */}
                         <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
-                          <span className="font-semibold capitalize text-slate-800 dark:text-white">{vacancy.work_model}</span> &bull; {vacancy.location}
+                          <div className="space-y-1">
+                            <WorkModelBadge workModel={vacancy.work_model} />
+                            <span className="block text-xs text-slate-600 dark:text-slate-300">{vacancy.location}</span>
+                          </div>
                         </td>
 
                         {/* Pelamar */}
@@ -702,11 +750,15 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {selectedVacancy.company_profile?.company_name} &bull; {selectedVacancy.location}
                 </p>
-                <div className="mt-1.5 flex items-center gap-2">
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   {statusBadge(selectedVacancy.status)}
-                  <span className="text-[11px] font-semibold text-slate-400 capitalize">
-                    {selectedVacancy.work_model} {selectedVacancy.job_type ? `• ${selectedVacancy.job_type}` : ''}
-                  </span>
+                  <DisabilityFriendlyBadge isForDisability={selectedVacancy.is_for_disability} />
+                  <WorkModelBadge workModel={selectedVacancy.work_model} />
+                  {selectedVacancy.job_type && (
+                    <span className="text-[11px] font-semibold text-slate-400 capitalize">
+                      {selectedVacancy.job_type}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

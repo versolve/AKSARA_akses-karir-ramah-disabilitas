@@ -36,7 +36,7 @@ export function useNavigationLoading({
 
         const removeStart = router.on('start', (event) => {
             const visit = event.detail.visit;
-            if (!visit || visit.method !== 'get' || visit.prefetch) {
+            if (!visit || visit.method !== 'get' || visit.prefetch || visit.showProgress === false) {
                 return;
             }
 

@@ -473,8 +473,8 @@ export default function AdminMessagesIndex({
                       const isSelected = activeConversation?.user?.id === conv.user.id;
                       const roleBadgeBg =
                         conv.user.role === 'pelamar'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-[#E0F9FB] text-[#023D87]';
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          : 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-950/60 dark:text-blue-300';
 
                       return (
                         <div
@@ -482,8 +482,8 @@ export default function AdminMessagesIndex({
                           onClick={() => handleSelectConversation(conv)}
                           className={`flex cursor-pointer items-start gap-3 rounded-xl p-3 transition ${
                             isSelected
-                              ? 'bg-blue-50/70 border border-blue-200 shadow-xs'
-                              : 'hover:bg-slate-50'
+                              ? 'bg-blue-50/70 border border-blue-200 shadow-xs dark:bg-blue-950/50 dark:border-blue-700/60'
+                              : 'hover:bg-slate-50 dark:hover:bg-white/5'
                           }`}
                         >
                           {/* Avatar */}
@@ -504,10 +504,10 @@ export default function AdminMessagesIndex({
                           {/* Info */}
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between">
-                              <p className="truncate text-xs font-bold text-[#102B4B]">
+                              <p className="truncate text-xs font-bold text-[#102B4B] dark:text-slate-100">
                                 {conv.user.name}
                               </p>
-                              <span className="text-[10px] text-slate-400 shrink-0">
+                              <span className="text-[10px] text-slate-400 dark:text-slate-400 shrink-0">
                                 {conv.last_message_time_ago}
                               </span>
                             </div>
@@ -516,7 +516,7 @@ export default function AdminMessagesIndex({
                               <span className={`rounded-sm px-1.5 py-0.2 text-[9px] font-bold ${roleBadgeBg}`}>
                                 {conv.user.role === 'pelamar' ? 'Pelamar' : 'Perusahaan'}
                               </span>
-                              <p className="truncate text-[11px] text-slate-500 leading-snug">
+                              <p className="truncate text-[11px] text-slate-500 dark:text-slate-300 leading-snug">
                                 {conv.last_message || 'Belum ada pesan'}
                               </p>
                             </div>

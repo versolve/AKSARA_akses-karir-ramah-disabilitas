@@ -278,11 +278,11 @@ export function BannerBackgroundModal({
         style={{ maxWidth: '700px', width: '95vw' }}
       >
         <DialogHeader className="pb-3 border-b border-slate-100">
-          <DialogTitle className="text-lg font-bold text-[#023D87] flex items-center gap-2">
+          <DialogTitle className="text-lg font-bold text-[#111827] flex items-center gap-2">
             {isWelcomeSection ? (
-              <Globe className="w-5 h-5 text-[#00BFD1]" />
+              <Globe className="w-5 h-5 text-[#1D4ED8]" />
             ) : (
-              <LogIn className="w-5 h-5 text-[#00BFD1]" />
+              <LogIn className="w-5 h-5 text-[#1D4ED8]" />
             )}
             <span>
               {isWelcomeHero
@@ -309,9 +309,9 @@ export function BannerBackgroundModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           {/* Upload Foto atau URL */}
-          <div className="p-4 rounded-xl bg-[#F4F8FC] border border-slate-200 space-y-3">
+          <div className="p-4 rounded-xl bg-[#F4F5F7] border border-slate-200 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <Label className="text-xs font-bold text-[#023D87]">
+              <Label className="text-xs font-bold text-[#111827]">
                 Sumber Foto / Gambar Latar <span className="text-rose-500">*</span>
               </Label>
               <div className="flex items-center gap-2 text-xs">
@@ -320,7 +320,7 @@ export function BannerBackgroundModal({
                   onClick={() => setUploadMode('file')}
                   className={`px-3 py-1 rounded-lg font-bold text-[11px] transition ${
                     uploadMode === 'file'
-                      ? 'bg-[#023D87] text-white'
+                      ? 'bg-[#0F172A] text-white'
                       : 'bg-white text-slate-600 border border-slate-200'
                   }`}
                 >
@@ -331,7 +331,7 @@ export function BannerBackgroundModal({
                   onClick={() => setUploadMode('url')}
                   className={`px-3 py-1 rounded-lg font-bold text-[11px] transition ${
                     uploadMode === 'url'
-                      ? 'bg-[#023D87] text-white'
+                      ? 'bg-[#0F172A] text-white'
                       : 'bg-white text-slate-600 border border-slate-200'
                   }`}
                 >
@@ -343,10 +343,10 @@ export function BannerBackgroundModal({
             {uploadMode === 'file' ? (
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-slate-300 hover:border-[#00BFD1] bg-white rounded-xl p-5 text-center cursor-pointer transition"
+                className="border-2 border-dashed border-slate-300 hover:border-[#2563EB] bg-white rounded-xl p-5 text-center cursor-pointer transition"
               >
-                <Upload className="w-6 h-6 text-[#00BFD1] mx-auto mb-1.5" />
-                <p className="text-xs font-bold text-[#023D87]">
+                <Upload className="w-6 h-6 text-[#1D4ED8] mx-auto mb-1.5" />
+                <p className="text-xs font-bold text-[#111827]">
                   Klik untuk memilih foto atau gambar latar
                 </p>
                 <p className="text-[11px] text-slate-400 mt-0.5">
@@ -378,8 +378,8 @@ export function BannerBackgroundModal({
               <div className="space-y-3 pt-2">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                   <div className="flex items-center gap-1.5">
-                    <Crosshair className="w-4 h-4 text-[#023D87]" />
-                    <span className="text-xs font-bold text-[#023D87]">
+                    <Crosshair className="w-4 h-4 text-[#1D4ED8]" />
+                    <span className="text-xs font-bold text-[#111827]">
                       Pratinjau & Atur Posisi Fokus Foto
                     </span>
                   </div>
@@ -389,7 +389,7 @@ export function BannerBackgroundModal({
                       onClick={() => setShowOverlaySim((prev) => !prev)}
                       className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition ${
                         showOverlaySim
-                          ? 'bg-[#023D87] text-white border-[#023D87]'
+                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
                           : 'bg-white text-slate-600 border-slate-200'
                       }`}
                     >
@@ -401,7 +401,7 @@ export function BannerBackgroundModal({
                         setImagePosition('50% 50%');
                         setImageScale(100);
                       }}
-                      className="text-[10px] font-bold text-slate-500 hover:text-[#023D87] flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-white transition"
+                      className="text-[10px] font-bold text-slate-500 hover:text-[#111827] flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-white transition"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Reset</span>
@@ -420,7 +420,7 @@ export function BannerBackgroundModal({
                   }}
                   onMouseUp={() => setIsDraggingPosition(false)}
                   onMouseLeave={() => setIsDraggingPosition(false)}
-                  className="relative w-full h-48 sm:h-56 rounded-2xl overflow-hidden border-2 border-[#023D87]/25 bg-slate-950 select-none cursor-crosshair shadow-inner"
+                  className="relative w-full h-48 sm:h-56 rounded-2xl overflow-hidden border-2 border-[#1D4ED8]/25 bg-slate-950 select-none cursor-crosshair shadow-inner"
                 >
                   <img
                     src={previewImage}
@@ -439,7 +439,7 @@ export function BannerBackgroundModal({
                     className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30"
                   >
                     <div className="relative flex items-center justify-center">
-                      <div className="w-7 h-7 rounded-full border-2 border-white bg-[#00BFD1]/40 shadow-md" />
+                      <div className="w-7 h-7 rounded-full border-2 border-white bg-[#2563EB]/45 shadow-md" />
                       <div className="absolute w-2 h-2 rounded-full bg-white" />
                     </div>
                   </div>
@@ -449,8 +449,8 @@ export function BannerBackgroundModal({
                     <div
                       className={`absolute inset-0 p-5 flex flex-col justify-center pointer-events-none z-10 ${
                         textColor === 'light'
-                          ? 'bg-gradient-to-r from-[#023D87]/90 via-[#023D87]/75 to-transparent text-white'
-                          : 'bg-gradient-to-r from-[#F4F8FC]/95 via-[#F4F8FC]/82 to-transparent text-[#023D87]'
+                          ? 'bg-gradient-to-r from-[#0F172A]/92 via-[#172554]/80 to-transparent text-white'
+                          : 'bg-gradient-to-r from-[#F4F5F7]/95 via-[#F4F5F7]/85 to-transparent text-[#111827]'
                       }`}
                     >
                       <span className="text-[9px] font-bold uppercase tracking-wider opacity-80">
@@ -459,7 +459,7 @@ export function BannerBackgroundModal({
                       <h4 className="text-sm sm:text-base font-black leading-tight mt-0.5 max-w-xs">
                         Kesempatan Kerja Setara untuk Semua Talenta
                       </h4>
-                      <span className="mt-2 inline-flex w-fit rounded-lg bg-[#00BFD1] px-2.5 py-1 text-[10px] font-bold text-white">
+                      <span className="mt-2 inline-flex w-fit rounded-lg bg-[#1D4ED8] px-2.5 py-1 text-[10px] font-bold text-white">
                         Cari Lowongan
                       </span>
                     </div>
@@ -469,31 +469,31 @@ export function BannerBackgroundModal({
                     <div
                       className={`absolute inset-0 p-4 flex flex-col justify-between pointer-events-none z-10 ${
                         textColor === 'light'
-                          ? 'bg-gradient-to-b from-[#023D87]/86 via-[#023D87]/78 to-[#023D87]/90 text-white'
-                          : 'bg-gradient-to-b from-[#F4F8FC]/88 via-[#F4F8FC]/78 to-[#F4F8FC]/90 text-[#023D87]'
+                          ? 'bg-gradient-to-b from-[#0F172A]/88 via-[#172554]/78 to-[#0F172A]/92 text-white'
+                          : 'bg-gradient-to-b from-[#F4F5F7]/90 via-[#F4F5F7]/82 to-[#F4F5F7]/92 text-[#111827]'
                       }`}
                     >
                       <div>
-                        <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#00BFD1]">
+                        <span className={`text-[9px] font-extrabold uppercase tracking-wider ${textColor === 'light' ? 'text-[#93C5FD]' : 'text-[#1D4ED8]'}`}>
                           Kategori Akomodasi Tempat Kerja
                         </span>
                         <div className="mt-2 grid grid-cols-4 gap-1.5">
                           {['Remote', 'Netra', 'Kursi Roda', 'Tertulis'].map((item) => (
                             <div
                               key={item}
-                              className="rounded-lg bg-white/92 p-1.5 text-[9px] font-bold text-[#023D87] shadow-xs"
+                              className="rounded-lg bg-white/95 p-1.5 text-[9px] font-bold text-[#111827] shadow-xs"
                             >
                               {item}
                             </div>
                           ))}
                         </div>
                       </div>
-                      <div className="rounded-xl bg-white/92 p-2.5 text-[#023D87] shadow-sm flex items-center justify-between">
+                      <div className="rounded-xl bg-white/95 p-2.5 text-[#111827] shadow-sm flex items-center justify-between">
                         <div>
                           <div className="text-[10px] font-black">AI Career Assistant</div>
                           <div className="text-[9px] text-slate-500">Job Matching & Skill Gap</div>
                         </div>
-                        <span className="rounded-md bg-[#00BFD1] px-2 py-0.5 text-[9px] font-bold text-white">
+                        <span className="rounded-md bg-[#1D4ED8] px-2 py-0.5 text-[9px] font-bold text-white">
                           92% Cocok
                         </span>
                       </div>
@@ -501,7 +501,7 @@ export function BannerBackgroundModal({
                   )}
 
                   {showOverlaySim && !isWelcomeSection && (
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#023D87]/80 via-[#023D87]/65 to-[#01285C]/85 flex flex-col items-center justify-center p-4 pointer-events-none z-10">
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#0F172A]/85 via-[#172554]/70 to-[#1D4ED8]/80 flex flex-col items-center justify-center p-4 pointer-events-none z-10">
                       <BrandLogo surface="dark" className="h-9 w-auto object-contain drop-shadow-md" />
                     </div>
                   )}
@@ -511,7 +511,7 @@ export function BannerBackgroundModal({
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-white p-3 rounded-xl border border-slate-200">
                   <div className="md:col-span-5 space-y-1.5">
                     <Label className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
-                      <LayoutGrid className="w-3 h-3 text-[#023D87]" />
+                      <LayoutGrid className="w-3 h-3 text-[#1D4ED8]" />
                       <span>Preset Posisi Fokus:</span>
                     </Label>
                     <div className="grid grid-cols-3 gap-1">
@@ -534,7 +534,7 @@ export function BannerBackgroundModal({
                             onClick={() => setFocalPosition(preset.x, preset.y)}
                             className={`py-1 px-1 rounded-lg text-[10px] font-bold transition text-center border ${
                               isMatch
-                                ? 'bg-[#023D87] text-white border-[#023D87]'
+                                ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
                                 : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                             }`}
                           >
@@ -549,7 +549,7 @@ export function BannerBackgroundModal({
                     <div>
                       <div className="flex justify-between text-[11px] font-bold text-slate-700">
                         <span>Posisi Vertikal (Y):</span>
-                        <span className="text-[#023D87] font-mono">{cropY}%</span>
+                        <span className="text-[#1D4ED8] font-mono">{cropY}%</span>
                       </div>
                       <input
                         type="range"
@@ -557,13 +557,13 @@ export function BannerBackgroundModal({
                         max={100}
                         value={cropY}
                         onChange={(e) => setFocalPosition(cropX, Number(e.target.value))}
-                        className="w-full accent-[#023D87] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                        className="w-full accent-[#1D4ED8] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
                       />
                     </div>
                     <div>
                       <div className="flex justify-between text-[11px] font-bold text-slate-700">
                         <span>Posisi Horizontal (X):</span>
-                        <span className="text-[#023D87] font-mono">{cropX}%</span>
+                        <span className="text-[#1D4ED8] font-mono">{cropX}%</span>
                       </div>
                       <input
                         type="range"
@@ -571,16 +571,16 @@ export function BannerBackgroundModal({
                         max={100}
                         value={cropX}
                         onChange={(e) => setFocalPosition(Number(e.target.value), cropY)}
-                        className="w-full accent-[#023D87] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                        className="w-full accent-[#1D4ED8] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
                       />
                     </div>
                     <div>
                       <div className="flex justify-between text-[11px] font-bold text-slate-700">
                         <span className="flex items-center gap-1">
-                          <ZoomIn className="w-3 h-3 text-[#023D87]" />
+                          <ZoomIn className="w-3 h-3 text-[#1D4ED8]" />
                           <span>Zoom Foto:</span>
                         </span>
-                        <span className="text-[#023D87] font-mono">{imageScale}%</span>
+                        <span className="text-[#1D4ED8] font-mono">{imageScale}%</span>
                       </div>
                       <input
                         type="range"
@@ -589,7 +589,7 @@ export function BannerBackgroundModal({
                         step={5}
                         value={imageScale}
                         onChange={(e) => setImageScale(Number(e.target.value))}
-                        className="w-full accent-[#023D87] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                        className="w-full accent-[#1D4ED8] cursor-pointer h-1.5 bg-slate-200 rounded-lg"
                       />
                     </div>
                   </div>
@@ -600,15 +600,15 @@ export function BannerBackgroundModal({
                     type="button"
                     onClick={handleApplyCanvasCrop}
                     disabled={isCroppingCanvas}
-                    className="text-xs font-bold text-[#023D87] hover:bg-slate-200 bg-white border border-slate-200 px-3 py-1.5 rounded-xl transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="text-xs font-bold text-[#111827] hover:bg-slate-200 bg-white border border-slate-200 px-3 py-1.5 rounded-xl transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <Crop className="w-3.5 h-3.5" />
                     <span>{isCroppingCanvas ? 'Memproses Crop...' : 'Terapkan Potong Gambar HD'}</span>
                   </button>
                 )}
                 {isCurrentFileGif && (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-[#023D87] bg-white border border-slate-200 px-3 py-1 rounded-lg">
-                    <Sparkles className="w-3.5 h-3.5 text-[#00BFD1]" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-[#111827] bg-white border border-slate-200 px-3 py-1 rounded-lg">
+                    <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8]" />
                     <span>Animasi GIF tetap bergerak; posisi fokus disimpan otomatis.</span>
                   </span>
                 )}
@@ -619,7 +619,7 @@ export function BannerBackgroundModal({
           {/* Khusus Welcome Page: Gaya Overlay & Warna Teks Bagian Welcome */}
           {isWelcomeSection && (
             <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
-              <Label className="text-xs font-bold text-[#023D87]">
+              <Label className="text-xs font-bold text-[#111827]">
                 Gaya Lapisan Overlay & Warna Teks Judul:
               </Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -628,13 +628,13 @@ export function BannerBackgroundModal({
                   onClick={() => setTextColor('dark')}
                   className={`p-3 rounded-xl border text-left transition ${
                     textColor === 'dark'
-                      ? 'border-[#023D87] bg-[#F4F8FC] ring-2 ring-[#023D87]/15'
+                      ? 'border-[#1D4ED8] bg-[#EEF2FF] ring-2 ring-[#1D4ED8]/15'
                       : 'border-slate-200 bg-white hover:bg-slate-50'
                   }`}
                 >
-                  <div className="text-xs font-bold text-[#023D87]">Overlay Terang (Teks Navy)</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">
-                    Lapisan putih lembut agar teks utama #023D87 tetap terbaca jelas.
+                  <div className="text-xs font-bold text-[#111827]">Overlay Terang (Teks Gelap)</div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    Lapisan putih netral lembut agar teks utama tetap terbaca jelas.
                   </div>
                 </button>
                 <button
@@ -642,13 +642,13 @@ export function BannerBackgroundModal({
                   onClick={() => setTextColor('light')}
                   className={`p-3 rounded-xl border text-left transition ${
                     textColor === 'light'
-                      ? 'border-[#00BFD1] bg-[#023D87] text-white ring-2 ring-[#00BFD1]/25'
+                      ? 'border-[#2563EB] bg-[#0F172A] text-white ring-2 ring-[#2563EB]/25'
                       : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
                   }`}
                 >
-                  <div className="text-xs font-bold">Overlay Navy Gelap (Teks Putih)</div>
+                  <div className="text-xs font-bold">Overlay Safir Gelap (Teks Putih)</div>
                   <div className="text-[11px] opacity-85 mt-0.5">
-                    Nuansa gelap elegan dengan teks utama berwarna putih bersih.
+                    Nuansa slate-safir gelap elegan dengan teks utama berwarna putih bersih.
                   </div>
                 </button>
               </div>
@@ -693,9 +693,9 @@ export function BannerBackgroundModal({
           </div>
 
           {/* Toggle Aktif */}
-          <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F4F8FC]">
+          <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F4F5F7]">
             <div>
-              <Label htmlFor="bg_active" className="text-xs font-bold text-[#023D87] cursor-pointer">
+              <Label htmlFor="bg_active" className="text-xs font-bold text-[#111827] cursor-pointer">
                 Tayangkan Sekarang
               </Label>
               <p className="text-[11px] text-slate-500">
@@ -711,7 +711,7 @@ export function BannerBackgroundModal({
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="w-4 h-4 accent-[#00BFD1] rounded border-slate-300 cursor-pointer"
+              className="w-4 h-4 accent-[#1D4ED8] rounded border-slate-300 cursor-pointer"
             />
           </div>
 
@@ -727,7 +727,7 @@ export function BannerBackgroundModal({
             <Button
               type="submit"
               disabled={isSubmitting || (!isEditing && !image && !imageUrl)}
-              className="bg-[#00BFD1] hover:bg-[#00A8B8] text-white text-xs font-bold rounded-xl px-5"
+              className="bg-brand-cta text-white text-xs font-bold rounded-xl px-5"
             >
               {isSubmitting ? 'Menyimpan...' : isEditing ? 'Simpan Perubahan' : 'Simpan Background'}
             </Button>

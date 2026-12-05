@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { BrandLogo } from '@/components/BrandLogo';
 import {
     BarChart3,
     Briefcase,
@@ -117,17 +118,17 @@ export function CompanySidebar({
 
     return (
         <TooltipProvider delayDuration={150}>
-            <div className="flex h-full w-full flex-col bg-white select-none dark:bg-[#050E2E]">
-                {/* Sidebar Header */}
+            <div className="bg-brand-sidebar flex h-full w-full flex-col text-white select-none">
+                {/* Sidebar Header (aligned with 72px Topbar) */}
                 <div
-                    className={`flex items-center border-b border-[#EEF2F6] h-[65px] transition-all duration-200 dark:border-white/10 ${
+                    className={`flex items-center border-b border-white/12 h-[72px] shrink-0 transition-all duration-200 ${
                         collapsed ? 'justify-center px-2' : 'justify-between px-5'
                     }`}
                 >
                     {!collapsed && (
-                        <span className="text-sm font-extrabold tracking-tight text-[#102B4B] dark:text-white">
-                            Prosera – Perusahaan
-                        </span>
+                        <Link href="/company/dashboard" className="flex items-center">
+                            <BrandLogo surface="dark" className="h-8 w-auto object-contain" />
+                        </Link>
                     )}
 
                     {/* Toggle button on desktop: to the right of header when expanded, centered when collapsed */}
@@ -135,8 +136,8 @@ export function CompanySidebar({
                         <button
                             type="button"
                             onClick={onToggle}
-                            className={`flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-800 transition dark:hover:bg-white/10 dark:hover:text-white ${
-                                collapsed ? 'text-[#101B4D] dark:text-slate-200' : ''
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 hover:bg-white/12 hover:text-white transition ${
+                                collapsed ? 'text-white' : ''
                             }`}
                             title={collapsed ? 'Perluas sidebar' : 'Minimize sidebar'}
                             aria-label={collapsed ? 'Perluas sidebar' : 'Minimize sidebar'}
@@ -154,13 +155,22 @@ export function CompanySidebar({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-200 hover:bg-white/12 hover:text-white"
                             aria-label="Tutup menu perusahaan"
                         >
                             <X className="h-5 w-5" />
                         </button>
                     )}
                 </div>
+
+                {/* Role Pill */}
+                {!collapsed && (
+                    <div className="px-5 pt-3.5 pb-1">
+                        <span className="inline-flex items-center rounded-full bg-white/12 border border-white/25 px-3 py-0.5 text-[11px] font-bold text-white">
+                            Perusahaan
+                        </span>
+                    </div>
+                )}
 
                 {/* Nav items */}
                 <nav
@@ -182,10 +192,10 @@ export function CompanySidebar({
                                             prefetch
                                             onClick={onClose}
                                             aria-label={item.title}
-                                            className={`flex h-11 w-11 mx-auto items-center justify-center rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0] ${
+                                            className={`flex h-11 w-11 mx-auto items-center justify-center rounded-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] ${
                                                 active
-                                                    ? 'bg-[#EBF5FA] text-[#1769E0] shadow-sm font-bold dark:bg-blue-950/60 dark:text-[#38BDF8]'
-                                                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
+                                                    ? 'bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white shadow-md ring-1 ring-white/25 font-bold'
+                                                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
                                             }`}
                                         >
                                             <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -194,7 +204,7 @@ export function CompanySidebar({
                                     <TooltipContent
                                         side="right"
                                         sideOffset={12}
-                                        className="z-[9999] rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-xl dark:bg-slate-800 dark:border dark:border-white/10"
+                                        className="z-[9999] rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-xl border border-white/15"
                                     >
                                         {item.title}
                                     </TooltipContent>
@@ -208,10 +218,10 @@ export function CompanySidebar({
                                 href={item.href}
                                 prefetch
                                 onClick={onClose}
-                                className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0] ${
+                                className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] ${
                                     active
-                                        ? 'bg-[#EBF5FA] font-bold text-[#1769E0] dark:bg-blue-950/60 dark:text-[#38BDF8]'
-                                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
+                                        ? 'bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] font-bold text-white shadow-md ring-1 ring-white/25'
+                                        : 'text-slate-200 hover:bg-white/10 hover:text-white'
                                 }`}
                             >
                                 <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />

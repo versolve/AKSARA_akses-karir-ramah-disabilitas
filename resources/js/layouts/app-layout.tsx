@@ -25,7 +25,7 @@ export default function AppLayout({
     );
 
     return (
-        <div className="min-h-screen bg-[#F4F8FC] font-sans text-[#023D87] dark:bg-[#020B3C] dark:text-[#F8FAFC]">
+        <div className="min-h-screen bg-[#F4F5F7] font-sans text-[#111827] dark:bg-[#0A0F1A] dark:text-[#F9FAFB]">
             {layout}
             {user?.role !== 'perusahaan' && user?.role !== 'admin' && !isMessagesPage && <AccessibilityToolbar />}
         </div>

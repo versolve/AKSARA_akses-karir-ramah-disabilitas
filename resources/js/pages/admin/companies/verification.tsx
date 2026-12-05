@@ -199,6 +199,9 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
   };
 
   const vStatus = (company: CompanyItem): string => {
+    if (company.is_approved && (!company.verification_status || company.verification_status === 'unsubmitted')) {
+      return 'verified';
+    }
     if (company.verification_status) return company.verification_status;
     return company.is_approved ? 'verified' : 'pending';
   };
@@ -206,7 +209,7 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
   return (
     <AdminLayout>
       <Head title="Verifikasi Perusahaan - Prosera" />
-      <main className="min-h-screen bg-[#F5F9FD] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[#F4F5F7] dark:bg-[#0A0F1A] px-4 py-6 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px]">
           <header className="mb-6">
             <p className="mb-2 text-sm font-semibold text-blue-600 dark:text-blue-400">Pusat Kepatuhan & Kepercayaan</p>
@@ -354,7 +357,7 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
                           </td>
                           <td className="px-5 py-4">
                             <div className="flex flex-wrap gap-1">
-                              {company.badge_legal_verified && (
+                              {(company.badge_legal_verified || (curStatus === 'verified' && !company.badge_accessible_workplace && !company.badge_inclusive_remote)) && (
                                 <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300" title="Verified Legal Employer">
                                   <ShieldCheck className="h-3 w-3" /> Legal
                                 </span>
@@ -365,11 +368,11 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
                                 </span>
                               )}
                               {company.badge_inclusive_remote && (
-                                <span className="inline-flex items-center gap-1 rounded-md bg-[#E0F9FB] dark:bg-cyan-950/50 px-2 py-0.5 text-[10px] font-bold text-[#023D87] dark:text-cyan-300" title="Inclusive Remote">
+                                <span className="inline-flex items-center gap-1 rounded-md bg-[#EEF2FF] dark:bg-[#172554] px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-[#93C5FD]" title="Inclusive Remote">
                                   <Building2 className="h-3 w-3" /> Remote
                                 </span>
                               )}
-                              {!company.badge_legal_verified && !company.badge_accessible_workplace && !company.badge_inclusive_remote && (
+                              {curStatus !== 'verified' && !company.badge_legal_verified && !company.badge_accessible_workplace && !company.badge_inclusive_remote && (
                                 <span className="text-xs text-slate-400">-</span>
                               )}
                             </div>
@@ -397,6 +400,12 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
                               <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold text-slate-700 dark:text-slate-300">
                                 <XCircle className="h-3.5 w-3.5" />
                                 Ditolak
+                              </span>
+                            )}
+                            {curStatus === 'unsubmitted' && (
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold text-slate-700 dark:text-slate-300">
+                                <Clock3 className="h-3.5 w-3.5" />
+                                Belum Mengajukan
                               </span>
                             )}
                           </td>

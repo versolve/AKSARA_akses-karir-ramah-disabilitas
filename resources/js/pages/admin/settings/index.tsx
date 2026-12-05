@@ -730,7 +730,7 @@ export default function AdminSettingsIndex({
                         )}
                     </div>
 
-                    <div className="flex min-h-[84px] items-center justify-center rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="flex min-h-[84px] items-center justify-center rounded-xl border border-slate-200 dark:border-slate-600 !bg-[#F8FAFC] p-4">
                       <img
                         src={settings.logo_light_url || settings.logo_url || '/images/logos/logo_biru.svg'}
                         alt="Logo Mode Terang"
@@ -752,7 +752,7 @@ export default function AdminSettingsIndex({
                         variant="outline"
                         size="sm"
                         onClick={() => logoLightInputRef.current?.click()}
-                        className="flex items-center gap-1.5 rounded-xl border-[#00BFD1] px-3.5 py-1.5 text-xs font-bold text-[#023D87] hover:bg-white"
+                        className="flex items-center gap-1.5 rounded-xl border-[#1D4ED8] px-3.5 py-1.5 text-xs font-bold text-[#1D4ED8] hover:bg-blue-50 dark:border-blue-500/60 dark:text-blue-300 dark:hover:bg-blue-950/50"
                       >
                         <Upload className="h-3.5 w-3.5" />
                         Ubah Logo Terang
@@ -810,7 +810,7 @@ export default function AdminSettingsIndex({
                         variant="outline"
                         size="sm"
                         onClick={() => logoDarkInputRef.current?.click()}
-                        className="flex items-center gap-1.5 rounded-xl border-[#00BFD1] px-3.5 py-1.5 text-xs font-bold text-[#023D87] hover:bg-white"
+                        className="flex items-center gap-1.5 rounded-xl border-[#1D4ED8] px-3.5 py-1.5 text-xs font-bold text-[#1D4ED8] hover:bg-blue-50 dark:border-blue-500/60 dark:text-blue-300 dark:hover:bg-blue-950/50"
                       >
                         <Upload className="h-3.5 w-3.5" />
                         Ubah Logo Gelap
@@ -937,8 +937,8 @@ export default function AdminSettingsIndex({
                   </button>
                 </div>
 
-                <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-3 text-xs text-slate-600">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1769E0]" />
+                <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-3 text-xs text-slate-600 dark:border-blue-800/50 dark:bg-blue-950/40 dark:text-slate-200">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-blue-400" />
                   <span>Warna tema akan digunakan pada tampilan dashboard dan halaman publik.</span>
                 </div>
               </section>
@@ -1199,8 +1199,8 @@ export default function AdminSettingsIndex({
                 </div>
               </div>
 
-              <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-3 text-xs text-slate-600">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1769E0]" />
+              <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-3 text-xs text-slate-600 dark:border-blue-800/50 dark:bg-blue-950/40 dark:text-slate-200">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-blue-400" />
                 <span>Zona waktu akan digunakan untuk penjadwalan notifikasi dan laporan.</span>
               </div>
             </section>

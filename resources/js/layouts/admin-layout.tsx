@@ -34,43 +34,49 @@ export default function AdminLayout({
     };
 
     return (
-        <div className="min-h-screen min-w-full pt-[72px] bg-[#F5F9FF] dark:bg-[#020B3C]">
-            <AdminHeader
-                onMenuClick={toggleSidebar}
-                menuExpanded={mobileOpen}
-            />
-            <div className="flex min-h-[calc(100vh-72px)]">
-                <aside
-                    className={`fixed bottom-0 left-0 top-[72px] z-30 hidden shrink-0 overflow-hidden border-r border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] transition-[width] duration-200 lg:block ${
-                        desktopCollapsed ? 'w-[72px]' : 'w-64'
-                    }`}
-                >
-                    <AdminSidebar collapsed={desktopCollapsed} onToggle={toggleSidebar} />
-                </aside>
+        <div className="isolate flex min-h-screen min-w-full bg-[#F4F5F7] text-[#111827] dark:bg-[#0A0F1A] dark:text-[#F9FAFB]">
+            {/* Desktop Sidebar: full height top-to-bottom */}
+            <aside
+                className={`sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-slate-800/80 dark:border-[#2B3750] bg-[#0F172A] dark:bg-[#05080F] transition-[width] duration-200 lg:block ${
+                    desktopCollapsed ? 'w-[72px]' : 'w-64'
+                }`}
+            >
+                <AdminSidebar collapsed={desktopCollapsed} onToggle={toggleSidebar} />
+            </aside>
 
-                {mobileOpen && (
-                    <button
-                        type="button"
-                        className="fixed inset-0 top-[72px] z-30 bg-[#101B4D]/35 lg:hidden"
-                        onClick={() => setMobileOpen(false)}
-                        aria-label="Tutup menu admin"
-                    />
-                )}
-                <aside
-                    className={`fixed bottom-0 left-0 top-[72px] z-40 w-[min(84vw,280px)] bg-white dark:bg-[#071336] shadow-2xl transition-transform duration-200 lg:hidden ${
-                        mobileOpen ? 'translate-x-0' : '-translate-x-full'
-                    }`}
-                    aria-hidden={!mobileOpen}
-                >
-                    <AdminSidebar mobile onClose={() => setMobileOpen(false)} />
-                </aside>
+            {mobileOpen && (
+                <button
+                    type="button"
+                    className="fixed inset-0 z-40 bg-slate-950/45 lg:hidden"
+                    onClick={() => setMobileOpen(false)}
+                    aria-label="Tutup menu admin"
+                />
+            )}
+            <aside
+                className={`fixed inset-y-0 left-0 z-50 w-[min(84vw,280px)] bg-[#0F172A] dark:bg-[#05080F] shadow-2xl transition-transform duration-200 lg:hidden ${
+                    mobileOpen ? 'translate-x-0' : '-translate-x-full'
+                }`}
+                aria-hidden={!mobileOpen}
+            >
+                <AdminSidebar mobile onClose={() => setMobileOpen(false)} />
+            </aside>
 
-                <main
-                    id="main-content"
-                    className={`min-w-0 flex-1 transition-[padding] duration-200 ${
-                        desktopCollapsed ? 'lg:pl-[72px]' : 'lg:pl-64'
-                    }`}
-                >
+            {/* Right Column: Topbar + Content seamlessly after Sidebar */}
+            <div className="flex min-w-0 flex-1 flex-col">
+                <AdminHeader
+                    onMenuClick={toggleSidebar}
+                    menuExpanded={mobileOpen}
+                />
+                <main id="main-content" className="min-w-0 flex-1 overflow-x-clip">
+                    <div
+                        className={`pointer-events-none fixed inset-x-0 bottom-0 top-[72px] -z-10 overflow-hidden transition-[left] duration-200 ${
+                            desktopCollapsed ? 'lg:left-[72px]' : 'lg:left-64'
+                        }`}
+                        aria-hidden="true"
+                    >
+                        <div className="absolute -left-24 -top-24 h-[340px] w-[340px] rounded-full bg-[#2563EB]/[0.15] blur-[90px] dark:bg-[#3B82F6]/[0.16]" />
+                        <div className="absolute -bottom-24 -right-24 h-[380px] w-[380px] rounded-full bg-[#1D4ED8]/[0.15] blur-[100px] dark:bg-[#2563EB]/[0.16]" />
+                    </div>
                     {children}
                 </main>
             </div>

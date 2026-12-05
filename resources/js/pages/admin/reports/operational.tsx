@@ -1452,12 +1452,12 @@ export default function ReportingIndex({
                                                 <span
                                                     className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-bold ${
                                                         item.status === 'hired'
-                                                            ? 'bg-emerald-50 text-emerald-700'
+                                                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                             : item.status === 'interview'
-                                                            ? 'bg-amber-50 text-amber-700'
+                                                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
                                                             : item.status === 'rejected'
-                                                            ? 'bg-rose-50 text-rose-700'
-                                                            : 'bg-sky-50 text-sky-700'
+                                                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                                            : 'bg-sky-50 text-sky-700 dark:bg-blue-950/60 dark:text-blue-300'
                                                     }`}
                                                 >
                                                     {item.status === 'hired'
@@ -1473,12 +1473,12 @@ export default function ReportingIndex({
                                                 <span
                                                     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                                                         item.status_process === 'Offer'
-                                                            ? 'bg-emerald-50 text-emerald-700'
+                                                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                             : item.status_process?.includes('Interview')
-                                                            ? 'bg-amber-50 text-amber-700'
+                                                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
                                                             : item.status_process?.includes('Tidak Lulus')
-                                                            ? 'bg-rose-50 text-rose-700'
-                                                            : 'bg-sky-50 text-sky-600'
+                                                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                                            : 'bg-sky-50 text-sky-600 dark:bg-blue-950/60 dark:text-blue-300'
                                                     }`}
                                                 >
                                                     {item.status_process}

@@ -76,13 +76,13 @@ export function CompanyHeader({
     };
 
     return (
-        <header className="sticky top-0 z-50 flex h-[72px] w-full items-center justify-between border-b border-[#E2E8F0] bg-white px-4 sm:px-7 dark:border-white/10 dark:bg-[#020B3C]">
-            {/* Left side: Hamburger, Logo & Perusahaan Badge */}
-            <div className="flex items-center gap-2 sm:gap-4">
+        <header className="bg-brand-header sticky top-0 z-30 flex h-[72px] w-full items-center justify-between border-b border-white/12 px-4 sm:px-7">
+            {/* Left side: Mobile Hamburger & Logo (on desktop logo lives in Sidebar) */}
+            <div className="flex items-center gap-2 sm:gap-4 lg:hidden">
                 <button
                     type="button"
                     onClick={onMenuClick}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg text-[#101B4D] transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0] lg:hidden dark:text-slate-200 dark:hover:bg-white/10"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg text-white transition hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
                     aria-label={menuExpanded ? 'Tutup menu perusahaan' : 'Buka menu perusahaan'}
                     aria-expanded={menuExpanded}
                 >
@@ -91,14 +91,11 @@ export function CompanyHeader({
 
                 <div className="flex items-center gap-2.5 sm:gap-3">
                     <Link href="/company/dashboard" className="flex items-center gap-2">
-                        <BrandLogo surface="auto" className="h-8 w-auto sm:h-9 object-contain" />
+                        <BrandLogo surface="dark" className="h-8 w-auto sm:h-9 object-contain" />
                     </Link>
-
-                    <span className="hidden sm:inline-flex items-center rounded-full bg-[#EBF5FA] border border-blue-100 px-3 py-0.5 text-xs font-bold text-[#1769E0] dark:bg-blue-950/60 dark:border-blue-900/60 dark:text-[#38BDF8]">
-                        Perusahaan
-                    </span>
                 </div>
             </div>
+            <div className="hidden lg:block" aria-hidden="true" />
 
             {/* Right side: Bell, Mail & HR Admin Profile */}
             <div className="flex items-center gap-1.5 sm:gap-3">
@@ -107,12 +104,12 @@ export function CompanyHeader({
                     <DropdownMenuTrigger asChild>
                         <button
                             type="button"
-                            className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#101B4D] transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0] dark:text-slate-200 dark:hover:bg-white/10"
+                            className="relative flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
                             aria-label="Notifikasi perusahaan"
                         >
                             <Bell className="h-5 w-5" aria-hidden="true" />
                             {unreadCount > 0 && (
-                                <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
+                                <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-[#0F172A]">
                                     {unreadCount > 9 ? '9+' : unreadCount}
                                 </span>
                             )}
@@ -160,7 +157,7 @@ export function CompanyHeader({
                                             : notif.category === 'message'
                                             ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300'
                                             : notif.category === 'verification'
-                                            ? 'bg-[#E0F9FB] text-[#008899] dark:bg-cyan-900/50 dark:text-cyan-300'
+                                            ? 'bg-[#EEF2FF] text-[#1D4ED8] dark:bg-[#172554] dark:text-[#60A5FA]'
                                             : notif.category === 'vacancy'
                                             ? 'bg-amber-50 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300'
                                             : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
@@ -235,23 +232,23 @@ export function CompanyHeader({
                 {/* Mail Icon */}
                 <Link
                     href="/messages"
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-[#101B4D] transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
                     aria-label="Pesan masuk"
                 >
                     <Mail className="h-5 w-5" aria-hidden="true" />
                 </Link>
 
                 {/* Accessibility Preferences Trigger (in Header instead of floating FAB) */}
-                <AccessibilityToolbar variant="header" />
+                <AccessibilityToolbar variant="header" headerTone="dark" />
 
                 {/* Profile Dropdown */}
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <button
                             type="button"
-                            className="ml-1 flex min-h-11 items-center gap-2.5 rounded-full px-1.5 py-1 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0] sm:pr-3 dark:hover:bg-white/10"
+                            className="ml-1 flex min-h-11 items-center gap-2.5 rounded-full px-1.5 py-1 transition hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] sm:pr-3"
                         >
-                            <Avatar className="h-9 w-9 border border-slate-200 overflow-hidden bg-white dark:border-white/20">
+                            <Avatar className="h-9 w-9 border border-white/25 overflow-hidden bg-white">
                                 {avatarSrc ? (
                                     <AvatarImage
                                         src={avatarSrc}
@@ -259,22 +256,22 @@ export function CompanyHeader({
                                         className="h-full w-full object-cover object-center"
                                     />
                                 ) : null}
-                                <AvatarFallback className="bg-[#101B4D] text-xs font-bold text-white dark:bg-[#1D64EC]">
+                                <AvatarFallback className="bg-[#2563EB] text-xs font-bold text-white">
                                     {getInitials(user.name) || 'HR'}
                                 </AvatarFallback>
                             </Avatar>
 
-                            <span className="hidden text-sm font-semibold text-[#101B4D] sm:inline max-w-[160px] truncate dark:text-white" title={user?.name || 'HR Admin'}>
+                            <span className="hidden text-sm font-semibold text-white sm:inline max-w-[160px] truncate" title={user?.name || 'HR Admin'}>
                                 {user?.name || 'HR Admin'}
                             </span>
                             <ChevronDown
-                                className="hidden h-4 w-4 text-slate-400 sm:block shrink-0 dark:text-slate-400"
+                                className="hidden h-4 w-4 text-slate-300 sm:block shrink-0"
                                 aria-hidden="true"
                             />
                         </button>
                     </DropdownMenuTrigger>
 
-                    <DropdownMenuContent align="end" className="w-60 rounded-2xl p-2 shadow-xl border border-slate-100 bg-white dark:border-white/10 dark:bg-[#071336]">
+                    <DropdownMenuContent align="end" className="w-60 rounded-2xl p-2 shadow-xl border border-[#D1D5DB] bg-white dark:border-[#2B3750] dark:bg-[#131B2E]">
                         <div className="flex items-center gap-2.5 px-3 py-2">
                             <Avatar className="h-10 w-10 border border-slate-200 overflow-hidden bg-white shrink-0 dark:border-white/20">
                                 {avatarSrc ? (
@@ -284,14 +281,14 @@ export function CompanyHeader({
                                         className="h-full w-full object-cover object-center"
                                     />
                                 ) : null}
-                                <AvatarFallback className="bg-[#101B4D] text-xs font-bold text-white dark:bg-[#1D64EC]">
+                                <AvatarFallback className="bg-[#0F172A] text-xs font-bold text-white dark:bg-[#2563EB]">
                                     {getInitials(user.name) || 'HR'}
                                 </AvatarFallback>
                             </Avatar>
                             <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-[#102B4B] truncate dark:text-white">{user.name}</p>
+                                <p className="text-xs font-bold text-[#111827] truncate dark:text-white">{user.name}</p>
                                 <p className="text-[11px] text-slate-400 truncate dark:text-slate-400">{user.email}</p>
-                                <span className="mt-1 inline-block rounded bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1769E0] dark:bg-blue-950/60 dark:text-[#38BDF8]">
+                                <span className="mt-1 inline-block rounded bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:bg-[#172554] dark:text-[#60A5FA]">
                                     Mitra Perusahaan
                                 </span>
                             </div>

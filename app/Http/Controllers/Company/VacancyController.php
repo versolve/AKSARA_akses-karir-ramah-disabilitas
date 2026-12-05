@@ -142,6 +142,8 @@ class VacancyController extends Controller
         $status = $request->query('status', 'all');
         $category = $request->query('category', 'all');
         $location = $request->query('location', 'all');
+        $workModel = $request->query('work_model', 'all');
+        $disability = $request->query('disability', 'all');
 
         $query = $company->vacancies()
             ->withCount([
@@ -164,6 +166,16 @@ class VacancyController extends Controller
 
         if ($location && $location !== 'all') {
             $query->where('location', $location);
+        }
+
+        if ($workModel && $workModel !== 'all') {
+            $query->where('work_model', $workModel);
+        }
+
+        if ($disability === 'inclusive') {
+            $query->where('is_for_disability', true);
+        } elseif ($disability === 'non_disability') {
+            $query->where('is_for_disability', false);
         }
 
         $vacanciesCollection = $query->latest()->get();
@@ -238,6 +250,8 @@ class VacancyController extends Controller
                 'status' => $status,
                 'category' => $category,
                 'location' => $location,
+                'work_model' => $workModel,
+                'disability' => $disability,
             ],
             'locations' => $availableLocations,
         ]);

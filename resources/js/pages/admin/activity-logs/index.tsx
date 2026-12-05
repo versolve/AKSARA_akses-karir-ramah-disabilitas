@@ -779,7 +779,7 @@ export default function AdminActivityLogsIndex({
                           {log.description}
                         </p>
                         {log.has_diff && (
-                          <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1769E0] bg-sky-50 px-2 py-0.5 rounded-md border border-blue-100">
+                          <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D4ED8] bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60">
                             <Code className="w-3 h-3" />
                             <span>{log.diff_count} kolom dimutasi</span>
                           </div>
@@ -813,7 +813,7 @@ export default function AdminActivityLogsIndex({
                             setSelectedLog(log);
                             setActiveInspectorTab(log.has_diff ? 'diff' : 'network');
                           }}
-                          className="text-xs font-semibold text-[#1769E0] bg-blue-50/50 hover:bg-blue-100/70 border-blue-200 rounded-xl h-8 px-3 shadow-2xs"
+                          className="text-xs font-semibold text-[#1D4ED8] bg-blue-50/70 hover:bg-blue-100 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60 dark:hover:bg-blue-900/60 rounded-xl h-8 px-3 shadow-2xs"
                         >
                           <Eye className="w-3.5 h-3.5 mr-1" />
                           <span>Detail</span>

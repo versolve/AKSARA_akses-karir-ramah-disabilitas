@@ -450,11 +450,11 @@ export default function CandidatesIndex({
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold text-slate-500 dark:border-white/10 dark:bg-[#050E2E] dark:text-slate-200">
-                                            <th className="py-3.5 pl-5 pr-3 min-w-[210px]">Talenta</th>
-                                            <th className="py-3.5 px-3 min-w-[160px]">Keahlian Utama</th>
-                                            <th className="py-3.5 px-3 min-w-[140px]">Profil Aksesibilitas</th>
-                                            <th className="py-3.5 px-3 min-w-[190px]">Riwayat di Perusahaan</th>
-                                            <th className="py-3.5 pl-3 pr-5 min-w-[155px] text-center">Aksi</th>
+                                            <th className="py-3.5 pl-4 pr-2.5">Talenta</th>
+                                            <th className="py-3.5 px-2.5">Keahlian Utama</th>
+                                            <th className="py-3.5 px-2.5">Profil Aksesibilitas</th>
+                                            <th className="py-3.5 px-2.5">Riwayat di Perusahaan</th>
+                                            <th className="py-3.5 pl-2.5 pr-4 w-[88px] text-center">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 text-xs dark:divide-white/10">
@@ -467,7 +467,7 @@ export default function CandidatesIndex({
                                                     className="transition hover:bg-slate-50/70 dark:hover:bg-[#0E2254]"
                                                 >
                                                     {/* Talenta */}
-                                                    <td className="py-4 pl-5 pr-3">
+                                                    <td className="py-4 pl-4 pr-2.5">
                                                         <div className="flex items-center gap-3">
                                                             <div className="relative h-10 w-10 shrink-0 rounded-full overflow-hidden border border-slate-200 shadow-sm">
                                                                 {c.avatar ? (
@@ -515,7 +515,7 @@ export default function CandidatesIndex({
                                                     </td>
 
                                                     {/* Keahlian Utama */}
-                                                    <td className="py-4 px-3">
+                                                    <td className="py-4 px-2.5">
                                                         {c.skills.length > 0 ? (
                                                             <div className="flex flex-wrap items-center gap-1">
                                                                 {c.skills.map((skill, sIdx) => (
@@ -538,7 +538,7 @@ export default function CandidatesIndex({
                                                     </td>
 
                                                     {/* Profil Aksesibilitas */}
-                                                    <td className="py-4 px-3">
+                                                    <td className="py-4 px-2.5">
                                                         <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200">
                                                             {renderAccessibilityIcon(c.disability_type)}
                                                             <span className="truncate max-w-[140px]" title={c.disability_type}>
@@ -548,7 +548,7 @@ export default function CandidatesIndex({
                                                     </td>
 
                                                     {/* Riwayat di Perusahaan */}
-                                                    <td className="py-4 px-3">
+                                                    <td className="py-4 px-2.5">
                                                         <div className="space-y-1">
                                                             <div className="flex items-center gap-1.5 flex-wrap">
                                                                 <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-white/10 px-2 py-0.5 text-[10px] font-extrabold text-slate-700 dark:text-slate-200">
@@ -566,15 +566,16 @@ export default function CandidatesIndex({
                                                     </td>
 
                                                     {/* Aksi */}
-                                                    <td className="py-4 pl-3 pr-5 text-center">
-                                                        <div className="inline-flex items-center justify-center gap-1.5">
+                                                    <td className="py-4 pl-2.5 pr-4 text-center">
+                                                        <div className="inline-flex items-center justify-center gap-1">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setQuickViewCandidate(c)}
-                                                                className="inline-flex items-center gap-1 rounded-xl bg-blue-50 px-2.5 py-1.5 text-xs font-bold text-[#1769E0] hover:bg-[#1769E0] hover:text-white transition shadow-sm border border-blue-100 dark:bg-blue-950/60 dark:text-[#38BDF8] dark:border-blue-900/50 cursor-pointer whitespace-nowrap"
+                                                                title="Lihat Profil"
+                                                                aria-label={`Lihat profil ${c.name}`}
+                                                                className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white transition border border-blue-100 dark:bg-blue-950/60 dark:text-[#60A5FA] dark:border-blue-900/50 dark:hover:bg-[#1D4ED8] dark:hover:text-white cursor-pointer"
                                                             >
-                                                                <Eye className="h-3.5 w-3.5" />
-                                                                <span>Lihat Profil</span>
+                                                                <Eye className="h-4 w-4" aria-hidden="true" />
                                                             </button>
 
                                                             <DropdownMenu>

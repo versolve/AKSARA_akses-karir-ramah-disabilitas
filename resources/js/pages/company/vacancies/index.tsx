@@ -15,6 +15,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { DisabilityFriendlyBadge, WorkModelBadge } from '@/components/vacancies/VacancyBadges';
 import CompanyLayout from '@/layouts/company-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
@@ -89,6 +90,8 @@ interface FilterProps {
     status?: string;
     category?: string;
     location?: string;
+    work_model?: string;
+    disability?: string;
 }
 
 interface Props {
@@ -279,12 +282,29 @@ export default function VacanciesIndex({
         { label: 'Draft', value: 'draft' },
     ];
 
+    const workModelOptions = [
+        { label: 'Semua Model Kerja', value: 'all' },
+        { label: 'Remote', value: 'remote' },
+        { label: 'Hybrid', value: 'hybrid' },
+        { label: 'Onsite', value: 'onsite' },
+    ];
+
+    const disabilityOptions = [
+        { label: 'Semua Aksesibilitas', value: 'all' },
+        { label: 'Ramah Disabilitas', value: 'inclusive' },
+        { label: 'Non-Disabilitas', value: 'non_disability' },
+    ];
+
     const currentStatusLabel =
         statusOptions.find((s) => s.value === (filters.status ?? 'all'))?.label ?? 'Semua Status';
     const currentCategoryLabel =
         !filters.category || filters.category === 'all' ? 'Semua Kategori' : filters.category;
     const currentLocationLabel =
         !filters.location || filters.location === 'all' ? 'Semua Lokasi' : filters.location;
+    const currentWorkModelLabel =
+        workModelOptions.find((w) => w.value === (filters.work_model ?? 'all'))?.label ?? 'Semua Model Kerja';
+    const currentDisabilityLabel =
+        disabilityOptions.find((d) => d.value === (filters.disability ?? 'all'))?.label ?? 'Semua Aksesibilitas';
 
     return (
         <CompanyLayout>
@@ -507,6 +527,62 @@ export default function VacanciesIndex({
                                 ))}
                             </DropdownMenuContent>
                         </DropdownMenu>
+
+                        {/* Work Model Filter */}
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <button
+                                    type="button"
+                                    className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#071336] px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-white/5"
+                                >
+                                    <span>{currentWorkModelLabel}</span>
+                                    <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-44 rounded-xl bg-white dark:bg-[#071336] p-1 shadow-lg border border-slate-100 dark:border-white/10">
+                                {workModelOptions.map((opt) => (
+                                    <DropdownMenuItem
+                                        key={opt.value}
+                                        onClick={() => handleFilterChange('work_model', opt.value)}
+                                        className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                                            (filters.work_model ?? 'all') === opt.value
+                                                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#1769E0] dark:text-[#38BDF8]'
+                                                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+
+                        {/* Disability Accessibility Filter */}
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <button
+                                    type="button"
+                                    className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#071336] px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-white/5"
+                                >
+                                    <span>{currentDisabilityLabel}</span>
+                                    <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-48 rounded-xl bg-white dark:bg-[#071336] p-1 shadow-lg border border-slate-100 dark:border-white/10">
+                                {disabilityOptions.map((opt) => (
+                                    <DropdownMenuItem
+                                        key={opt.value}
+                                        onClick={() => handleFilterChange('disability', opt.value)}
+                                        className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                                            (filters.disability ?? 'all') === opt.value
+                                                ? 'bg-blue-50 dark:bg-blue-950/60 text-[#1769E0] dark:text-[#38BDF8]'
+                                                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
 
                     {/* + Tambah Lowongan Button */}
@@ -571,28 +647,23 @@ export default function VacanciesIndex({
                                                     {rowNumber}
                                                 </td>
                                                 <td className="py-4 px-4 font-bold text-[#102B4B] dark:text-white">
-                                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <div className="space-y-1.5">
                                                         <Link
                                                             href={`/jobs/${vacancy.slug}`}
-                                                            className="hover:text-[#1769E0] dark:hover:text-[#38BDF8] transition"
+                                                            className="block hover:text-[#1769E0] dark:hover:text-[#38BDF8] transition"
                                                         >
                                                             {vacancy.title}
                                                         </Link>
-                                                        {vacancy.is_for_disability !== false ? (
-                                                            <span className="inline-flex items-center rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                                                                Ramah Disabilitas
-                                                            </span>
-                                                        ) : (
-                                                            <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
-                                                                Terbuka Umum
-                                                            </span>
-                                                        )}
-                                                        {vacancy.is_featured && (
-                                                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-400">
-                                                                <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-500 shrink-0" aria-hidden="true" />
-                                                                <span>Unggulan</span>
-                                                            </span>
-                                                        )}
+                                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                                            <DisabilityFriendlyBadge isForDisability={vacancy.is_for_disability} />
+                                                            <WorkModelBadge workModel={vacancy.work_model} />
+                                                            {vacancy.is_featured && (
+                                                                <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                                                                    <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-500 shrink-0" aria-hidden="true" />
+                                                                    <span>Unggulan</span>
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </td>
                                                 <td className="py-4 px-4">

@@ -20,8 +20,18 @@ class RoleDashboardTest extends TestCase
         $user = User::factory()->create(['role' => 'perusahaan']);
         $company = CompanyProfile::factory()->create(['user_id' => $user->id]);
 
-        $v1 = Vacancy::factory()->create(['company_profile_id' => $company->id, 'status' => 'active']);
-        $v2 = Vacancy::factory()->create(['company_profile_id' => $company->id, 'status' => 'closed']);
+        $v1 = Vacancy::factory()->create([
+            'company_profile_id' => $company->id,
+            'status' => 'active',
+            'work_model' => 'hybrid',
+            'is_for_disability' => true,
+        ]);
+        $v2 = Vacancy::factory()->create([
+            'company_profile_id' => $company->id,
+            'status' => 'closed',
+            'work_model' => 'onsite',
+            'is_for_disability' => false,
+        ]);
 
         Application::factory()->create(['vacancy_id' => $v1->id, 'status' => 'submitted']);
         Application::factory()->create(['vacancy_id' => $v1->id, 'status' => 'interview']);
@@ -34,6 +44,9 @@ class RoleDashboardTest extends TestCase
             ->where('stats.active_vacancies', 1)
             ->where('stats.total_applicants', 2)
             ->where('stats.interview', 1)
+            ->has('recentVacancies', 2)
+            ->has('recentVacancies.0.work_model')
+            ->has('recentVacancies.0.is_for_disability')
         );
     }
 

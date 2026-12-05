@@ -16,6 +16,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { DisabilityFriendlyBadge, WorkModelBadge } from '@/components/vacancies/VacancyBadges';
 import CompanyLayout from '@/layouts/company-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import {
@@ -34,6 +35,8 @@ import {
     Megaphone,
     Monitor,
     MoreHorizontal,
+    Pencil,
+    Scale,
     ShieldAlert,
     ShieldCheck,
     User,
@@ -128,6 +131,19 @@ interface VacancyOption {
     title: string;
 }
 
+interface RecentVacancyItem {
+    id: number;
+    title: string;
+    slug: string;
+    work_model: string;
+    job_type: string;
+    location: string;
+    status: 'draft' | 'active' | 'closed';
+    is_for_disability?: boolean;
+    applications_count?: number;
+    created_at: string;
+}
+
 interface FiltersData {
     period: string;
     start_date?: string;
@@ -135,6 +151,31 @@ interface FiltersData {
     is_calendar?: boolean;
     year?: number;
     vacancy_id?: string | number;
+}
+
+interface FiltersData {
+    period: string;
+    year: number | null;
+    start_date: string | null;
+    end_date: string | null;
+    vacancy_id: string | number | null;
+    is_calendar: boolean;
+}
+
+interface QuotaComplianceData {
+    company_type: string;
+    is_state_sector: boolean;
+    sector_label: string;
+    required_percentage: 1 | 2;
+    total_employees: number | null;
+    existing_disability_employees: number;
+    hired_disability_via_prosera: number;
+    total_disability_employees: number;
+    required_minimum: number | null;
+    actual_percentage: number;
+    is_compliant: boolean | null;
+    shortfall: number | null;
+    has_employee_count: boolean;
 }
 
 interface Props {
@@ -146,7 +187,9 @@ interface Props {
     vacancyStatus: VacancyStatusItem[];
     recentActivities: ActivityItem[];
     vacancyOptions?: VacancyOption[];
+    recentVacancies?: RecentVacancyItem[];
     filters: FiltersData;
+    quotaCompliance?: QuotaComplianceData;
 }
 
 export default function CompanyDashboard({
@@ -158,7 +201,9 @@ export default function CompanyDashboard({
     vacancyStatus,
     recentActivities,
     vacancyOptions = [],
+    recentVacancies = [],
     filters,
+    quotaCompliance,
 }: Props): ReactElement {
     const currentPeriod = filters.period ?? 'all';
     const isCalendarActive = Boolean(filters.is_calendar);
@@ -169,6 +214,51 @@ export default function CompanyDashboard({
     const [calendarDialogOpen, setCalendarDialogOpen] = useState(false);
     const [startDateInput, setStartDateInput] = useState(filters.start_date ?? '');
     const [endDateInput, setEndDateInput] = useState(filters.end_date ?? '');
+
+    // Disability Quota Settings Dialog State
+    const [quotaDialogOpen, setQuotaDialogOpen] = useState(false);
+    const [quotaTotalEmployees, setQuotaTotalEmployees] = useState(
+        quotaCompliance?.total_employees != null ? String(quotaCompliance.total_employees) : ''
+    );
+    const [quotaExistingDisability, setQuotaExistingDisability] = useState(
+        String(quotaCompliance?.existing_disability_employees ?? 0)
+    );
+    const [quotaSaving, setQuotaSaving] = useState(false);
+    const [quotaErrors, setQuotaErrors] = useState<Record<string, string>>({});
+
+    const openQuotaDialog = (): void => {
+        setQuotaTotalEmployees(
+            quotaCompliance?.total_employees != null ? String(quotaCompliance.total_employees) : ''
+        );
+        setQuotaExistingDisability(String(quotaCompliance?.existing_disability_employees ?? 0));
+        setQuotaErrors({});
+        setQuotaDialogOpen(true);
+    };
+
+    const submitQuotaSettings = (): void => {
+        setQuotaSaving(true);
+        setQuotaErrors({});
+        router.patch(
+            '/company/quota-settings',
+            {
+                total_employees: quotaTotalEmployees === '' ? null : Number(quotaTotalEmployees),
+                existing_disability_employees:
+                    quotaExistingDisability === '' ? 0 : Number(quotaExistingDisability),
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setQuotaDialogOpen(false);
+                },
+                onError: (errors) => {
+                    setQuotaErrors(errors);
+                },
+                onFinish: () => {
+                    setQuotaSaving(false);
+                },
+            }
+        );
+    };
 
     // Hover state for interactive SVG trend chart
     const [hoveredTrendIndex, setHoveredTrendIndex] = useState<number | null>(null);
@@ -648,6 +738,367 @@ export default function CompanyDashboard({
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
+
+                {/* Quota Compliance Settings Dialog */}
+                <Dialog open={quotaDialogOpen} onOpenChange={setQuotaDialogOpen}>
+                    <DialogContent className="sm:max-w-[460px] rounded-2xl border-slate-200 dark:border-[#2B3750] dark:bg-[#131B2E]">
+                        <DialogHeader>
+                            <DialogTitle className="text-lg font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                                <Scale className="h-5 w-5 text-blue-700 dark:text-blue-400" />
+                                Pengaturan Data Kuota Disabilitas
+                            </DialogTitle>
+                            <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
+                                Sesuai UU No. 8 Tahun 2016 Pasal 53: sektor swasta wajib minimal 1% dan Pemerintah/Pemda/BUMN/BUMD wajib minimal 2% pekerja penyandang disabilitas.
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="space-y-4 py-2">
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                    Jenis Entitas / Perusahaan
+                                </label>
+                                <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-[#2B3750] bg-slate-50 dark:bg-[#0A0F1A] px-3 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                    <span className="truncate">
+                                        {quotaCompliance?.company_type || 'Perseroan Terbatas (PT)'}
+                                    </span>
+                                    <span className="shrink-0 rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">
+                                        Kuota {quotaCompliance?.required_percentage ?? 1}%
+                                    </span>
+                                </div>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                    Mengikuti jenis entitas yang dipilih saat{' '}
+                                    <Link
+                                        href="/company/verification"
+                                        className="font-semibold text-blue-700 dark:text-blue-400 hover:underline"
+                                    >
+                                        Verifikasi Akun Perusahaan
+                                    </Link>
+                                    .
+                                </p>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                    Total Seluruh Pegawai Perusahaan
+                                </label>
+                                <Input
+                                    type="number"
+                                    min={1}
+                                    placeholder="Contoh: 150"
+                                    value={quotaTotalEmployees}
+                                    onChange={(e) => setQuotaTotalEmployees(e.target.value)}
+                                    className="rounded-xl border-slate-200 dark:border-[#2B3750] dark:bg-[#0A0F1A]"
+                                />
+                                {quotaErrors.total_employees && (
+                                    <p className="text-xs font-medium text-rose-600">{quotaErrors.total_employees}</p>
+                                )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                    Pekerja Disabilitas Eksisting (Di Luar Rekrutmen Prosera)
+                                </label>
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    placeholder="Contoh: 1"
+                                    value={quotaExistingDisability}
+                                    onChange={(e) => setQuotaExistingDisability(e.target.value)}
+                                    className="rounded-xl border-slate-200 dark:border-[#2B3750] dark:bg-[#0A0F1A]"
+                                />
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                    Kandidat disabilitas yang diterima lewat Prosera ({quotaCompliance?.hired_disability_via_prosera ?? 0} orang) akan dijumlahkan otomatis.
+                                </p>
+                                {quotaErrors.existing_disability_employees && (
+                                    <p className="text-xs font-medium text-rose-600">
+                                        {quotaErrors.existing_disability_employees}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+
+                        <DialogFooter className="gap-2 sm:gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setQuotaDialogOpen(false)}
+                                className="rounded-xl text-xs font-semibold"
+                            >
+                                Batal
+                            </Button>
+                            <Button
+                                type="button"
+                                disabled={quotaSaving || !quotaTotalEmployees || Number(quotaTotalEmployees) < 1}
+                                onClick={submitQuotaSettings}
+                                className="rounded-xl bg-brand-cta text-white text-xs font-bold hover:opacity-95"
+                            >
+                                {quotaSaving ? 'Menyimpan...' : 'Simpan Data Kuota'}
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+
+                {/* Kepatuhan Kuota Pekerja Disabilitas (UU No. 8 Tahun 2016 Pasal 53) */}
+                {quotaCompliance && (() => {
+                    const gaugePercent = !quotaCompliance.has_employee_count
+                        ? 0
+                        : quotaCompliance.required_minimum && quotaCompliance.required_minimum > 0
+                          ? Math.min(
+                                100,
+                                Math.round(
+                                    (quotaCompliance.total_disability_employees /
+                                        quotaCompliance.required_minimum) *
+                                        100
+                                )
+                            )
+                          : 100;
+
+                    const formattedActualPct = quotaCompliance.actual_percentage
+                        .toFixed(2)
+                        .replace(/\.00$/, '');
+
+                    return (
+                        <MotionCard className="rounded-2xl border border-slate-200 dark:border-[#2B3750] bg-white dark:bg-[#131B2E] p-5 shadow-sm">
+                            {/* Header */}
+                            <div className="flex flex-col gap-3 border-b border-slate-100 dark:border-[#2B3750] pb-4 lg:flex-row lg:items-center lg:justify-between">
+                                <div className="space-y-1">
+                                    <div className="flex flex-wrap items-center gap-2.5">
+                                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400">
+                                            <Scale className="h-4 w-4" />
+                                        </span>
+                                        <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
+                                            Kepatuhan Kuota Pekerja Disabilitas
+                                        </h2>
+                                        {!quotaCompliance.has_employee_count ? (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                                                <Info className="h-3.5 w-3.5" />
+                                                Data Pegawai Belum Diisi
+                                            </span>
+                                        ) : quotaCompliance.is_compliant ? (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                                Sudah Mencapai Target
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                                                <ShieldAlert className="h-3.5 w-3.5" />
+                                                Belum Mencapai Target
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        Mengacu pada{' '}
+                                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                            UU No. 8 Tahun 2016 Pasal 53
+                                        </span>{' '}
+                                        · {quotaCompliance.company_type} (Wajib min.{' '}
+                                        <span className="font-bold text-slate-700 dark:text-slate-200">
+                                            {quotaCompliance.required_percentage}%
+                                        </span>
+                                        )
+                                    </p>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={openQuotaDialog}
+                                        className="rounded-xl border-slate-200 dark:border-[#2B3750] text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1A243D]"
+                                    >
+                                        <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                                        {quotaCompliance.has_employee_count
+                                            ? 'Ubah Data Pegawai'
+                                            : 'Atur Data Pegawai'}
+                                    </Button>
+                                    {quotaCompliance.has_employee_count &&
+                                        quotaCompliance.is_compliant === false && (
+                                            <Link
+                                                href="/company/vacancies"
+                                                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-cta px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-95"
+                                            >
+                                                Buka Lowongan Inklusif
+                                                <ArrowRight className="h-3.5 w-3.5" />
+                                            </Link>
+                                        )}
+                                </div>
+                            </div>
+
+                            {/* Body: Semicircle Gauge + KPI Breakdown */}
+                            <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
+                                {/* Left: Semicircle Gauge */}
+                                <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A]/80 px-4 py-4">
+                                    <svg
+                                        viewBox="0 0 220 124"
+                                        className="w-full max-w-[210px] h-auto"
+                                        role="img"
+                                        aria-label={`Capaian kuota pekerja disabilitas ${
+                                            quotaCompliance.has_employee_count
+                                                ? `${formattedActualPct}% dari target ${quotaCompliance.required_percentage}%`
+                                                : `belum dihitung, target ${quotaCompliance.required_percentage}%`
+                                        }`}
+                                    >
+                                        {/* Track Arc (180 deg) */}
+                                        <path
+                                            d="M 24 104 A 86 86 0 0 1 196 104"
+                                            fill="none"
+                                            strokeWidth="14"
+                                            strokeLinecap="round"
+                                            className="stroke-slate-200 dark:stroke-[#2B3750]"
+                                        />
+                                        {/* Progress Arc */}
+                                        <path
+                                            d="M 24 104 A 86 86 0 0 1 196 104"
+                                            fill="none"
+                                            pathLength={100}
+                                            strokeDasharray="100"
+                                            strokeDashoffset={100 - gaugePercent}
+                                            strokeWidth="14"
+                                            strokeLinecap="round"
+                                            className={`transition-all duration-700 ${
+                                                !quotaCompliance.has_employee_count
+                                                    ? 'stroke-slate-300 dark:stroke-slate-700'
+                                                    : quotaCompliance.is_compliant
+                                                      ? 'stroke-emerald-500'
+                                                      : 'stroke-blue-600 dark:stroke-blue-500'
+                                            }`}
+                                        />
+                                        {/* Center Percentage */}
+                                        <text
+                                            x="110"
+                                            y="82"
+                                            textAnchor="middle"
+                                            className="fill-slate-900 dark:fill-slate-100 text-[26px] font-extrabold"
+                                        >
+                                            {quotaCompliance.has_employee_count
+                                                ? `${formattedActualPct}%`
+                                                : '--%'}
+                                        </text>
+                                        <text
+                                            x="110"
+                                            y="100"
+                                            textAnchor="middle"
+                                            className="fill-slate-500 dark:fill-slate-400 text-[11px] font-semibold"
+                                        >
+                                            Target {quotaCompliance.required_percentage}%
+                                        </text>
+                                        {/* End Labels */}
+                                        <text
+                                            x="24"
+                                            y="120"
+                                            textAnchor="middle"
+                                            className="fill-slate-400 dark:fill-slate-500 text-[10px] font-semibold"
+                                        >
+                                            0%
+                                        </text>
+                                        <text
+                                            x="196"
+                                            y="120"
+                                            textAnchor="middle"
+                                            className="fill-slate-400 dark:fill-slate-500 text-[10px] font-semibold"
+                                        >
+                                            {quotaCompliance.required_percentage}%+
+                                        </text>
+                                    </svg>
+                                    <p className="mt-1 text-center text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                        {quotaCompliance.has_employee_count &&
+                                        quotaCompliance.required_minimum != null
+                                            ? `${quotaCompliance.total_disability_employees} dari ${quotaCompliance.required_minimum} min. pekerja disabilitas`
+                                            : 'Menunggu data total pegawai'}
+                                    </p>
+                                </div>
+
+                                {/* Right: KPI Stat Tiles + Status Callout */}
+                                <div className="lg:col-span-8 flex flex-col justify-between gap-3.5">
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                        <div className="rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A] px-3.5 py-3">
+                                            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                                Total Pegawai
+                                            </div>
+                                            <div className="mt-1 text-lg font-extrabold text-slate-900 dark:text-slate-100">
+                                                {quotaCompliance.has_employee_count
+                                                    ? quotaCompliance.total_employees?.toLocaleString('id-ID')
+                                                    : 'Belum diisi'}
+                                            </div>
+                                            <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                                {quotaCompliance.is_state_sector
+                                                    ? 'Sektor Publik / BUMN / BUMD'
+                                                    : 'Perusahaan Swasta'}
+                                            </div>
+                                        </div>
+
+                                        <div className="rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A] px-3.5 py-3">
+                                            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                                Target Minimal ({quotaCompliance.required_percentage}%)
+                                            </div>
+                                            <div className="mt-1 text-lg font-extrabold text-slate-900 dark:text-slate-100">
+                                                {quotaCompliance.has_employee_count &&
+                                                quotaCompliance.required_minimum != null
+                                                    ? `${quotaCompliance.required_minimum} orang`
+                                                    : 'Belum dihitung'}
+                                            </div>
+                                            <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                                Batas minimum UU 8/2016
+                                            </div>
+                                        </div>
+
+                                        <div className="rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A] px-3.5 py-3">
+                                            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                                Pekerja Disabilitas
+                                            </div>
+                                            <div className="mt-1 text-lg font-extrabold text-blue-700 dark:text-blue-400">
+                                                {quotaCompliance.total_disability_employees} orang
+                                            </div>
+                                            <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                                Eksisting {quotaCompliance.existing_disability_employees} · Prosera{' '}
+                                                {quotaCompliance.hired_disability_via_prosera}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {!quotaCompliance.has_employee_count ? (
+                                        <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-slate-200 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A]/70 px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                                            <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-700 dark:text-blue-400" />
+                                            <span>
+                                                Klik{' '}
+                                                <strong className="text-slate-800 dark:text-slate-100">
+                                                    Atur Data Pegawai
+                                                </strong>{' '}
+                                                untuk mengisi total seluruh pegawai perusahaan agar persentase capaian kuota{' '}
+                                                <strong className="text-slate-800 dark:text-slate-100">
+                                                    {quotaCompliance.required_percentage}%
+                                                </strong>{' '}
+                                                terhitung otomatis (saat ini tercatat{' '}
+                                                {quotaCompliance.total_disability_employees} pekerja disabilitas).
+                                            </span>
+                                        </div>
+                                    ) : quotaCompliance.is_compliant ? (
+                                        <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 px-4 py-3 text-xs text-emerald-800 dark:text-emerald-200">
+                                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                            <span>
+                                                Perusahaan sudah memenuhi batas minimal kuota{' '}
+                                                <strong>{quotaCompliance.required_percentage}%</strong>.{' '}
+                                                {!quotaCompliance.is_state_sector &&
+                                                    'Sesuai PP No. 31 Tahun 2026, perusahaan swasta yang memenuhi syarat berpeluang memperoleh insentif dan apresiasi pemerintah.'}
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
+                                            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                                            <span>
+                                                Masih membutuhkan{' '}
+                                                <strong>{quotaCompliance.shortfall} pekerja disabilitas</strong> lagi
+                                                untuk memenuhi kuota minimal {quotaCompliance.required_percentage}% sesuai UU
+                                                No. 8 Tahun 2016 Pasal 53.
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </MotionCard>
+                    );
+                })()}
 
                 {/* Row 1: 4 Metric Cards */}
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -1296,6 +1747,79 @@ export default function CompanyDashboard({
                             </Link>
                         </div>
                     </div>
+                </div>
+
+                {/* Row 4: Daftar Lowongan Terbaru Perusahaan */}
+                <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 className="text-base font-bold text-[#102B4B] dark:text-white">
+                                Lowongan Perusahaan Terbaru
+                            </h2>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                Ringkasan lowongan terbaru lengkap dengan label aksesibilitas dan model kerja.
+                            </p>
+                        </div>
+                        <Link
+                            href="/company/vacancies"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#1769E0] dark:text-[#38BDF8] hover:underline"
+                        >
+                            <span>Lihat Semua Lowongan</span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                    </div>
+
+                    {recentVacancies.length === 0 ? (
+                        <div className="mt-4 rounded-xl border border-dashed border-slate-200 dark:border-white/10 py-8 text-center text-xs text-slate-400">
+                            Belum ada lowongan yang dibuat oleh perusahaan Anda.
+                        </div>
+                    ) : (
+                        <div className="mt-4 divide-y divide-slate-100 dark:divide-white/10">
+                            {recentVacancies.map((vac) => {
+                                const statusTone =
+                                    vac.status === 'active'
+                                        ? 'bg-[#E8F8F0] text-[#10B981] dark:bg-emerald-950/60 dark:text-emerald-400'
+                                        : vac.status === 'closed'
+                                        ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                                        : 'bg-[#FEF7EC] text-[#F59E0B] dark:bg-amber-950/60 dark:text-amber-400';
+                                const statusText =
+                                    vac.status === 'active' ? 'Aktif' : vac.status === 'closed' ? 'Ditutup' : 'Draft';
+
+                                return (
+                                    <div
+                                        key={vac.id}
+                                        className="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                                    >
+                                        <div className="min-w-0 space-y-1.5">
+                                            <Link
+                                                href={`/jobs/${vac.slug}`}
+                                                className="block truncate text-sm font-bold text-[#102B4B] dark:text-white hover:text-[#1769E0] dark:hover:text-[#38BDF8] transition"
+                                            >
+                                                {vac.title}
+                                            </Link>
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                <DisabilityFriendlyBadge isForDisability={vac.is_for_disability} />
+                                                <WorkModelBadge workModel={vac.work_model} />
+                                                <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                    {vac.location}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-3 shrink-0">
+                                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                                <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                                {vac.applications_count ?? 0} pelamar
+                                            </span>
+                                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusTone}`}>
+                                                {statusText}
+                                            </span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
             </div>
         </CompanyLayout>

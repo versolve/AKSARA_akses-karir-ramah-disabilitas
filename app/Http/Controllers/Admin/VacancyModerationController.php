@@ -33,6 +33,17 @@ class VacancyModerationController extends Controller
             });
         }
 
+        if ($workModel = $request->input('work_model')) {
+            $query->where('work_model', $workModel);
+        }
+
+        $disability = $request->input('disability');
+        if ($disability === 'inclusive') {
+            $query->where('is_for_disability', true);
+        } elseif ($disability === 'non_disability') {
+            $query->where('is_for_disability', false);
+        }
+
         $vacancies = $query->latest()->paginate(15)->withQueryString();
         $vacancies->getCollection()->transform(function (Vacancy $v) {
             $v->quota = $v->getQuotaLimit();
@@ -44,7 +55,7 @@ class VacancyModerationController extends Controller
 
         return Inertia::render('admin/vacancies/index', [
             'vacancies' => $vacancies,
-            'filters' => $request->only(['status', 'search']),
+            'filters' => $request->only(['status', 'search', 'work_model', 'disability']),
             'counts' => [
                 'total' => Vacancy::count(),
                 'active' => Vacancy::where('status', 'active')->count(),

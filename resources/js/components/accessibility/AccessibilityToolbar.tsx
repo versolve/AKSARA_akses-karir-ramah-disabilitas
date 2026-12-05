@@ -10,6 +10,7 @@ type ScaleValue = 80 | 90 | 100 | 110 | 125;
 interface AccessibilityToolbarProps {
     variant?: 'floating' | 'header';
     showMovedNotice?: boolean;
+    headerTone?: 'auto' | 'dark';
 }
 
 function AccessibilityFigureIcon({ className }: { className?: string }): ReactElement {
@@ -29,8 +30,10 @@ function AccessibilityFigureIcon({ className }: { className?: string }): ReactEl
 export function AccessibilityToolbar({
     variant = 'floating',
     showMovedNotice = false,
+    headerTone = 'auto',
 }: AccessibilityToolbarProps = {}): ReactElement {
     const isHeader = variant === 'header';
+    const isDarkHeader = isHeader && headerTone === 'dark';
     const containerRef = useRef<HTMLDivElement>(null);
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const [showMovedNoticeBanner, setShowMovedNoticeBanner] = useState<boolean>(
@@ -225,12 +228,18 @@ export function AccessibilityToolbar({
                     title="Preferensi Aksesibilitas"
                     className={
                         isHeader
-                            ? `relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-slate-100 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769E0] ${
-                                  showMovedNoticeBanner && !showSettings
-                                      ? 'bg-[#EBF5FA] text-[#1769E0] ring-2 ring-[#1769E0]/35 dark:bg-[#0D2352] dark:text-[#38BDF8] dark:ring-[#38BDF8]/40'
-                                      : 'text-[#101B4D] dark:text-slate-200'
-                              }`
-                            : 'relative flex items-center justify-center rounded-full bg-[#123B5D] text-white shadow-xl ring-2 ring-white transition hover:bg-[#0C2742] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95'
+                            ? isDarkHeader
+                                ? `relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] ${
+                                      showMovedNoticeBanner && !showSettings
+                                          ? 'bg-white/15 text-white ring-2 ring-white/40'
+                                          : 'text-white'
+                                  }`
+                                : `relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-slate-100 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
+                                      showMovedNoticeBanner && !showSettings
+                                          ? 'bg-[#EEF2FF] text-[#1D4ED8] ring-2 ring-[#1D4ED8]/35 dark:bg-[#172554] dark:text-[#60A5FA] dark:ring-[#60A5FA]/40'
+                                          : 'text-[#111827] dark:text-slate-200'
+                                  }`
+                            : 'relative flex items-center justify-center rounded-full bg-brand-cta text-white shadow-xl ring-2 ring-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] active:scale-95'
                     }
                     style={isHeader ? undefined : { width: '56px', height: '56px' }}
                 >
@@ -238,7 +247,7 @@ export function AccessibilityToolbar({
                     {isHeader && showMovedNoticeBanner && !showSettings && !ttsEnabled && (
                         <span
                             aria-hidden="true"
-                            className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#1769E0] dark:bg-[#38BDF8]"
+                            className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#1D4ED8] dark:bg-[#60A5FA]"
                         />
                     )}
                     {ttsEnabled && (
@@ -254,8 +263,8 @@ export function AccessibilityToolbar({
                             <span
                                 className={
                                     isHeader
-                                        ? 'relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 border border-[#023D87]'
-                                        : 'relative inline-flex h-4 w-4 rounded-full bg-emerald-500 border-2 border-white dark:border-[#020B3C]'
+                                        ? 'relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 border border-[#0F172A]'
+                                        : 'relative inline-flex h-4 w-4 rounded-full bg-emerald-500 border-2 border-white dark:border-[#0A0F1A]'
                                 }
                             />
                         </span>
@@ -267,11 +276,11 @@ export function AccessibilityToolbar({
                 <div
                     role="status"
                     aria-live="polite"
-                    className="absolute -right-20 sm:right-0 top-full mt-2.5 z-40 w-[min(85vw,270px)] rounded-xl border border-[#1769E0]/30 bg-[#023D87] p-3 text-white shadow-lg dark:border-[#38BDF8]/30 dark:bg-[#0D2352]"
+                    className="absolute -right-20 sm:right-0 top-full mt-2.5 z-40 w-[min(85vw,270px)] rounded-xl border border-[#2563EB]/35 bg-[#0F172A] p-3 text-white shadow-lg dark:border-[#60A5FA]/35 dark:bg-[#172554]"
                 >
                     <span
                         aria-hidden="true"
-                        className="absolute right-[5.9rem] sm:right-3.5 -top-1.5 h-3 w-3 rotate-45 border-l border-t border-[#1769E0]/30 bg-[#023D87] dark:border-[#38BDF8]/30 dark:bg-[#0D2352]"
+                        className="absolute right-[5.9rem] sm:right-3.5 -top-1.5 h-3 w-3 rotate-45 border-l border-t border-[#2563EB]/35 bg-[#0F172A] dark:border-[#60A5FA]/35 dark:bg-[#172554]"
                     />
                     <div className="relative flex items-start gap-2.5">
                         <p className="text-xs leading-snug text-white/95">
@@ -296,13 +305,13 @@ export function AccessibilityToolbar({
                     aria-label="Preferensi aksesibilitas"
                     className={
                         isHeader
-                            ? 'fixed inset-x-4 top-[4.25rem] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2.5 z-50 sm:w-[min(92vw,360px)] rounded-2xl border border-[#D0E5F0] bg-white p-6 text-left text-[#023D87] shadow-2xl dark:border-slate-700 dark:bg-[#07132B] dark:text-white max-h-[82vh] overflow-y-auto'
-                            : 'w-[calc(100vw-3rem)] max-w-sm rounded-2xl border border-[#D0E5F0] bg-white p-6 text-left text-[#023D87] shadow-2xl dark:border-slate-700 dark:bg-[#07132B] dark:text-white max-h-[90vh] overflow-y-auto'
+                            ? 'fixed inset-x-4 top-[4.25rem] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2.5 z-50 sm:w-[min(92vw,360px)] rounded-2xl border border-[#D1D5DB] bg-white p-6 text-left text-[#111827] shadow-2xl dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-white max-h-[82vh] overflow-y-auto'
+                            : 'w-[calc(100vw-3rem)] max-w-sm rounded-2xl border border-[#D1D5DB] bg-white p-6 text-left text-[#111827] shadow-2xl dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-white max-h-[90vh] overflow-y-auto'
                     }
                 >
                     <div className="mb-4 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <h3 className="text-lg font-semibold text-slate-800 dark:text-white">
+                            <h3 className="text-lg font-semibold text-[#111827] dark:text-white">
                                 Aksesibilitas
                             </h3>
                             {ttsEnabled && (
@@ -315,7 +324,7 @@ export function AccessibilityToolbar({
                             type="button"
                             onClick={() => setShowSettings(false)}
                             aria-label="Tutup preferensi"
-                            className="flex items-center justify-center rounded-full hover:bg-[#EBF5FA] dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1]"
+                            className="flex items-center justify-center rounded-full hover:bg-[#EEF2FF] dark:hover:bg-[#1B253B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                             style={{ minWidth: '44px', minHeight: '44px' }}
                         >
                             <X className="h-5 w-5" aria-hidden="true" />

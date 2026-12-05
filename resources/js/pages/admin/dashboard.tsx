@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState, type ReactElement } from 'react';
 import { MotionCard } from '@/components/motion/MotionPrimitives';
+import { DisabilityFriendlyBadge, WorkModelBadge } from '@/components/vacancies/VacancyBadges';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import {
@@ -81,6 +82,10 @@ interface VacancyItem {
     id: number;
     title: string;
     status: string;
+    work_model?: string;
+    location?: string;
+    is_for_disability?: boolean;
+    applications_count?: number;
     created_at: string;
     company_profile?: {
         company_name: string;
@@ -589,6 +594,7 @@ function VacancyStatusDonut({
 export default function AdminDashboard({
     filters = {},
     stats,
+    recentVacancies = [],
     growthPoints = [],
     categoryBreakdown = [],
     vacancyStatuses = { total: 0, items: [] },
@@ -1029,6 +1035,84 @@ export default function AdminDashboard({
                                     ))
                                 )}
                             </div>
+                        </article>
+                    </section>
+
+                    {/* Recent Vacancies Platform Section */}
+                    <section aria-label="Lowongan terbaru di platform">
+                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)]">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h2 className="text-base font-extrabold text-[#101B4D]">
+                                        Lowongan Terbaru di Platform
+                                    </h2>
+                                    <p className="mt-0.5 text-xs text-slate-500">
+                                        Pantau label aksesibilitas disabilitas dan model kerja dari lowongan terbaru.
+                                    </p>
+                                </div>
+                                <Link href="/admin/vacancies" className="text-xs font-bold text-[#1769E0] hover:underline">
+                                    Kelola Semua Lowongan
+                                </Link>
+                            </div>
+
+                            {recentVacancies.length === 0 ? (
+                                <p className="mt-4 rounded-xl bg-slate-50 p-6 text-center text-xs text-slate-400">
+                                    Belum ada lowongan tercatat pada sistem.
+                                </p>
+                            ) : (
+                                <div className="mt-4 divide-y divide-slate-100">
+                                    {recentVacancies.map((vac) => {
+                                        const statusClasses =
+                                            vac.status === 'active'
+                                                ? 'bg-emerald-50 text-emerald-700'
+                                                : vac.status === 'closed'
+                                                ? 'bg-slate-100 text-slate-600'
+                                                : 'bg-amber-50 text-amber-700';
+                                        const statusLabel =
+                                            vac.status === 'active'
+                                                ? 'Aktif'
+                                                : vac.status === 'closed'
+                                                ? 'Ditutup'
+                                                : 'Draft';
+
+                                        return (
+                                            <div
+                                                key={vac.id}
+                                                className="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                                            >
+                                                <div className="min-w-0 space-y-1.5">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="truncate text-sm font-bold text-[#101B4D]">
+                                                            {vac.title}
+                                                        </span>
+                                                        <span className="text-xs font-medium text-slate-500">
+                                                            {vac.company_profile?.company_name ?? 'Perusahaan'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <DisabilityFriendlyBadge isForDisability={vac.is_for_disability} />
+                                                        <WorkModelBadge workModel={vac.work_model} />
+                                                        {vac.location && (
+                                                            <span className="text-xs text-slate-500">
+                                                                {vac.location}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex items-center gap-3 shrink-0">
+                                                    <span className="text-xs font-semibold text-slate-600">
+                                                        {vac.applications_count ?? 0} pelamar
+                                                    </span>
+                                                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${statusClasses}`}>
+                                                        {statusLabel}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </article>
                     </section>
                 </div>

@@ -16,7 +16,8 @@ class UserController extends Controller
 {
     public function index(Request $request): Response
     {
-        $role = $request->input('role', 'pelamar');
+        $rawRole = $request->has('role') ? ($request->input('role') ?? 'all') : 'pelamar';
+        $role = in_array($rawRole, ['pelamar', 'perusahaan', 'admin', 'all'], true) ? $rawRole : 'pelamar';
         $search = $request->input('search');
         $status = $request->input('status');
         $gender = $request->input('gender');
@@ -56,9 +57,17 @@ class UserController extends Controller
         }
 
         if ($disability) {
-            $query->whereHas('accessibilityProfile', function ($q) use ($disability) {
-                $q->where('disability_types', 'like', "%{$disability}%");
-            });
+            if ($disability === 'non_disability') {
+                $query->whereDoesntHave('accessibilityProfile', function ($q) {
+                    $q->whereNotNull('disability_types')
+                        ->where('disability_types', '!=', '[]')
+                        ->where('disability_types', '!=', '');
+                });
+            } else {
+                $query->whereHas('accessibilityProfile', function ($q) use ($disability) {
+                    $q->where('disability_types', 'like', "%{$disability}%");
+                });
+            }
         }
 
         $users = $query->latest()->paginate(10)->withQueryString();

@@ -371,6 +371,7 @@ export default function AiManagementIndex({
       router.reload({
         only: ['configs', 'summary', 'recentLogs', 'model_realtime_usage'],
         preserveScroll: true,
+        showProgress: false,
       });
     }, 8000);
     return () => clearInterval(interval);
@@ -997,36 +998,36 @@ export default function AiManagementIndex({
     switch (provider) {
       case 'gemini':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EAF4FF] text-[#023D87] border border-blue-200/80 shadow-xs">
-            <Cpu className="w-3.5 h-3.5 text-[#1769E0]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#1D4ED8] border border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60 shadow-xs">
+            <Cpu className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400" />
             Google Gemini
           </span>
         );
       case 'openai':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-xs">
-            <Cpu className="w-3.5 h-3.5 text-emerald-600" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60 shadow-xs">
+            <Cpu className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             OpenAI GPT
           </span>
         );
       case 'anthropic':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E0F9FB] text-[#0F4C81] border border-cyan-200/80 shadow-xs">
-            <Bot className="w-3.5 h-3.5 text-[#008899]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200/80 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800/60 shadow-xs">
+            <Bot className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
             Anthropic Claude
           </span>
         );
       case 'mock':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300 shadow-xs">
-            <Terminal className="w-3.5 h-3.5 text-slate-500" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 shadow-xs">
+            <Terminal className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
             Mock Engine (Offline)
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 shadow-xs">
-            <Server className="w-3.5 h-3.5 text-amber-600" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60 shadow-xs">
+            <Server className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             Custom LLM
           </span>
         );
@@ -1499,8 +1500,8 @@ export default function AiManagementIndex({
                                   <span
                                     className={`font-mono px-2 py-0.5 rounded text-xs transition ${
                                       revealedKeys[cfg.id]
-                                        ? 'text-[#023D87] font-semibold bg-[#EAF4FF] border border-blue-200 select-all'
-                                        : 'text-slate-700 bg-slate-100'
+                                        ? 'text-[#1D4ED8] font-semibold bg-blue-50 border border-blue-200 dark:text-blue-300 dark:bg-blue-950/60 dark:border-blue-800/60 select-all'
+                                        : 'text-slate-700 bg-slate-100 dark:text-slate-200 dark:bg-slate-800'
                                     }`}
                                   >
                                     {revealedKeys[cfg.id] || cfg.masked_api_key}
@@ -1613,7 +1614,7 @@ export default function AiManagementIndex({
                               variant="outline"
                               size="sm"
                               onClick={() => handleSetPrimary(cfg)}
-                              className="text-xs font-semibold text-blue-700 bg-blue-50/60 hover:bg-blue-100/70 border-blue-200 h-8 rounded-xl"
+                              className="text-xs font-semibold text-[#1D4ED8] bg-blue-50 hover:bg-blue-100 border-blue-200 dark:text-blue-300 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 dark:border-blue-800/60 h-8 rounded-xl"
                               title="Jadikan provider ini sebagai model aktif utama"
                             >
                               Jadikan Utama
@@ -1625,8 +1626,8 @@ export default function AiManagementIndex({
                             onClick={() => handleToggleActive(cfg)}
                             className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition h-8 ${
                               cfg.is_active
-                                ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
-                                : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
+                                ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700'
+                                : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800/60'
                             }`}
                             title={cfg.is_active ? 'Nonaktifkan Provider' : 'Aktifkan Provider'}
                           >
@@ -1952,8 +1953,8 @@ export default function AiManagementIndex({
                   onClick={() => setRoutingForm({ ...routingForm, mode: 'single_api_rotation' })}
                   className={`p-5 rounded-2xl border transition-all cursor-pointer relative flex flex-col justify-between ${
                     routingForm.mode === 'single_api_rotation'
-                      ? 'bg-blue-50/50 border-[#1769E0] shadow-sm ring-2 ring-[#1769E0]/20'
-                      : 'bg-white border-slate-200 hover:border-slate-300'
+                      ? 'bg-blue-50/50 border-[#1D4ED8] shadow-sm ring-2 ring-[#1D4ED8]/20 dark:bg-blue-950/40 dark:border-blue-500'
+                      : 'bg-white border-slate-200 hover:border-slate-300 dark:bg-[#131B2E] dark:border-[#2B3750]'
                   }`}
                 >
                   <div className="space-y-2.5">
@@ -1968,7 +1969,7 @@ export default function AiManagementIndex({
                         />
                         <h4 className="font-bold text-sm text-[#102B4B]">2. Mode Rotasi 1 API (Multi-Model)</h4>
                       </div>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-100 text-[#1769E0]">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-100 text-[#1D4ED8] dark:bg-blue-950/70 dark:text-blue-300 dark:border dark:border-blue-800/60">
                         Standar Multi-Model
                       </span>
                     </div>
@@ -1989,8 +1990,8 @@ export default function AiManagementIndex({
                   onClick={() => setRoutingForm({ ...routingForm, mode: 'all_api_rotation' })}
                   className={`p-5 rounded-2xl border transition-all cursor-pointer relative flex flex-col justify-between ${
                     routingForm.mode === 'all_api_rotation'
-                      ? 'bg-blue-50/50 border-[#1769E0] shadow-sm ring-2 ring-[#1769E0]/20'
-                      : 'bg-white border-slate-200 hover:border-slate-300'
+                      ? 'bg-blue-50/50 border-[#1D4ED8] shadow-sm ring-2 ring-[#1D4ED8]/20 dark:bg-blue-950/40 dark:border-blue-500'
+                      : 'bg-white border-slate-200 hover:border-slate-300 dark:bg-[#131B2E] dark:border-[#2B3750]'
                   }`}
                 >
                   <div className="space-y-2.5">
@@ -2005,7 +2006,7 @@ export default function AiManagementIndex({
                         />
                         <h4 className="font-bold text-sm text-[#102B4B]">3. Mode Rotasi Semua API (Pool Gabungan)</h4>
                       </div>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#EAF4FF] text-[#023D87]">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-50 text-[#1D4ED8] dark:bg-blue-950/70 dark:text-blue-300 dark:border dark:border-blue-800/60">
                         Multi-Provider Pool
                       </span>
                     </div>
@@ -2114,8 +2115,8 @@ export default function AiManagementIndex({
                     <label
                       className={`flex items-start gap-3 p-3.5 rounded-xl border transition cursor-pointer ${
                         routingForm.strategy === 'failover'
-                          ? 'bg-blue-50/50 border-[#1769E0]'
-                          : 'bg-slate-50/60 border-slate-200'
+                          ? 'bg-blue-50/50 border-[#1D4ED8] dark:bg-blue-950/50 dark:border-blue-500'
+                          : 'bg-slate-50/60 border-slate-200 dark:bg-[#0A0F1A] dark:border-[#2B3750]'
                       }`}
                     >
                       <input
@@ -2126,8 +2127,8 @@ export default function AiManagementIndex({
                         className="w-4 h-4 text-[#1769E0] mt-0.5"
                       />
                       <div>
-                        <div className="text-xs font-bold text-slate-800">Priority Failover (Berurutan)</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs font-bold text-slate-800 dark:text-slate-100">Priority Failover (Berurutan)</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-300">
                           Panggil model/API prioritas pertama terus menerus. Beralih ke kandidat kedua HANYA saat terkena limit 429 atau kuota habis.
                         </div>
                       </div>
@@ -2136,8 +2137,8 @@ export default function AiManagementIndex({
                     <label
                       className={`flex items-start gap-3 p-3.5 rounded-xl border transition cursor-pointer ${
                         routingForm.strategy === 'round_robin'
-                          ? 'bg-blue-50/50 border-[#1769E0]'
-                          : 'bg-slate-50/60 border-slate-200'
+                          ? 'bg-blue-50/50 border-[#1D4ED8] dark:bg-blue-950/50 dark:border-blue-500'
+                          : 'bg-slate-50/60 border-slate-200 dark:bg-[#0A0F1A] dark:border-[#2B3750]'
                       }`}
                     >
                       <input
@@ -2148,8 +2149,8 @@ export default function AiManagementIndex({
                         className="w-4 h-4 text-[#1769E0] mt-0.5"
                       />
                       <div>
-                        <div className="text-xs font-bold text-slate-800">Round-Robin (Beban Seimbang)</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs font-bold text-slate-800 dark:text-slate-100">Round-Robin (Beban Seimbang)</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-300">
                           Setiap panggilan baru memanggil model/API berikutnya secara bergantian agar beban kuota RPM per menit tidak menumpuk di 1 model saja.
                         </div>
                       </div>
