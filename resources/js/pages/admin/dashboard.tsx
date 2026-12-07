@@ -124,6 +124,8 @@ interface ActivityItem {
     icon: string;
     type?: string;
     bg: string;
+    avatar?: string | null;
+    actor_name?: string | null;
 }
 
 interface Props {
@@ -179,40 +181,48 @@ function KpiCard({
     rightLabel: string;
     rightValue: string | number;
 }): ReactElement {
+    const accentStyle = iconBg.includes('#10B981')
+        ? 'border-t-[3px] border-t-[#10B981] dark:border-t-emerald-400 bg-gradient-to-br from-white via-white to-emerald-50/45 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A]'
+        : iconBg.includes('#008899')
+          ? 'border-t-[3px] border-t-[#008899] dark:border-t-cyan-400 bg-gradient-to-br from-white via-white to-cyan-50/45 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A]'
+          : iconBg.includes('#F59E0B')
+            ? 'border-t-[3px] border-t-[#F59E0B] dark:border-t-amber-400 bg-gradient-to-br from-white via-white to-amber-50/45 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A]'
+            : 'border-t-[3px] border-t-[#1769E0] dark:border-t-[#38BDF8] bg-gradient-to-br from-white via-white to-blue-50/45 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A]';
+
     return (
         <MotionCard
             index={index}
             immediate
-            className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)] transition-shadow hover:shadow-md"
+            className={`flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#CBD5E1]/90 border-b-[3px] border-b-slate-300/90 dark:border-white/15 dark:border-b-black/50 ${accentStyle} p-5 shadow-[0_8px_20px_-6px_rgba(16,27,77,0.12),0_3px_6px_-2px_rgba(16,27,77,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-8px_rgba(16,27,77,0.18),0_6px_12px_-4px_rgba(16,27,77,0.10)] dark:hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.65)]`}
         >
             <div className="flex items-start gap-4">
-                <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${iconBg}`}>
+                <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl shadow-sm ring-1 ring-inset ring-black/5 dark:ring-white/10 ${iconBg}`}>
                     <Icon className="h-7 w-7" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-500">{title}</p>
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{title}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-2.5">
-                        <span className="text-3xl font-extrabold tracking-tight text-[#101B4D]">
+                        <span className="text-3xl font-extrabold tracking-tight text-[#101B4D] dark:text-white">
                             {typeof value === 'number' ? numberFormat.format(value) : value}
                         </span>
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-600">
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 ring-1 ring-inset ring-emerald-200/70 dark:ring-emerald-800/50">
                             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                             {growth}
                         </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-400">{subtext}</p>
+                    <p className="mt-1 text-xs font-light text-slate-700 dark:text-slate-300">{subtext}</p>
                 </div>
             </div>
-            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5">
+            <div className="-mx-5 -mb-5 mt-4 flex items-center justify-between border-t border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] px-5 py-3.5">
                 <div>
-                    <p className="text-xs text-slate-400">{leftLabel}</p>
-                    <p className="mt-0.5 text-sm font-bold text-[#101B4D]">
+                    <p className="text-xs font-light text-slate-700 dark:text-slate-300">{leftLabel}</p>
+                    <p className="mt-0.5 text-sm font-bold text-[#101B4D] dark:text-white">
                         {typeof leftValue === 'number' ? numberFormat.format(leftValue) : leftValue}
                     </p>
                 </div>
                 <div className="text-right">
-                    <p className="text-xs text-slate-400">{rightLabel}</p>
-                    <p className="mt-0.5 text-sm font-bold text-[#101B4D]">
+                    <p className="text-xs font-light text-slate-700 dark:text-slate-300">{rightLabel}</p>
+                    <p className="mt-0.5 text-sm font-bold text-[#101B4D] dark:text-white">
                         {typeof rightValue === 'number' ? numberFormat.format(rightValue) : rightValue}
                     </p>
                 </div>
@@ -605,6 +615,7 @@ export default function AdminDashboard({
     const currentYear = new Date().getFullYear();
 
     // Calendar Dialog state for custom date range selection
+    const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
     const [calendarDialogOpen, setCalendarDialogOpen] = useState(false);
     const [startDateInput, setStartDateInput] = useState(filters.start_date ?? '');
     const [endDateInput, setEndDateInput] = useState(filters.end_date ?? '');
@@ -689,7 +700,7 @@ export default function AdminDashboard({
     return (
         <AdminLayout>
             <Head title="Dashboard Admin - Prosera" />
-            <main className="min-h-full w-full overflow-x-hidden bg-[#F5F9FF] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8">
+            <main className="min-h-full w-full overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-[1440px] space-y-6">
                     {/* Header with Centralized Time Filter */}
                     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -824,7 +835,7 @@ export default function AdminDashboard({
                             value={stats.total_users}
                             growth={stats.growth_rates?.users ?? '12%'}
                             icon={Users}
-                            iconBg="bg-[#EBF5FA] text-[#1769E0]"
+                            iconBg="bg-[#EBF5FA] text-[#1769E0] dark:bg-blue-950/60 dark:text-[#38BDF8]"
                             leftLabel="Pelamar"
                             leftValue={stats.total_seekers}
                             rightLabel="Perusahaan"
@@ -836,7 +847,7 @@ export default function AdminDashboard({
                             value={stats.active_vacancies}
                             growth={stats.growth_rates?.vacancies ?? '20%'}
                             icon={Briefcase}
-                            iconBg="bg-[#ECFDF5] text-[#10B981]"
+                            iconBg="bg-[#ECFDF5] text-[#10B981] dark:bg-emerald-950/60 dark:text-emerald-400"
                             leftLabel="Total Dibuat"
                             leftValue={stats.total_vacancies}
                             rightLabel="Saat Ini Aktif"
@@ -848,7 +859,7 @@ export default function AdminDashboard({
                             value={stats.total_applications}
                             growth={stats.growth_rates?.applications ?? '18%'}
                             icon={FileText}
-                            iconBg="bg-[#E0F9FB] text-[#008899]"
+                            iconBg="bg-[#E0F9FB] text-[#008899] dark:bg-cyan-950/60 dark:text-cyan-300"
                             leftLabel="Diproses"
                             leftValue={stats.processed_applications ?? 0}
                             rightLabel="Diterima"
@@ -860,7 +871,7 @@ export default function AdminDashboard({
                             value={stats.total_companies}
                             growth={stats.growth_rates?.companies ?? '15%'}
                             icon={Building2}
-                            iconBg="bg-[#FFFBEB] text-[#F59E0B]"
+                            iconBg="bg-[#FFFBEB] text-[#F59E0B] dark:bg-amber-950/60 dark:text-amber-400"
                             leftLabel="Terverifikasi"
                             leftValue={stats.verified_companies}
                             rightLabel="Menunggu Verifikasi"
@@ -871,7 +882,7 @@ export default function AdminDashboard({
                     {/* Middle Section: Tren Pertumbuhan Pengguna (Flexible Scale) & Distribusi Pengguna */}
                     <section className="grid gap-5 lg:grid-cols-[1.8fr_1.2fr]">
                         {/* Tren Pertumbuhan Pengguna */}
-                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)]">
+                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#CBD5E1]/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/90 dark:border-white/15 dark:border-t-[#38BDF8]/70 dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,27,77,0.12),0_3px_6px_-2px_rgba(16,27,77,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]">
                             <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                                 <div>
                                     <h2 className="flex items-center gap-1.5 text-base font-extrabold text-[#101B4D]">
@@ -895,7 +906,7 @@ export default function AdminDashboard({
                         </article>
 
                         {/* Distribusi Pengguna */}
-                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)]">
+                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#CBD5E1]/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/90 dark:border-white/15 dark:border-t-[#38BDF8]/70 dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,27,77,0.12),0_3px_6px_-2px_rgba(16,27,77,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]">
                             <div className="mb-4 flex items-center justify-between">
                                 <h2 className="flex items-center gap-1.5 text-base font-extrabold text-[#101B4D]">
                                     Distribusi Pengguna
@@ -954,7 +965,7 @@ export default function AdminDashboard({
                     {/* Bottom Section: 3 Cards Grid */}
                     <section className="grid gap-5 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
                         {/* Card 1: Lowongan Berdasarkan Kategori Pekerjaan */}
-                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)]">
+                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#CBD5E1]/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/90 dark:border-white/15 dark:border-t-[#38BDF8]/70 dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,27,77,0.12),0_3px_6px_-2px_rgba(16,27,77,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]">
                             <div className="flex items-center justify-between">
                                 <h2 className="flex items-center gap-1.5 text-base font-extrabold text-[#101B4D]">
                                     Lowongan Berdasarkan Kategori Pekerjaan
@@ -992,7 +1003,7 @@ export default function AdminDashboard({
                         </article>
 
                         {/* Card 2: Status Lowongan */}
-                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)]">
+                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#CBD5E1]/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/90 dark:border-white/15 dark:border-t-[#38BDF8]/70 dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,27,77,0.12),0_3px_6px_-2px_rgba(16,27,77,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]">
                             <div className="flex items-center justify-between">
                                 <h2 className="flex items-center gap-1.5 text-base font-extrabold text-[#101B4D]">
                                     Status Lowongan
@@ -1006,7 +1017,7 @@ export default function AdminDashboard({
                         </article>
 
                         {/* Card 3: Aktivitas Terbaru (Realtime from DB) */}
-                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)] md:col-span-2 xl:col-span-1">
+                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#CBD5E1]/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/90 dark:border-white/15 dark:border-t-[#38BDF8]/70 dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,27,77,0.12),0_3px_6px_-2px_rgba(16,27,77,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] md:col-span-2 xl:col-span-1">
                             <div className="flex items-center justify-between">
                                 <h2 className="text-base font-extrabold text-[#101B4D]">Aktivitas Terbaru</h2>
                                 <Link href="/admin/vacancies" className="text-xs font-bold text-[#1769E0] hover:underline">
@@ -1020,19 +1031,38 @@ export default function AdminDashboard({
                                         Belum ada aktivitas tercatat pada sistem.
                                     </p>
                                 ) : (
-                                    recentActivities.map((act) => (
-                                        <div key={act.id} className="flex items-center gap-3 min-w-0">
-                                            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${act.bg}`}>
-                                                {renderActivityIcon(act.icon)}
+                                    recentActivities.map((act) => {
+                                        const showAvatar = Boolean(act.avatar) && !failedAvatars[String(act.id)];
+                                        return (
+                                            <div key={act.id} className="flex items-center gap-3 min-w-0">
+                                                {showAvatar ? (
+                                                    <div className="h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#050E2E] shadow-xs">
+                                                        <img
+                                                            src={act.avatar!}
+                                                            alt={act.actor_name || act.title}
+                                                            className="h-full w-full object-cover"
+                                                            onError={() =>
+                                                                setFailedAvatars((prev) => ({
+                                                                    ...prev,
+                                                                    [String(act.id)]: true,
+                                                                }))
+                                                            }
+                                                        />
+                                                    </div>
+                                                ) : (
+                                                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${act.bg}`}>
+                                                        {renderActivityIcon(act.icon)}
+                                                    </div>
+                                                )}
+                                                <p className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700 dark:text-slate-100" title={act.title}>
+                                                    {act.title}
+                                                </p>
+                                                <span className="shrink-0 text-[11px] font-medium text-slate-400 dark:text-slate-300 whitespace-nowrap">
+                                                    {act.time}
+                                                </span>
                                             </div>
-                                            <p className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-700" title={act.title}>
-                                                {act.title}
-                                            </p>
-                                            <span className="shrink-0 text-[11px] font-medium text-slate-400 whitespace-nowrap">
-                                                {act.time}
-                                            </span>
-                                        </div>
-                                    ))
+                                        );
+                                    })
                                 )}
                             </div>
                         </article>
@@ -1040,7 +1070,7 @@ export default function AdminDashboard({
 
                     {/* Recent Vacancies Platform Section */}
                     <section aria-label="Lowongan terbaru di platform">
-                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_2px_10px_rgba(16,27,77,0.02)]">
+                        <article className="min-w-0 overflow-hidden rounded-2xl border border-[#CBD5E1]/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/90 dark:border-white/15 dark:border-t-[#38BDF8]/70 dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,27,77,0.12),0_3px_6px_-2px_rgba(16,27,77,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <h2 className="text-base font-extrabold text-[#101B4D]">

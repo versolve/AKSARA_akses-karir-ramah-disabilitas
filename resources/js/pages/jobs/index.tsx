@@ -502,6 +502,24 @@ export default function JobsIndex({
         return () => observer.disconnect();
     }, [nextPageUrl, loadMoreJobs]);
 
+    useEffect(() => {
+        if (typeof window === 'undefined' || CSS.supports('animation-timeline', 'scroll()')) {
+            return;
+        }
+        const scrollers = Array.from(document.querySelectorAll<HTMLElement>('.scroll-fade-y'));
+        const update = (el: HTMLElement): void => {
+            el.classList.toggle('more-start', el.scrollTop > 2);
+            el.classList.toggle('more-end', el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+        };
+        const listeners = scrollers.map((el) => {
+            update(el);
+            const handler = (): void => update(el);
+            el.addEventListener('scroll', handler, { passive: true });
+            return () => el.removeEventListener('scroll', handler);
+        });
+        return () => listeners.forEach((cleanup) => cleanup());
+    }, [selectedJob?.id, isMobileFilterOpen]);
+
     const totalCount = vacancies.total ?? jobItems.length;
 
     return (
@@ -511,7 +529,8 @@ export default function JobsIndex({
             <div className="space-y-6 py-6 sm:py-8">
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
                     {/* ===================== 1. LEFT COLUMN: FILTER PENCARIAN (3 COLS) ===================== */}
-                    <div className="rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-4 shadow-xs sm:p-5 lg:sticky lg:top-24 lg:col-span-3 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-200 dark:[&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-slate-300">
+                    <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] shadow-xs lg:sticky lg:top-6 lg:col-span-3">
+                        <div className="p-4 sm:p-5 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto scroll-fade-y">
                         {/* Header: Clickable on mobile to toggle minimize with animated 'V' */}
                         <div className="flex items-center justify-between border-b border-[#F1F5F9] dark:border-white/10 pb-3.5">
                             <button
@@ -915,6 +934,7 @@ export default function JobsIndex({
                     </div>
                 </div>
             </div>
+            </div>
 
                     {/* ===================== 2. MIDDLE COLUMN: DAFTAR LOWONGAN (5 COLS) ===================== */}
                     <div className="space-y-4 lg:col-span-5">
@@ -1233,9 +1253,10 @@ export default function JobsIndex({
                     </div>
 
                     {/* ===================== 3. RIGHT COLUMN: PREVIEW LOWONGAN (4 COLS) ===================== */}
-                    <div className="sticky top-24 hidden lg:col-span-4 lg:block">
+                    <div className="sticky top-6 hidden lg:col-span-4 lg:block">
                         {selectedJob ? (
-                            <div className="space-y-5 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-sm">
+                            <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] shadow-sm">
+                            <div className="space-y-5 p-6 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto scroll-fade-y">
                                 {/* Company Header */}
                                 <div className="flex items-center gap-3 border-b border-[#F1F5F9] dark:border-white/10 pb-4">
                                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#DCFCE7] dark:border-emerald-800/40 bg-[#F0FDF4] dark:bg-emerald-950/50 text-base font-extrabold text-[#16A36B] dark:text-emerald-400 overflow-hidden">
@@ -1403,6 +1424,7 @@ export default function JobsIndex({
                                         <Bookmark className={`h-5 w-5 ${savedIds.includes(selectedJob.id) ? 'fill-[#1769E0]' : ''}`} />
                                     </button>
                                 </div>
+                            </div>
                             </div>
                         ) : (
                             <div className="rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-8 text-center text-xs text-slate-400 dark:text-slate-500">

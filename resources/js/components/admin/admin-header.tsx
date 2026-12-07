@@ -50,7 +50,7 @@ export function AdminHeader({
         adminNotifications.filter((n) => !n.is_read).length) as number;
 
     return (
-        <header className="bg-brand-header sticky top-0 z-30 flex h-[72px] w-full items-center justify-between border-b border-white/12 px-4 sm:px-7">
+        <header className="bg-brand-header sticky top-0 z-30 flex h-[72px] w-full shrink-0 items-center justify-between border-b border-white/12 px-4 sm:px-7">
             {/* Left side: Mobile Hamburger & Logo (on desktop logo lives in Sidebar) */}
             <div className="flex items-center gap-2 sm:gap-4 lg:hidden">
                 <button

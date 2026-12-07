@@ -355,7 +355,7 @@ export default function AdminVacanciesIndex({ vacancies, filters, counts }: Prop
   return (
     <AdminLayout>
       <Head title="Kelola Lowongan - Prosera" />
-      <main className="min-h-screen bg-[#F5F9FD] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8">
+      <main className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px]">
           {flash?.status && (
             <div className="mb-4 flex items-center gap-2.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300 shadow-xs">

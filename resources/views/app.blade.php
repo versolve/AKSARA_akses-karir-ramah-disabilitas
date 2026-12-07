@@ -30,8 +30,6 @@
         <style>
             html {
                 background-color: #FFFFFF;
-                overflow-y: scroll;
-                scrollbar-gutter: stable;
             }
 
             html.dark {

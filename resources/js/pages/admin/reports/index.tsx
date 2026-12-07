@@ -133,7 +133,7 @@ export default function BusinessIntelligencePage({
         <AdminLayout>
             <Head title="Business Intelligence - Prosera Admin" />
 
-            <main className="min-h-full bg-[#F8FAFC] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8">
+            <main className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-[1600px] space-y-6">
                     {/* Top Header */}
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

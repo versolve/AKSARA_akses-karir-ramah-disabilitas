@@ -175,7 +175,6 @@ export default function CompanyApplicationsIndex({
 
     // View & Drawer state
     const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
-    const [selectedIds, setSelectedIds] = useState<number[]>([]);
     const [selectedApp, setSelectedApp] = useState<ApplicationItem | null>(null);
     const [drawerTab, setDrawerTab] = useState<'detail' | 'documents' | 'timeline'>('detail');
 
@@ -238,16 +237,6 @@ export default function CompanyApplicationsIndex({
         });
     };
 
-    // Interactive KPI Card filter handler (clicking an active card resets to 'all')
-    const handleTabChange = (newTab: 'all' | 'need_review' | 'in_process' | 'decided'): void => {
-        const nextTab = newTab !== 'all' && activeTab === newTab ? 'all' : newTab;
-        setStageFilter('all');
-        if (nextTab !== 'all' && viewMode === 'kanban') {
-            setViewMode('table');
-        }
-        applyFilters({ tab: nextTab, stage: undefined });
-    };
-
     const handleViewModeChange = (mode: 'table' | 'kanban'): void => {
         setViewMode(mode);
         if (mode === 'kanban' && (activeTab !== 'all' || stageFilter !== 'all')) {
@@ -266,23 +255,7 @@ export default function CompanyApplicationsIndex({
         router.get('/company/applications', { tab: 'all' }, { preserveState: true, preserveScroll: true });
     };
 
-    // Checkbox toggles
     const appList = applications?.data ?? [];
-    const toggleSelectAll = (): void => {
-        if (selectedIds.length === appList.length && appList.length > 0) {
-            setSelectedIds([]);
-        } else {
-            setSelectedIds(appList.map((a) => a.id));
-        }
-    };
-
-    const toggleSelectOne = (id: number): void => {
-        if (selectedIds.includes(id)) {
-            setSelectedIds(selectedIds.filter((item) => item !== id));
-        } else {
-            setSelectedIds([...selectedIds, id]);
-        }
-    };
 
     // Pipeline Stage Helpers (Action-Driven Flow)
     const getStageKey = (app: ApplicationItem): NonNullable<ApplicationItem['stage_key']> => {
@@ -805,147 +778,69 @@ export default function CompanyApplicationsIndex({
                     </div>
                 )}
 
-                {/* 4 Interactive KPI Filter Cards */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {/* Card 1: Semua Lamaran */}
-                    <button
-                        type="button"
-                        onClick={() => handleTabChange('all')}
-                        className={`group text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
-                            activeTab === 'all'
-                                ? 'border-[#1769E0] bg-blue-50/20 ring-2 ring-[#1769E0]/20'
-                                : 'border-slate-100 bg-white hover:border-slate-200'
-                        }`}
-                    >
-                        <div className="flex items-center justify-between gap-2">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#1769E0]">
-                                <Users className="h-6 w-6" />
-                            </div>
-                            <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
-                                    activeTab === 'all'
-                                        ? 'bg-[#1769E0] text-white'
-                                        : 'bg-slate-100 text-slate-400 opacity-0 group-hover:opacity-100'
-                                }`}
+                {/* 4 Summary KPI Cards */}
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    {[
+                        {
+                            key: 'all',
+                            title: 'Semua Lamaran',
+                            value: stats?.all ?? 0,
+                            subtitle: 'Total lamaran yang diterima',
+                            icon: Users,
+                            iconBg: 'bg-[#EBF3FE] dark:bg-blue-950/60 text-[#1769E0] dark:text-[#38BDF8] ring-blue-500/15',
+                            cardStyle: 'border-t-[#1769E0] dark:border-t-[#38BDF8] to-blue-50/45',
+                        },
+                        {
+                            key: 'need_review',
+                            title: 'Perlu Ditinjau',
+                            value: stats?.need_review ?? 0,
+                            subtitle: 'Lamaran baru menunggu review',
+                            icon: FileSearch,
+                            iconBg: 'bg-[#FEF7EC] dark:bg-amber-950/60 text-[#F59E0B] dark:text-amber-400 ring-amber-500/15',
+                            cardStyle: 'border-t-amber-500 dark:border-t-amber-400 to-amber-50/45',
+                        },
+                        {
+                            key: 'in_process',
+                            title: 'Proses Seleksi',
+                            value: stats?.in_process ?? 0,
+                            subtitle: 'Lamaran dalam tahapan seleksi',
+                            icon: Layers,
+                            iconBg: 'bg-[#E0F9FB] dark:bg-cyan-950/60 text-[#008899] dark:text-cyan-300 ring-cyan-500/15',
+                            cardStyle: 'border-t-cyan-600 dark:border-t-cyan-400 to-cyan-50/45',
+                        },
+                        {
+                            key: 'decided',
+                            title: 'Keputusan Lamaran',
+                            value: stats?.decided ?? 0,
+                            subtitle: 'Telah diputuskan (diterima/ditolak)',
+                            icon: CheckCircle2,
+                            iconBg: 'bg-[#E8F8F0] dark:bg-emerald-950/60 text-[#10B981] dark:text-emerald-400 ring-emerald-500/15',
+                            cardStyle: 'border-t-emerald-500 dark:border-t-emerald-400 to-emerald-50/45',
+                        },
+                    ].map((card) => {
+                        const Icon = card.icon;
+                        return (
+                            <div
+                                key={card.key}
+                                className={`flex h-full items-start gap-4 overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white ${card.cardStyle} dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]`}
                             >
-                                {activeTab === 'all' ? 'Filter Aktif' : 'Tampilkan Semua'}
-                            </span>
-                        </div>
-                        <div className="mt-3">
-                            <p className="text-xs font-bold text-slate-500">Semua Lamaran</p>
-                            <p className="mt-1 text-3xl font-black text-[#102B4B]">
-                                {(stats?.all ?? 0).toLocaleString('id-ID')}
-                            </p>
-                            <p className="mt-1 text-[11px] text-slate-400 font-medium">
-                                Total lamaran yang diterima
-                            </p>
-                        </div>
-                    </button>
-
-                    {/* Card 2: Perlu Ditinjau */}
-                    <button
-                        type="button"
-                        onClick={() => handleTabChange('need_review')}
-                        className={`group text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
-                            activeTab === 'need_review'
-                                ? 'border-amber-400 bg-amber-50/20 ring-2 ring-amber-400/20'
-                                : 'border-slate-100 bg-white hover:border-slate-200'
-                        }`}
-                    >
-                        <div className="flex items-center justify-between gap-2">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-                                <FileSearch className="h-6 w-6" />
+                                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-sm ring-1 ring-inset ${card.iconBg}`}>
+                                    <Icon className="h-6 w-6" aria-hidden="true" />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                        {card.title}
+                                    </p>
+                                    <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#102B4B] dark:text-white">
+                                        {card.value.toLocaleString('id-ID')}
+                                    </p>
+                                    <p className="mt-1 text-[11px] font-light text-slate-800 dark:text-slate-200">
+                                        {card.subtitle}
+                                    </p>
+                                </div>
                             </div>
-                            <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
-                                    activeTab === 'need_review'
-                                        ? 'bg-amber-500 text-white'
-                                        : 'bg-slate-100 text-slate-500 opacity-0 group-hover:opacity-100'
-                                }`}
-                            >
-                                {activeTab === 'need_review' ? 'Filter Aktif' : 'Klik Filter'}
-                            </span>
-                        </div>
-                        <div className="mt-3">
-                            <p className="text-xs font-bold text-slate-500">Perlu Ditinjau</p>
-                            <p className="mt-1 text-3xl font-black text-[#102B4B]">
-                                {(stats?.need_review ?? 0).toLocaleString('id-ID')}
-                            </p>
-                            <p className="mt-1 text-[11px] text-slate-400 font-medium">
-                                Lamaran baru menunggu review
-                            </p>
-                        </div>
-                    </button>
-
-                    {/* Card 3: Proses Seleksi */}
-                    <button
-                        type="button"
-                        onClick={() => handleTabChange('in_process')}
-                        className={`group text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
-                            activeTab === 'in_process'
-                                ? 'border-cyan-500 bg-cyan-50/40 ring-2 ring-cyan-500/20'
-                                : 'border-slate-100 bg-white hover:border-slate-200'
-                        }`}
-                    >
-                        <div className="flex items-center justify-between gap-2">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E0F9FB] text-[#008899]">
-                                <Layers className="h-6 w-6" />
-                            </div>
-                            <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
-                                    activeTab === 'in_process'
-                                        ? 'bg-cyan-700 text-white'
-                                        : 'bg-slate-100 text-slate-500 opacity-0 group-hover:opacity-100'
-                                }`}
-                            >
-                                {activeTab === 'in_process' ? 'Filter Aktif' : 'Klik Filter'}
-                            </span>
-                        </div>
-                        <div className="mt-3">
-                            <p className="text-xs font-bold text-slate-500">Proses Seleksi</p>
-                            <p className="mt-1 text-3xl font-black text-[#102B4B]">
-                                {(stats?.in_process ?? 0).toLocaleString('id-ID')}
-                            </p>
-                            <p className="mt-1 text-[11px] text-slate-400 font-medium">
-                                Lamaran dalam tahapan seleksi
-                            </p>
-                        </div>
-                    </button>
-
-                    {/* Card 4: Keputusan Lamaran */}
-                    <button
-                        type="button"
-                        onClick={() => handleTabChange('decided')}
-                        className={`group text-left rounded-2xl border p-5 transition shadow-sm hover:shadow-md cursor-pointer ${
-                            activeTab === 'decided'
-                                ? 'border-emerald-400 bg-emerald-50/20 ring-2 ring-emerald-400/20'
-                                : 'border-slate-100 bg-white hover:border-slate-200'
-                        }`}
-                    >
-                        <div className="flex items-center justify-between gap-2">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-                                <CheckCircle2 className="h-6 w-6" />
-                            </div>
-                            <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
-                                    activeTab === 'decided'
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'bg-slate-100 text-slate-500 opacity-0 group-hover:opacity-100'
-                                }`}
-                            >
-                                {activeTab === 'decided' ? 'Filter Aktif' : 'Klik Filter'}
-                            </span>
-                        </div>
-                        <div className="mt-3">
-                            <p className="text-xs font-bold text-slate-500">Keputusan Lamaran</p>
-                            <p className="mt-1 text-3xl font-black text-[#102B4B]">
-                                {(stats?.decided ?? 0).toLocaleString('id-ID')}
-                            </p>
-                            <p className="mt-1 text-[11px] text-slate-400 font-medium">
-                                Telah diputuskan (diterima/ditolak)
-                            </p>
-                        </div>
-                    </button>
+                        );
+                    })}
                 </div>
 
                 {/* Unified Filter Controls Bar */}
@@ -1204,17 +1099,7 @@ export default function CompanyApplicationsIndex({
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="border-b border-slate-100 dark:border-white/10 bg-slate-50/60 dark:bg-[#050E2E] text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                    <th className="w-10 py-3.5 pl-4 pr-2">
-                                        <input
-                                            type="checkbox"
-                                            checked={
-                                                selectedIds.length === appList.length &&
-                                                appList.length > 0
-                                            }
-                                            onChange={toggleSelectAll}
-                                            className="h-4 w-4 rounded border-slate-300 dark:border-white/20 dark:bg-[#050E2E] text-[#1769E0] focus:ring-[#1769E0]"
-                                        />
-                                    </th>
+                                    <th className="w-12 py-3.5 pl-4 pr-2 text-center">No</th>
                                     <th className="py-3.5 px-3 min-w-[200px]">Kandidat</th>
                                     <th className="py-3.5 px-3 min-w-[170px]">Posisi Dilamar</th>
 
@@ -1257,25 +1142,18 @@ export default function CompanyApplicationsIndex({
                                 {isFilteringApps ? (
                                     <TableRowsSkeleton rows={5} cols={7} hasAvatar />
                                 ) : appList.length > 0 ? (
-                                    appList.map((app) => {
-                                        const isSelected = selectedIds.includes(app.id);
+                                    appList.map((app, idx) => {
+                                        const rowNumber = applications.from > 0 ? applications.from + idx : idx + 1;
                                         const hasAvatarImg = Boolean(app.candidate?.avatar) && !imgErrors[app.id];
 
                                         return (
                                             <tr
                                                 key={app.id}
-                                                className={`transition hover:bg-slate-50/70 dark:hover:bg-[#0E2254] ${
-                                                    isSelected ? 'bg-blue-50/30 dark:bg-[#0B2256]' : ''
-                                                }`}
+                                                className="transition hover:bg-slate-50/70 dark:hover:bg-[#0E2254]"
                                             >
-                                                {/* Checkbox */}
-                                                <td className="py-4 pl-4 pr-2">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={isSelected}
-                                                        onChange={() => toggleSelectOne(app.id)}
-                                                        className="h-4 w-4 rounded border-slate-300 text-[#1769E0] focus:ring-[#1769E0]"
-                                                    />
+                                                {/* Nomor Urut */}
+                                                <td className="py-4 pl-4 pr-2 text-center font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                                                    {rowNumber}
                                                 </td>
 
                                                 {/* Kandidat Column */}

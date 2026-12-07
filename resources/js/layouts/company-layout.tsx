@@ -34,7 +34,7 @@ export default function CompanyLayout({
     };
 
     return (
-        <div className="isolate flex min-h-screen min-w-full bg-[#F4F5F7] text-[#111827] dark:bg-[#0A0F1A] dark:text-[#F9FAFB]">
+        <div className="isolate flex h-dvh min-w-full overflow-hidden bg-[#EBF0F7] text-[#111827] dark:bg-[#0A0F1A] dark:text-[#F9FAFB]">
             {/* Desktop Sidebar: full height top-to-bottom */}
             <aside
                 className={`sticky top-0 hidden h-screen shrink-0 overflow-hidden border-r border-slate-800/80 bg-[#0F172A] transition-[width] duration-200 lg:block dark:bg-[#05080F] dark:border-[#2B3750] ${
@@ -62,12 +62,12 @@ export default function CompanyLayout({
             </aside>
 
             {/* Right Column: Topbar + Content seamlessly after Sidebar */}
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
                 <CompanyHeader
                     onMenuClick={toggleSidebar}
                     menuExpanded={mobileOpen}
                 />
-                <main id="main-content" className="min-w-0 flex-1 overflow-x-clip">
+                <main id="main-content" data-portal="company" className="custom-scrollbar min-w-0 flex-1 overflow-y-auto overflow-x-clip">
                     <div
                         className={`pointer-events-none fixed inset-x-0 bottom-0 top-[72px] -z-10 overflow-hidden transition-[left] duration-200 ${
                             desktopCollapsed ? 'lg:left-[72px]' : 'lg:left-64'

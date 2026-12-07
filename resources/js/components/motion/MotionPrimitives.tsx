@@ -152,14 +152,18 @@ export function MotionCard({
  * Attaches Lenis smooth scrolling strictly to the public landing page,
  * automatically disabling itself if the user prefers reduced motion.
  */
-export function useLandingSmoothScroll(): void {
+export function useLandingSmoothScroll(containerRef?: React.RefObject<HTMLElement | null>): void {
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
         const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
         if (mediaQuery.matches) return;
 
+        const wrapper = containerRef?.current ?? undefined;
+        const content = (wrapper?.firstElementChild as HTMLElement | null) ?? undefined;
+
         const lenis = new Lenis({
+            ...(wrapper ? { wrapper, content } : {}),
             duration: 1.05,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             smoothWheel: true,

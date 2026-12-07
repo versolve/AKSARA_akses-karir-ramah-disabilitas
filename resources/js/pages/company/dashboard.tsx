@@ -858,7 +858,15 @@ export default function CompanyDashboard({
                         .replace(/\.00$/, '');
 
                     return (
-                        <MotionCard className="rounded-2xl border border-slate-200 dark:border-[#2B3750] bg-white dark:bg-[#131B2E] p-5 shadow-sm">
+                        <MotionCard
+                            className={`overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] ${
+                                !quotaCompliance.has_employee_count
+                                    ? 'border-t-slate-400'
+                                    : quotaCompliance.is_compliant
+                                      ? 'border-t-emerald-500'
+                                      : 'border-t-amber-500'
+                            } border-b-[3px] border-b-slate-300/80 dark:border-[#2B3750] dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#131B2E] dark:via-[#131B2E] dark:to-[#0D1426] p-5 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]`}
+                        >
                             {/* Header */}
                             <div className="flex flex-col gap-3 border-b border-slate-100 dark:border-[#2B3750] pb-4 lg:flex-row lg:items-center lg:justify-between">
                                 <div className="space-y-1">
@@ -886,13 +894,13 @@ export default function CompanyDashboard({
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    <p className="text-xs font-light text-slate-800 dark:text-slate-200">
                                         Mengacu pada{' '}
-                                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                        <span className="font-semibold text-slate-900 dark:text-white">
                                             UU No. 8 Tahun 2016 Pasal 53
                                         </span>{' '}
                                         · {quotaCompliance.company_type} (Wajib min.{' '}
-                                        <span className="font-bold text-slate-700 dark:text-slate-200">
+                                        <span className="font-bold text-slate-900 dark:text-white">
                                             {quotaCompliance.required_percentage}%
                                         </span>
                                         )
@@ -979,7 +987,7 @@ export default function CompanyDashboard({
                                             x="110"
                                             y="100"
                                             textAnchor="middle"
-                                            className="fill-slate-500 dark:fill-slate-400 text-[11px] font-semibold"
+                                            className="fill-slate-800 dark:fill-slate-200 text-[11px] font-light"
                                         >
                                             Target {quotaCompliance.required_percentage}%
                                         </text>
@@ -988,7 +996,7 @@ export default function CompanyDashboard({
                                             x="24"
                                             y="120"
                                             textAnchor="middle"
-                                            className="fill-slate-400 dark:fill-slate-500 text-[10px] font-semibold"
+                                            className="fill-slate-700 dark:fill-slate-300 text-[10px] font-light"
                                         >
                                             0%
                                         </text>
@@ -996,12 +1004,12 @@ export default function CompanyDashboard({
                                             x="196"
                                             y="120"
                                             textAnchor="middle"
-                                            className="fill-slate-400 dark:fill-slate-500 text-[10px] font-semibold"
+                                            className="fill-slate-700 dark:fill-slate-300 text-[10px] font-light"
                                         >
                                             {quotaCompliance.required_percentage}%+
                                         </text>
                                     </svg>
-                                    <p className="mt-1 text-center text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                    <p className="mt-1 text-center text-[11px] font-light text-slate-800 dark:text-slate-200">
                                         {quotaCompliance.has_employee_count &&
                                         quotaCompliance.required_minimum != null
                                             ? `${quotaCompliance.total_disability_employees} dari ${quotaCompliance.required_minimum} min. pekerja disabilitas`
@@ -1013,7 +1021,7 @@ export default function CompanyDashboard({
                                 <div className="lg:col-span-8 flex flex-col justify-between gap-3.5">
                                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                         <div className="rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A] px-3.5 py-3">
-                                            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                            <div className="text-[11px] font-light text-slate-800 dark:text-slate-200">
                                                 Total Pegawai
                                             </div>
                                             <div className="mt-1 text-lg font-extrabold text-slate-900 dark:text-slate-100">
@@ -1021,7 +1029,7 @@ export default function CompanyDashboard({
                                                     ? quotaCompliance.total_employees?.toLocaleString('id-ID')
                                                     : 'Belum diisi'}
                                             </div>
-                                            <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                            <div className="mt-0.5 text-[11px] font-light text-slate-800 dark:text-slate-200">
                                                 {quotaCompliance.is_state_sector
                                                     ? 'Sektor Publik / BUMN / BUMD'
                                                     : 'Perusahaan Swasta'}
@@ -1029,7 +1037,7 @@ export default function CompanyDashboard({
                                         </div>
 
                                         <div className="rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A] px-3.5 py-3">
-                                            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                            <div className="text-[11px] font-light text-slate-800 dark:text-slate-200">
                                                 Target Minimal ({quotaCompliance.required_percentage}%)
                                             </div>
                                             <div className="mt-1 text-lg font-extrabold text-slate-900 dark:text-slate-100">
@@ -1038,19 +1046,19 @@ export default function CompanyDashboard({
                                                     ? `${quotaCompliance.required_minimum} orang`
                                                     : 'Belum dihitung'}
                                             </div>
-                                            <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                            <div className="mt-0.5 text-[11px] font-light text-slate-800 dark:text-slate-200">
                                                 Batas minimum UU 8/2016
                                             </div>
                                         </div>
 
                                         <div className="rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A] px-3.5 py-3">
-                                            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                            <div className="text-[11px] font-light text-slate-800 dark:text-slate-200">
                                                 Pekerja Disabilitas
                                             </div>
                                             <div className="mt-1 text-lg font-extrabold text-blue-700 dark:text-blue-400">
                                                 {quotaCompliance.total_disability_employees} orang
                                             </div>
-                                            <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                            <div className="mt-0.5 text-[11px] font-light text-slate-800 dark:text-slate-200">
                                                 Eksisting {quotaCompliance.existing_disability_employees} · Prosera{' '}
                                                 {quotaCompliance.hired_disability_via_prosera}
                                             </div>
@@ -1103,13 +1111,13 @@ export default function CompanyDashboard({
                 {/* Row 1: 4 Metric Cards */}
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {/* Card 1: Lowongan Aktif */}
-                    <MotionCard index={0} immediate className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
+                    <MotionCard index={0} immediate className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-emerald-500 border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-t-emerald-400 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-emerald-50/45 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-8px_rgba(16,43,75,0.18),0_6px_12px_-4px_rgba(16,43,75,0.10)] dark:hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.65)]">
                         <div className="flex items-start gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E8F8F0] dark:bg-emerald-950/60 text-[#10B981] dark:text-emerald-400">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E8F8F0] dark:bg-emerald-950/60 text-[#10B981] dark:text-emerald-400 shadow-sm ring-1 ring-inset ring-emerald-500/15">
                                 <Briefcase className="h-6 w-6" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-slate-500 dark:text-slate-300">Lowongan Aktif</p>
+                                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">Lowongan Aktif</p>
                                 <div className="mt-1 flex items-baseline gap-2">
                                     <span className="text-3xl font-extrabold tracking-tight text-[#102B4B] dark:text-white">
                                         {stats.active_vacancies}
@@ -1118,18 +1126,18 @@ export default function CompanyDashboard({
                                         ↑ {stats.active_vacancies_growth}
                                     </span>
                                 </div>
-                                <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-400">Dari periode sebelumnya</p>
+                                <p className="mt-0.5 text-[11px] font-light text-slate-800 dark:text-slate-200">Dari periode sebelumnya</p>
                             </div>
                         </div>
 
-                        <div className="mt-4 border-t border-slate-100 dark:border-white/10 pt-3">
-                            <div className="grid grid-cols-2 gap-2 text-left">
-                                <div>
-                                    <span className="text-[11px] text-slate-400 dark:text-slate-400">Total Lowongan</span>
+                        <div className="-mx-5 -mb-5 mt-4 border-t border-slate-200/75 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] px-5 py-3.5">
+                            <div className="flex items-end justify-between gap-2">
+                                <div className="text-left">
+                                    <span className="text-[11px] font-light text-slate-800 dark:text-slate-200">Total Lowongan</span>
                                     <p className="text-sm font-extrabold text-[#102B4B] dark:text-white">{stats.total_vacancies}</p>
                                 </div>
-                                <div>
-                                    <span className="text-[11px] text-slate-400 dark:text-slate-400">Draft</span>
+                                <div className="text-right">
+                                    <span className="text-[11px] font-light text-slate-800 dark:text-slate-200">Draft</span>
                                     <p className="text-sm font-extrabold text-[#102B4B] dark:text-white">{stats.draft_vacancies}</p>
                                 </div>
                             </div>
@@ -1137,13 +1145,13 @@ export default function CompanyDashboard({
                     </MotionCard>
 
                     {/* Card 2: Kandidat Masuk */}
-                    <MotionCard index={1} immediate className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
+                    <MotionCard index={1} immediate className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#1769E0] border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-t-[#38BDF8] dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-blue-50/45 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-8px_rgba(16,43,75,0.18),0_6px_12px_-4px_rgba(16,43,75,0.10)] dark:hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.65)]">
                         <div className="flex items-start gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EBF3FE] dark:bg-blue-950/60 text-[#1769E0] dark:text-[#38BDF8]">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EBF3FE] dark:bg-blue-950/60 text-[#1769E0] dark:text-[#38BDF8] shadow-sm ring-1 ring-inset ring-blue-500/15">
                                 <Users className="h-6 w-6" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-slate-500 dark:text-slate-300">Kandidat Masuk</p>
+                                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">Kandidat Masuk</p>
                                 <div className="mt-1 flex items-baseline gap-2">
                                     <span className="text-3xl font-extrabold tracking-tight text-[#102B4B] dark:text-white">
                                         {stats.total_candidates.toLocaleString('id-ID')}
@@ -1152,20 +1160,20 @@ export default function CompanyDashboard({
                                         ↑ {stats.candidates_growth}
                                     </span>
                                 </div>
-                                <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-400">Dari periode sebelumnya</p>
+                                <p className="mt-0.5 text-[11px] font-light text-slate-800 dark:text-slate-200">Dari periode sebelumnya</p>
                             </div>
                         </div>
 
-                        <div className="mt-4 border-t border-slate-100 dark:border-white/10 pt-3">
-                            <div className="grid grid-cols-2 gap-2 text-left">
-                                <div>
-                                    <span className="text-[11px] text-slate-400 dark:text-slate-400">Kandidat Terverifikasi</span>
+                        <div className="-mx-5 -mb-5 mt-4 border-t border-slate-200/75 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] px-5 py-3.5">
+                            <div className="flex items-end justify-between gap-2">
+                                <div className="text-left">
+                                    <span className="text-[11px] font-light text-slate-800 dark:text-slate-200">Kandidat Terverifikasi</span>
                                     <p className="text-sm font-extrabold text-[#102B4B] dark:text-white">
                                         {stats.verified_candidates.toLocaleString('id-ID')}
                                     </p>
                                 </div>
-                                <div>
-                                    <span className="text-[11px] text-slate-400 dark:text-slate-400">Belum Verifikasi</span>
+                                <div className="text-right">
+                                    <span className="text-[11px] font-light text-slate-800 dark:text-slate-200">Belum Verifikasi</span>
                                     <p className="text-sm font-extrabold text-[#102B4B] dark:text-white">
                                         {stats.unverified_candidates}
                                     </p>
@@ -1175,13 +1183,13 @@ export default function CompanyDashboard({
                     </MotionCard>
 
                     {/* Card 3: Lamaran Baru */}
-                    <MotionCard index={2} immediate className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
+                    <MotionCard index={2} immediate className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-cyan-600 border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-t-cyan-400 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-cyan-50/45 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-8px_rgba(16,43,75,0.18),0_6px_12px_-4px_rgba(16,43,75,0.10)] dark:hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.65)]">
                         <div className="flex items-start gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] dark:bg-cyan-950/60 text-[#008899] dark:text-cyan-300">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E0F9FB] dark:bg-cyan-950/60 text-[#008899] dark:text-cyan-300 shadow-sm ring-1 ring-inset ring-cyan-500/15">
                                 <FileText className="h-6 w-6" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-slate-500 dark:text-slate-300">Lamaran Baru</p>
+                                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">Lamaran Baru</p>
                                 <div className="mt-1 flex items-baseline gap-2">
                                     <span className="text-3xl font-extrabold tracking-tight text-[#102B4B] dark:text-white">
                                         {stats.new_applications}
@@ -1190,18 +1198,18 @@ export default function CompanyDashboard({
                                         ↑ {stats.new_applications_growth}
                                     </span>
                                 </div>
-                                <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-400">Dari periode sebelumnya</p>
+                                <p className="mt-0.5 text-[11px] font-light text-slate-800 dark:text-slate-200">Dari periode sebelumnya</p>
                             </div>
                         </div>
 
-                        <div className="mt-4 border-t border-slate-100 dark:border-white/10 pt-3">
-                            <div className="grid grid-cols-2 gap-2 text-left">
-                                <div>
-                                    <span className="text-[11px] text-slate-400 dark:text-slate-400">Perlu Ditinjau</span>
+                        <div className="-mx-5 -mb-5 mt-4 border-t border-slate-200/75 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] px-5 py-3.5">
+                            <div className="flex items-end justify-between gap-2">
+                                <div className="text-left">
+                                    <span className="text-[11px] font-light text-slate-800 dark:text-slate-200">Perlu Ditinjau</span>
                                     <p className="text-sm font-extrabold text-[#102B4B] dark:text-white">{stats.need_review}</p>
                                 </div>
-                                <div>
-                                    <span className="text-[11px] text-slate-400 dark:text-slate-400">Sudah Ditinjau</span>
+                                <div className="text-right">
+                                    <span className="text-[11px] font-light text-slate-800 dark:text-slate-200">Sudah Ditinjau</span>
                                     <p className="text-sm font-extrabold text-[#102B4B] dark:text-white">{stats.reviewed}</p>
                                 </div>
                             </div>
@@ -1209,13 +1217,13 @@ export default function CompanyDashboard({
                     </MotionCard>
 
                     {/* Card 4: Proses Rekrutmen */}
-                    <MotionCard index={3} immediate className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm transition hover:shadow-md">
+                    <MotionCard index={3} immediate className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 border-t-[3px] border-t-amber-500 border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-t-amber-400 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-amber-50/45 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-5 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-8px_rgba(16,43,75,0.18),0_6px_12px_-4px_rgba(16,43,75,0.10)] dark:hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.65)]">
                         <div className="flex items-start gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEF7EC] dark:bg-amber-950/60 text-[#F59E0B] dark:text-amber-400">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEF7EC] dark:bg-amber-950/60 text-[#F59E0B] dark:text-amber-400 shadow-sm ring-1 ring-inset ring-amber-500/15">
                                 <GitFork className="h-6 w-6" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-slate-500 dark:text-slate-300">Proses Rekrutmen</p>
+                                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">Proses Rekrutmen</p>
                                 <div className="mt-1 flex items-baseline gap-2">
                                     <span className="text-3xl font-extrabold tracking-tight text-[#102B4B] dark:text-white">
                                         {stats.recruitment_process}
@@ -1224,18 +1232,18 @@ export default function CompanyDashboard({
                                         ↑ {stats.recruitment_growth}
                                     </span>
                                 </div>
-                                <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-400">Dari periode sebelumnya</p>
+                                <p className="mt-0.5 text-[11px] font-light text-slate-800 dark:text-slate-200">Dari periode sebelumnya</p>
                             </div>
                         </div>
 
-                        <div className="mt-4 border-t border-slate-100 dark:border-white/10 pt-3">
-                            <div className="grid grid-cols-2 gap-2 text-left">
-                                <div>
-                                    <span className="text-[11px] text-slate-400 dark:text-slate-400">Interview</span>
+                        <div className="-mx-5 -mb-5 mt-4 border-t border-slate-200/75 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] px-5 py-3.5">
+                            <div className="flex items-end justify-between gap-2">
+                                <div className="text-left">
+                                    <span className="text-[11px] font-light text-slate-800 dark:text-slate-200">Interview</span>
                                     <p className="text-sm font-extrabold text-[#102B4B] dark:text-white">{stats.interview}</p>
                                 </div>
-                                <div>
-                                    <span className="text-[11px] text-slate-400 dark:text-slate-400">Dalam Proses Lainnya</span>
+                                <div className="text-right">
+                                    <span className="text-[11px] font-light text-slate-800 dark:text-slate-200">Dalam Proses Lainnya</span>
                                     <p className="text-sm font-extrabold text-[#102B4B] dark:text-white">{stats.other_process}</p>
                                 </div>
                             </div>
@@ -1246,7 +1254,7 @@ export default function CompanyDashboard({
                 {/* Row 2: Charts (Tren Lamaran Masuk & Distribusi Status Lamaran) */}
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                     {/* Left: Tren Lamaran Masuk (col-span-7) */}
-                    <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-sm lg:col-span-7">
+                    <div className="rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-6 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] lg:col-span-7">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-1.5">
                                 <h2 className="text-base font-bold text-[#102B4B] dark:text-white">Tren Lamaran Masuk</h2>
@@ -1461,7 +1469,7 @@ export default function CompanyDashboard({
                     </div>
 
                     {/* Right: Distribusi Status Lamaran (col-span-5) */}
-                    <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-sm lg:col-span-5 flex flex-col justify-between">
+                    <div className="rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-6 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] lg:col-span-5 flex flex-col justify-between">
                         <div>
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-1.5">
@@ -1561,7 +1569,7 @@ export default function CompanyDashboard({
                 {/* Row 3: 3 Bottom Widgets (Grid 3 cols) */}
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {/* Widget 1: Lowongan Berdasarkan Kategori */}
-                    <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-sm">
+                    <div className="rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-6 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5">
                                 <h2 className="text-sm font-bold text-[#102B4B] dark:text-white">Lowongan Berdasarkan Kategori</h2>
@@ -1621,7 +1629,7 @@ export default function CompanyDashboard({
                     </div>
 
                     {/* Widget 2: Status Lowongan */}
-                    <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-sm flex flex-col justify-between">
+                    <div className="rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-6 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col justify-between">
                         <div>
                             <div className="flex items-center gap-1.5">
                                 <h2 className="text-sm font-bold text-[#102B4B] dark:text-white">Status Lowongan</h2>
@@ -1676,7 +1684,7 @@ export default function CompanyDashboard({
                     </div>
 
                     {/* Widget 3: Aktivitas Terbaru */}
-                    <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-sm flex flex-col justify-between">
+                    <div className="rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-6 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col justify-between">
                         <div>
                             <div className="flex items-center justify-between">
                                 <h2 className="text-sm font-bold text-[#102B4B] dark:text-white">Aktivitas Terbaru</h2>
@@ -1750,7 +1758,7 @@ export default function CompanyDashboard({
                 </div>
 
                 {/* Row 4: Daftar Lowongan Terbaru Perusahaan */}
-                <div className="rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-sm">
+                <div className="rounded-2xl border border-slate-200/90 border-t-[3px] border-t-[#1769E0]/75 border-b-[3px] border-b-slate-300/80 dark:border-white/15 dark:border-b-[3px] dark:border-b-black/50 bg-gradient-to-br from-white via-white to-slate-50/95 dark:from-[#071336] dark:via-[#071336] dark:to-[#050E2A] p-6 shadow-[0_8px_20px_-6px_rgba(16,43,75,0.12),0_3px_6px_-2px_rgba(16,43,75,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="text-base font-bold text-[#102B4B] dark:text-white">

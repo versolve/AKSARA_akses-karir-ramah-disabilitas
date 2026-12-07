@@ -304,7 +304,7 @@ export default function AdminUsersIndex({
   return (
     <AdminLayout>
       <Head title="Kelola Pengguna - Prosera" />
-      <main className="min-h-screen bg-[#F4F5F7] dark:bg-[#0A0F1A] px-4 py-8 sm:px-6 lg:px-8">
+      <main className="min-h-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px] space-y-6">
           {/* Header */}
           <div>

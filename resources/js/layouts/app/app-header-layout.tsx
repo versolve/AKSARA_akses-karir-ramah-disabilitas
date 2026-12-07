@@ -10,7 +10,9 @@ export default function AppHeaderLayout({
     return (
         <AppShell variant="header">
             <AppHeader />
-            <AppContent variant="header">{children}</AppContent>
+            <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-clip">
+                <AppContent variant="header">{children}</AppContent>
+            </div>
         </AppShell>
     );
 }

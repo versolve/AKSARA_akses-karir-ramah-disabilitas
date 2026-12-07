@@ -209,7 +209,7 @@ export default function CompanyVerification({ companies, filters, counts }: Prop
   return (
     <AdminLayout>
       <Head title="Verifikasi Perusahaan - Prosera" />
-      <main className="min-h-screen bg-[#F4F5F7] dark:bg-[#0A0F1A] px-4 py-6 sm:px-6 lg:px-8">
+      <main className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px]">
           <header className="mb-6">
             <p className="mb-2 text-sm font-semibold text-blue-600 dark:text-blue-400">Pusat Kepatuhan & Kepercayaan</p>

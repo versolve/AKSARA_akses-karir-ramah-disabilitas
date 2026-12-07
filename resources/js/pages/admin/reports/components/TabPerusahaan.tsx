@@ -181,31 +181,31 @@ export function TabPerusahaan({ companies }: TabPerusahaanProps): ReactElement {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                    <div className="flex items-start gap-3 rounded-xl bg-emerald-50/60 p-4 text-xs">
-                        <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                    <div className="flex items-start gap-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/45 dark:border dark:border-emerald-800/40 p-4 text-xs">
+                        <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         <div>
-                            <h4 className="font-bold text-[#101B4D]">Tren Positif Pertumbuhan Perusahaan</h4>
-                            <p className="mt-1 leading-relaxed text-slate-600">
+                            <h4 className="font-bold text-[#101B4D] dark:text-white">Tren Positif Pertumbuhan Perusahaan</h4>
+                            <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                                 Total perusahaan meningkat 15% dibanding periode sebelumnya dengan rata-rata pertambahan 13 perusahaan baru setiap bulan.
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-xl bg-blue-50/60 p-4 text-xs">
-                        <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+                    <div className="flex items-start gap-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/45 dark:border dark:border-blue-800/40 p-4 text-xs">
+                        <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
                         <div>
-                            <h4 className="font-bold text-[#101B4D]">Industri Teknologi Mendominasi</h4>
-                            <p className="mt-1 leading-relaxed text-slate-600">
+                            <h4 className="font-bold text-[#101B4D] dark:text-white">Industri Teknologi Mendominasi</h4>
+                            <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                                 Industri Teknologi Informasi menjadi sektor terbesar (26,9%), menunjukkan minat tinggi sektor digital dalam mendukung inklusi disabilitas.
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-xl bg-amber-50/60 p-4 text-xs">
-                        <Target className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                    <div className="flex items-start gap-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/45 dark:border dark:border-amber-800/40 p-4 text-xs">
+                        <Target className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
                         <div>
-                            <h4 className="font-bold text-[#101B4D]">Rekomendasi Strategis</h4>
-                            <p className="mt-1 leading-relaxed text-slate-600">
+                            <h4 className="font-bold text-[#101B4D] dark:text-white">Rekomendasi Strategis</h4>
+                            <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                                 Prioritaskan verifikasi 18 perusahaan pending, dorong kemitraan industri manufaktur & ritel, serta optimalkan retensi perusahaan aktif.
                             </p>
                         </div>

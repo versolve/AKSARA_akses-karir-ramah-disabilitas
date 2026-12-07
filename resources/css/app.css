@@ -153,12 +153,62 @@
 @layer base {
     :root {
         --font-scale: 1;
+        --scrollbar-thumb: #64748b;
+        --scrollbar-thumb-hover: #334155;
+        --scrollbar-track: #f1f5f9;
+    }
+
+    html.dark {
+        --scrollbar-thumb: #64748b;
+        --scrollbar-thumb-hover: #94a3b8;
+        --scrollbar-track: #0a0f1a;
+    }
+
+    @media (prefers-contrast: more) {
+        :root,
+        html.dark {
+            --scrollbar-thumb: #000000;
+            --scrollbar-thumb-hover: #000000;
+            --scrollbar-track: #ffffff;
+        }
+    }
+
+    html:has(body.high-contrast) {
+        --scrollbar-thumb: #000000;
+        --scrollbar-thumb-hover: #000000;
+        --scrollbar-track: #ffffff;
     }
 
     html {
         font-size: calc(16px * var(--font-scale, 1));
-        overflow-y: scroll;
-        scrollbar-gutter: stable;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @supports not (scrollbar-color: auto) {
+        html {
+            scrollbar-width: auto;
+        }
+
+        html::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        html::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+
+        html::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 9999px;
+            border: 2px solid var(--scrollbar-track);
+        }
+
+        html::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
     }
 
     * {
@@ -602,24 +652,157 @@
     }
 }
 
+@property --fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes reveal-fade-start {
+    to {
+        --fade-start: var(--fade-size);
+    }
+}
+
+@keyframes hide-fade-end {
+    from {
+        --fade-end: var(--fade-size);
+    }
+}
+
+/* Scrollable region without visible scrollbar, using fading edges as scrollability hints */
+.scroll-fade-y {
+    scrollbar-width: none;
+    scroll-padding-block: 2.5rem;
+    --fade-size: 2.5rem;
+    mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to bottom, black, transparent) 0 0 / 100% var(--fade-start) no-repeat no-clip,
+        linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--fade-end) no-repeat no-clip;
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self block);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    transition: --fade-start 0.2s, --fade-end 0.2s;
+}
+
+.scroll-fade-y::-webkit-scrollbar {
+    display: none;
+}
+
+@supports not (animation-timeline: scroll()) {
+    .scroll-fade-y {
+        animation: none;
+    }
+
+    .scroll-fade-y.more-start {
+        --fade-start: var(--fade-size);
+    }
+
+    .scroll-fade-y.more-end {
+        --fade-end: var(--fade-size);
+    }
+}
+
+/* ==========================================================================
+   Admin & Company Portal: Dimensional Non-Flat Cards & High-Contrast Light Fonts
+   ========================================================================== */
+html:not(.dark) [data-portal] :is(.rounded-2xl, .rounded-3xl).border:is(.bg-white, [class*="bg-gradient-to-br"]):not(button):not(a):not(input):not(select):not(textarea):not([role="button"]):not([role="menu"]) {
+    border-left-color: rgba(203, 213, 225, 0.9);
+    border-right-color: rgba(203, 213, 225, 0.9);
+    border-bottom-width: 3px;
+    border-bottom-color: rgba(148, 163, 184, 0.55);
+    box-shadow:
+        0 8px 20px -6px rgba(16, 43, 75, 0.12),
+        0 3px 6px -2px rgba(16, 43, 75, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+
+html:not(.dark) [data-portal] :is(.rounded-2xl, .rounded-3xl).border.bg-white:not([class*="bg-gradient-"]):not(button):not(a):not(input):not(select):not(textarea):not([role="button"]):not([role="menu"]) {
+    background-image: linear-gradient(145deg, #ffffff 0%, #ffffff 55%, #f3f7fc 100%);
+}
+
+html:not(.dark) [data-portal] :is(.rounded-2xl, .rounded-3xl).border:is(.bg-white, [class*="bg-gradient-to-br"]):not([class*="border-t-[3px]"]):not(button):not(a):not(input):not(select):not(textarea):not([role="button"]):not([role="menu"]) {
+    border-top-width: 3px !important;
+    border-top-color: rgba(23, 105, 224, 0.75) !important;
+}
+
+html:not(.dark) [data-portal] :is(.rounded-2xl, .rounded-3xl).border:is(.bg-white, [class*="bg-gradient-to-br"]):not(button):not(a):not(input):not(select):not(textarea):not([role="button"]):not([role="menu"]):hover {
+    translate: 0 -3px;
+    box-shadow:
+        0 14px 28px -8px rgba(16, 43, 75, 0.18),
+        0 6px 12px -4px rgba(16, 43, 75, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+html.dark [data-portal] :is(.rounded-2xl, .rounded-3xl).border:not(button):not(a):not(input):not(select):not(textarea):not([role="button"]):not([role="menu"]):is([class*="bg-[#071336]"], [class*="bg-[#131B2E]"], [class*="bg-white"]) {
+    border-bottom-width: 3px;
+    border-bottom-color: rgba(0, 0, 0, 0.5);
+    box-shadow:
+        0 10px 24px -6px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.dark [data-portal] :is(.rounded-2xl, .rounded-3xl).border:not(button):not(a):not(input):not(select):not(textarea):not([role="button"]):not([role="menu"]):is([class*="bg-[#071336]"], [class*="bg-[#131B2E]"], [class*="bg-white"]):not([class*="border-t-[3px]"]) {
+    border-top-width: 3px !important;
+    border-top-color: rgba(56, 189, 248, 0.65) !important;
+}
+
+html.dark [data-portal] :is(.rounded-2xl, .rounded-3xl).border:not(button):not(a):not(input):not(select):not(textarea):not([role="button"]):not([role="menu"]):is([class*="bg-[#071336]"], [class*="bg-[#131B2E]"], [class*="bg-white"]):hover {
+    translate: 0 -3px;
+    box-shadow:
+        0 16px 32px -8px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Replace muted gray text with crisp dark slim/light typography across all Admin & Company pages */
+html:not(.dark) [data-portal] :is(.text-slate-400, .text-slate-500, .text-gray-400, .text-gray-500, .text-\[\#64748B\]):not(svg):not(path):not(input):not(textarea):not(select):not(.cursor-not-allowed) {
+    color: #1e293b;
+}
+
+html:not(.dark) [data-portal] :is(.text-slate-400, .text-slate-500, .text-gray-400, .text-gray-500, .text-\[\#64748B\]):not(svg):not(path):not(input):not(textarea):not(select):not(.cursor-not-allowed):not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black) {
+    font-weight: 300;
+}
+
+html.dark [data-portal] :is(.text-slate-400, .text-slate-500, .text-gray-400, .text-gray-500):not(svg):not(path):not(input):not(textarea):not(select):not(.cursor-not-allowed) {
+    color: #cbd5e1;
+}
+
+html.dark [data-portal] :is(.text-slate-400, .text-slate-500, .text-gray-400, .text-gray-500):not(svg):not(path):not(input):not(textarea):not(select):not(.cursor-not-allowed):not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black) {
+    font-weight: 300;
+}
+
 /* Custom slim scrollbar for chat and scrollable panels */
-.custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 9999px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-}
 .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+    .custom-scrollbar {
+        scrollbar-width: auto;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: var(--scrollbar-thumb-hover);
+    }
 }
 
 /* ==========================================================================
@@ -785,10 +968,10 @@ html:not(.dark) body:not(.high-contrast) a.bg-\[\#1D4ED8\]:active:not([data-bann
 }
 
 /* Crisp resting structural outlines on cards & light/outline buttons */
-html:not(.dark) body:not(.high-contrast) .border-slate-200:not(input):not(select):not(textarea):not([class*="ring-"]):not(:hover):not(:active):not(:focus-within),
-html:not(.dark) body:not(.high-contrast) .border-slate-300:not(input):not(select):not(textarea):not([class*="ring-"]):not(:hover):not(:active):not(:focus-within),
-html:not(.dark) body:not(.high-contrast) .border-slate-200\/80:not(input):not(select):not(textarea):not([class*="ring-"]):not(:hover):not(:active):not(:focus-within),
-html:not(.dark) body:not(.high-contrast) .border-gray-200:not(input):not(select):not(textarea):not([class*="ring-"]):not(:hover):not(:active):not(:focus-within) {
+html:not(.dark) body:not(.high-contrast) .border-slate-200:not(input):not(select):not(textarea):not([class*="ring-"]):not([class*="border-t-[3px]"]):not(:hover):not(:active):not(:focus-within),
+html:not(.dark) body:not(.high-contrast) .border-slate-300:not(input):not(select):not(textarea):not([class*="ring-"]):not([class*="border-t-[3px]"]):not(:hover):not(:active):not(:focus-within),
+html:not(.dark) body:not(.high-contrast) .border-slate-200\/80:not(input):not(select):not(textarea):not([class*="ring-"]):not([class*="border-t-[3px]"]):not(:hover):not(:active):not(:focus-within),
+html:not(.dark) body:not(.high-contrast) .border-gray-200:not(input):not(select):not(textarea):not([class*="ring-"]):not([class*="border-t-[3px]"]):not(:hover):not(:active):not(:focus-within) {
     border-color: #D1D5DB !important;
 }
 
@@ -1039,17 +1222,17 @@ html.dark .border-\[\#E5E7EB\],
 html.dark [class*="border-\[\#E5E7EB\]"],
 html.dark .border-\[\#D1D5DB\],
 html.dark [class*="border-\[\#D1D5DB\]"],
-html.dark .border-slate-50,
-html.dark [class*="border-slate-50"],
-html.dark .border-slate-100,
-html.dark [class*="border-slate-100"],
-html.dark .border-slate-200,
-html.dark [class*="border-slate-200"],
-html.dark .dark\:border-white\/10,
-html.dark [class*="dark:border-white/10"],
-html.dark [class*="border-white\/10"],
-html.dark [class*="border-white\/5"],
-html.dark [class*="border-white\/20"],
+html.dark .border-slate-50:not([class*="border-t-[3px]"]),
+html.dark [class*="border-slate-50"]:not([class*="border-t-[3px]"]),
+html.dark .border-slate-100:not([class*="border-t-[3px]"]),
+html.dark [class*="border-slate-100"]:not([class*="border-t-[3px]"]),
+html.dark .border-slate-200:not([class*="border-t-[3px]"]),
+html.dark [class*="border-slate-200"]:not([class*="border-t-[3px]"]),
+html.dark .dark\:border-white\/10:not([class*="border-t-[3px]"]),
+html.dark [class*="dark:border-white/10"]:not([class*="border-t-[3px]"]),
+html.dark [class*="border-white\/10"]:not([class*="border-t-[3px]"]),
+html.dark [class*="border-white\/5"]:not([class*="border-t-[3px]"]),
+html.dark [class*="border-white\/20"]:not([class*="border-t-[3px]"]),
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-white\/5 > :not([hidden]) ~ :not([hidden]),
@@ -1192,9 +1375,28 @@ html.dark [class*="bg-\[\#F3EFFE\]"] {
     color: #C084FC !important;
 }
 html.dark .bg-\[\#FEF7EC\],
-html.dark [class*="bg-\[\#FEF7EC\]"] {
+html.dark [class*="bg-\[\#FEF7EC\]"],
+html.dark .bg-\[\#FFFBEB\],
+html.dark [class*="bg-\[\#FFFBEB\]"] {
     background-color: rgba(245, 158, 11, 0.2) !important;
     color: #FBBF24 !important;
+}
+html.dark .bg-\[\#E0F9FB\],
+html.dark [class*="bg-\[\#E0F9FB\]"],
+html.dark [class*="bg-cyan-50"] {
+    background-color: rgba(8, 145, 178, 0.22) !important;
+    color: #22D3EE !important;
+}
+html.dark .bg-\[\#EBF5FA\],
+html.dark [class*="bg-\[\#EBF5FA\]"],
+html.dark .bg-blue-50\/60 {
+    background-color: rgba(37, 99, 235, 0.22) !important;
+    color: #60A5FA !important;
+}
+html.dark .bg-\[\#ECFDF5\],
+html.dark [class*="bg-\[\#ECFDF5\]"] {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    color: #34D399 !important;
 }
 
 /* Chat bubble incoming fallback */
@@ -1205,16 +1407,7 @@ html.dark [class*="rounded-tl-none"].bg-\[\#F8FAFC\] {
     border-color: #2B3750 !important;
 }
 
-/* Scrollbars in Dark Mode */
-html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #2B3750;
-}
-html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #475569;
-}
-html.dark .custom-scrollbar {
-    scrollbar-color: #2B3750 transparent;
-}
+/* Scrollbars in Dark Mode (handled via CSS variables on html.dark) */
 
 /* ==========================================================================
    BANNER PROTECTION: Keep Banners In Original Brand Design (Light & Vibrant)

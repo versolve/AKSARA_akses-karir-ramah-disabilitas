@@ -68,17 +68,20 @@ export default function Welcome({
   showcaseBanner = null,
 }: WelcomeProps): ReactElement {
   const [keyword, setKeyword] = useState('');
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const showcaseRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
-  useLandingSmoothScroll();
+  useLandingSmoothScroll(scrollContainerRef);
 
   const { scrollYProgress } = useScroll({
+    container: scrollContainerRef,
     target: heroRef,
     offset: ['start start', 'end start'],
   });
 
   const { scrollYProgress: showcaseScroll } = useScroll({
+    container: scrollContainerRef,
     target: showcaseRef,
     offset: ['start end', 'end start'],
   });
@@ -112,10 +115,15 @@ export default function Welcome({
   return (
     <>
       <Head title="Prosera - Profesi Setara, Portal Karier Inklusif" />
-      <div className="min-h-screen bg-[#F4F5F7] text-[#111827] flex flex-col font-sans selection:bg-[#1D4ED8]/20 selection:text-[#1E3A8A] dark:bg-[#0A0F1A] dark:text-[#F9FAFB] selection:dark:bg-blue-900 selection:dark:text-white">
+      <div className="h-dvh overflow-hidden bg-[#F4F5F7] text-[#111827] flex flex-col font-sans selection:bg-[#1D4ED8]/20 selection:text-[#1E3A8A] dark:bg-[#0A0F1A] dark:text-[#F9FAFB] selection:dark:bg-blue-900 selection:dark:text-white">
         {/* Header Konsisten Pelamar / Platform */}
         <AppHeader isWelcome />
 
+        <div
+          ref={scrollContainerRef}
+          className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-clip"
+        >
+        <div className="flex min-h-full flex-col">
         <main className="flex-1">
           {/* Hero Section (Deep Slate-Sapphire Gradient + Optional Parallax Photo) */}
           <section
@@ -648,6 +656,8 @@ export default function Welcome({
             <p className="text-slate-400">© 2026 Prosera. Pemrograman Web Enterprise.</p>
           </div>
         </footer>
+        </div>
+        </div>
 
         {/* Global Accessibility Toolbar */}
         <AccessibilityToolbar />

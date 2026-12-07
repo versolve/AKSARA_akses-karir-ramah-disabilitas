@@ -421,7 +421,7 @@ export default function EmailAutomationsIndex({
       />
       <Head title="Kelola Otomatisasi & Desain Email - Prosera Admin" />
 
-      <div className="min-h-screen bg-[#F5F9FF] dark:bg-[#020B3C] px-4 py-6 sm:px-6 lg:px-8 pb-16">
+      <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8 pb-16">
         <div className="mx-auto max-w-[1440px] space-y-6">
           {/* Flash Notifications */}
           {flash?.success && (

@@ -192,31 +192,31 @@ export function TabLowongan({ vacancies }: TabLowonganProps): ReactElement {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                    <div className="flex items-start gap-3 rounded-xl bg-emerald-50/60 p-4 text-xs">
-                        <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                    <div className="flex items-start gap-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/45 dark:border dark:border-emerald-800/40 p-4 text-xs">
+                        <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         <div>
-                            <h4 className="font-bold text-[#101B4D]">Kategori dengan Pertumbuhan Tertinggi</h4>
-                            <p className="mt-1 leading-relaxed text-slate-600">
+                            <h4 className="font-bold text-[#101B4D] dark:text-white">Kategori dengan Pertumbuhan Tertinggi</h4>
+                            <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                                 Kategori Teknologi Informasi mengalami kenaikan pembukaan lowongan sebesar 42% dibanding periode sebelumnya.
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-xl bg-blue-50/60 p-4 text-xs">
-                        <Monitor className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+                    <div className="flex items-start gap-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/45 dark:border dark:border-blue-800/40 p-4 text-xs">
+                        <Monitor className="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
                         <div>
-                            <h4 className="font-bold text-[#101B4D]">Tren Model Kerja Inklusif</h4>
-                            <p className="mt-1 leading-relaxed text-slate-600">
+                            <h4 className="font-bold text-[#101B4D] dark:text-white">Tren Model Kerja Inklusif</h4>
+                            <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                                 Lowongan model Hybrid dan Remote mencakup 60% dari total postingan, meningkatkan aksesibilitas bagi pelamar dengan disabilitas fisik dan mobilitas.
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-xl bg-cyan-50/70 p-4 text-xs">
-                        <FileCheck2 className="mt-0.5 h-5 w-5 shrink-0 text-[#008899]" />
+                    <div className="flex items-start gap-3 rounded-xl bg-cyan-50/70 dark:bg-cyan-950/45 dark:border dark:border-cyan-800/40 p-4 text-xs">
+                        <FileCheck2 className="mt-0.5 h-5 w-5 shrink-0 text-[#008899] dark:text-cyan-300" />
                         <div>
-                            <h4 className="font-bold text-[#101B4D]">Temuan Terkait Moderasi</h4>
-                            <p className="mt-1 leading-relaxed text-slate-600">
+                            <h4 className="font-bold text-[#101B4D] dark:text-white">Temuan Terkait Moderasi</h4>
+                            <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
                                 Sekitar 15% lowongan masih dalam antrean review moderasi dengan rata-rata waktu verifikasi 2,3 hari kerja.
                             </p>
                         </div>

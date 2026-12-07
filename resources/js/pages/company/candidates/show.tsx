@@ -1,10 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import CompanyLayout from '@/layouts/company-layout';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import {
     Accessibility,
     ArrowLeft,
-    ArrowRight,
     Award,
     Brain,
     Briefcase,
@@ -12,8 +11,6 @@ import {
     Calendar,
     Check,
     CheckCircle2,
-    ChevronLeft,
-    ChevronRight,
     Clock,
     Download,
     Ear,
@@ -36,7 +33,6 @@ import {
     User,
     UserCheck,
     Users,
-    X,
     ZoomIn,
     ZoomOut,
 } from 'lucide-react';
@@ -112,48 +108,9 @@ interface Props {
     };
 }
 
-export default function CandidateShow({ candidate, navigation }: Props): ReactElement {
+export default function CandidateShow({ candidate }: Props): ReactElement {
     const [activeTab, setActiveTab] = useState<'profile' | 'education' | 'skills' | 'accessibility' | 'cv'>('profile');
     const [avatarError, setAvatarError] = useState<boolean>(false);
-    const [hrNotes, setHrNotes] = useState<string>(candidate.hr_notes || '');
-    const [isSavingNotes, setIsSavingNotes] = useState<boolean>(false);
-    const [actionStatus, setActionStatus] = useState<string | null>(null);
-
-    const handleSaveNotes = (): void => {
-        setIsSavingNotes(true);
-        router.post(
-            `/company/candidates/${candidate.id}/notes`,
-            { notes: hrNotes },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setIsSavingNotes(false);
-                    setActionStatus('Catatan HR berhasil disimpan.');
-                    setTimeout(() => setActionStatus(null), 3500);
-                },
-                onError: () => {
-                    setIsSavingNotes(false);
-                },
-            }
-        );
-    };
-
-    const handleUpdateStatus = (newStatus: 'interview' | 'hired' | 'rejected'): void => {
-        router.patch(
-            `/company/candidates/${candidate.id}/status`,
-            { status: newStatus },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    const label = newStatus === 'hired'
-                        ? 'Lulus Seleksi'
-                        : (newStatus === 'interview' ? 'Interview' : 'Ditolak');
-                    setActionStatus(`Status kandidat berhasil diubah menjadi: ${label}`);
-                    setTimeout(() => setActionStatus(null), 3500);
-                },
-            }
-        );
-    };
 
     return (
         <CompanyLayout>
@@ -179,66 +136,7 @@ export default function CandidateShow({ candidate, navigation }: Props): ReactEl
                             Lihat informasi lengkap kandidat, riwayat pendidikan, pengalaman, dan kebutuhan aksesibilitas.
                         </p>
                     </div>
-
-                    <div className="flex items-center gap-2">
-                        <Link
-                            href="/company/candidates"
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition"
-                        >
-                            <ArrowLeft className="h-3.5 w-3.5" />
-                            <span>Kembali</span>
-                        </Link>
-
-                        {/* Prev Candidate Button */}
-                        {navigation.prev_id ? (
-                            <Link
-                                href={`/company/candidates/${navigation.prev_id}`}
-                                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition"
-                            >
-                                <ChevronLeft className="h-4 w-4" />
-                                <span>Kandidat Sebelumnya</span>
-                            </Link>
-                        ) : (
-                            <span className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-400 cursor-not-allowed">
-                                <ChevronLeft className="h-4 w-4" />
-                                <span>Kandidat Sebelumnya</span>
-                            </span>
-                        )}
-
-                        {/* Next Candidate Button */}
-                        {navigation.next_id ? (
-                            <Link
-                                href={`/company/candidates/${navigation.next_id}`}
-                                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition"
-                            >
-                                <span>Kandidat Berikutnya</span>
-                                <ChevronRight className="h-4 w-4" />
-                            </Link>
-                        ) : (
-                            <span className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-400 cursor-not-allowed">
-                                <span>Kandidat Berikutnya</span>
-                                <ChevronRight className="h-4 w-4" />
-                            </span>
-                        )}
-                    </div>
                 </div>
-
-                {/* Action Feedback Banner */}
-                {actionStatus && (
-                    <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 shadow-sm animate-in fade-in">
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                            <span>{actionStatus}</span>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => setActionStatus(null)}
-                            className="text-emerald-700 hover:text-emerald-900"
-                        >
-                            ✕
-                        </button>
-                    </div>
-                )}
 
                 {/* Candidate Overview Card with Real Photo */}
                 <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
@@ -390,7 +288,7 @@ export default function CandidateShow({ candidate, navigation }: Props): ReactEl
                                 )}
                             </div>
 
-                            {/* Right Column: Informasi Lamaran & Catatan HR (5 cols) */}
+                            {/* Right Column: Informasi Lamaran (5 cols) */}
                             <div className="space-y-6 lg:col-span-5">
                                 {/* Card: Informasi Lamaran */}
                                 <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm space-y-4">
@@ -431,59 +329,7 @@ export default function CandidateShow({ candidate, navigation }: Props): ReactEl
                                         </div>
                                     </div>
                                 </div>
-
-                                {/* Card: Catatan HR */}
-                                <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <FileText className="h-5 w-5 text-[#1769E0]" />
-                                            <h3 className="text-sm font-bold text-[#102B4B]">Catatan HR</h3>
-                                        </div>
-                                        <span className="text-[11px] text-slate-400 font-medium">
-                                            {hrNotes.length}/500
-                                        </span>
-                                    </div>
-                                    <textarea
-                                        rows={3}
-                                        maxLength={500}
-                                        value={hrNotes}
-                                        onChange={(e) => setHrNotes(e.target.value)}
-                                        placeholder="Tulis catatan mengenai kandidat ini..."
-                                        className="w-full rounded-xl border border-slate-200 p-3.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
-                                    />
-                                </div>
                             </div>
-                        </div>
-
-                        {/* Bottom Actions Bar */}
-                        <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-                            <button
-                                type="button"
-                                onClick={() => handleUpdateStatus('rejected')}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 px-4 py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 transition"
-                            >
-                                <X className="h-4 w-4" />
-                                <span>Tolak</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={handleSaveNotes}
-                                disabled={isSavingNotes}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-300 px-4 py-2.5 text-xs font-bold text-[#1769E0] hover:bg-blue-50 transition disabled:opacity-50"
-                            >
-                                <FileText className="h-4 w-4" />
-                                <span>{isSavingNotes ? 'Menyimpan...' : 'Simpan Catatan'}</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => handleUpdateStatus('interview')}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1769E0] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition"
-                            >
-                                <span>Lanjutkan ke Seleksi</span>
-                                <ArrowRight className="h-4 w-4" />
-                            </button>
                         </div>
                     </div>
                 )}

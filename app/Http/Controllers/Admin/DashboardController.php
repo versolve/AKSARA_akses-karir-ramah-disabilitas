@@ -343,12 +343,14 @@ class DashboardController extends Controller
                     'timestamp' => $comp->created_at->timestamp,
                     'time' => $comp->created_at->diffForHumans(),
                     'icon' => 'building',
-                    'bg' => 'bg-purple-50 text-purple-600',
+                    'bg' => 'bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-300',
+                    'avatar' => $comp->logo_url,
+                    'actor_name' => $comp->company_name,
                 ]);
             }
         });
 
-        Vacancy::latest()->limit(5)->get()->each(function ($vac) use ($activities) {
+        Vacancy::with('companyProfile.user')->latest()->limit(5)->get()->each(function ($vac) use ($activities) {
             if ($vac->created_at) {
                 $activities->push([
                     'id' => 'vac_' . $vac->id,
@@ -356,7 +358,9 @@ class DashboardController extends Controller
                     'timestamp' => $vac->created_at->timestamp,
                     'time' => $vac->created_at->diffForHumans(),
                     'icon' => 'briefcase',
-                    'bg' => 'bg-emerald-50 text-emerald-600',
+                    'bg' => 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300',
+                    'avatar' => $vac->companyProfile?->logo_url,
+                    'actor_name' => $vac->companyProfile?->company_name ?? $vac->title,
                 ]);
             }
         });
@@ -372,12 +376,14 @@ class DashboardController extends Controller
                     'timestamp' => $date->timestamp,
                     'time' => $date->diffForHumans(),
                     'icon' => 'file-text',
-                    'bg' => 'bg-blue-50 text-blue-600',
+                    'bg' => 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300',
+                    'avatar' => $app->jobSeekerProfile?->user?->avatar,
+                    'actor_name' => $seekerName,
                 ]);
             }
         });
 
-        CompanyProfile::where('is_approved', true)->latest('updated_at')->limit(5)->get()->each(function ($comp) use ($activities) {
+        CompanyProfile::with('user')->where('is_approved', true)->latest('updated_at')->limit(5)->get()->each(function ($comp) use ($activities) {
             if ($comp->updated_at) {
                 $activities->push([
                     'id' => 'verify_' . $comp->id,
@@ -385,7 +391,9 @@ class DashboardController extends Controller
                     'timestamp' => $comp->updated_at->timestamp,
                     'time' => $comp->updated_at->diffForHumans(),
                     'icon' => 'shield-check',
-                    'bg' => 'bg-teal-50 text-teal-600',
+                    'bg' => 'bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-300',
+                    'avatar' => $comp->logo_url,
+                    'actor_name' => $comp->company_name,
                 ]);
             }
         });
@@ -398,7 +406,9 @@ class DashboardController extends Controller
                     'timestamp' => $usr->created_at->timestamp,
                     'time' => $usr->created_at->diffForHumans(),
                     'icon' => 'user-round',
-                    'bg' => 'bg-blue-50 text-blue-600',
+                    'bg' => 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300',
+                    'avatar' => $usr->avatar,
+                    'actor_name' => $usr->name,
                 ]);
             }
         });

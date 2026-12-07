@@ -1095,9 +1095,9 @@ export default function BusinessIntelligenceIndex({
                                         <p className="text-base font-black text-[#1769E0]">{kpi.total_applications}</p>
                                         <p className="text-[10px] font-bold text-blue-700">Lamaran (100%)</p>
                                     </div>
-                                    <div className="rounded-xl bg-[#E0F9FB] py-2 px-1">
-                                        <p className="text-base font-black text-[#008899]">{kpi.in_process}</p>
-                                        <p className="text-[10px] font-bold text-[#023D87]">Seleksi (67,2%)</p>
+                                    <div className="rounded-xl bg-[#E0F9FB] dark:bg-cyan-950/60 py-2 px-1">
+                                        <p className="text-base font-black text-[#008899] dark:text-cyan-300">{kpi.in_process}</p>
+                                        <p className="text-[10px] font-bold text-[#023D87] dark:text-cyan-200">Seleksi (67,2%)</p>
                                     </div>
                                     <div className="rounded-xl bg-emerald-50 py-2 px-1">
                                         <p className="text-base font-black text-emerald-600">{kpi.hired}</p>
