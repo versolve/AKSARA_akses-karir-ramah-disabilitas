@@ -174,7 +174,7 @@ export function CompanySidebar({
 
                 {/* Nav items */}
                 <nav
-                    className={`flex-1 space-y-1.5 overflow-y-auto py-4 ${
+                    className={`scroll-fade-y flex-1 space-y-1.5 overflow-y-auto py-4 ${
                         collapsed ? 'px-2' : 'px-3.5'
                     }`}
                     aria-label="Menu navigasi perusahaan"
