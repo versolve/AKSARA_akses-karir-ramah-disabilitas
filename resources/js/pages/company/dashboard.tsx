@@ -936,7 +936,7 @@ export default function CompanyDashboard({
                             {/* Body: Semicircle Gauge + KPI Breakdown */}
                             <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
                                 {/* Left: Semicircle Gauge */}
-                                <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A]/80 px-4 py-4">
+                                <div className="lg:col-span-4 flex flex-col items-center justify-center rounded-xl border border-slate-300/80 dark:border-white/15 bg-white dark:bg-[#0B193E] px-4 py-4 shadow-[0_4px_12px_-4px_rgba(16,43,75,0.12)] dark:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.5)]">
                                     <svg
                                         viewBox="0 0 220 124"
                                         className="w-full max-w-[210px] h-auto"
@@ -1020,7 +1020,7 @@ export default function CompanyDashboard({
                                 {/* Right: KPI Stat Tiles + Status Callout */}
                                 <div className="lg:col-span-8 flex flex-col justify-between gap-3.5">
                                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                        <div className="rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A] px-3.5 py-3">
+                                        <div className="rounded-xl border border-slate-300/80 border-l-[3px] border-l-[#1769E0] dark:border-white/15 dark:border-l-[#38BDF8] bg-white dark:bg-[#0B193E] px-3.5 py-3 shadow-[0_4px_12px_-4px_rgba(16,43,75,0.12)] dark:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.5)]">
                                             <div className="text-[11px] font-light text-slate-800 dark:text-slate-200">
                                                 Total Pegawai
                                             </div>
@@ -1036,7 +1036,7 @@ export default function CompanyDashboard({
                                             </div>
                                         </div>
 
-                                        <div className="rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A] px-3.5 py-3">
+                                        <div className="rounded-xl border border-slate-300/80 border-l-[3px] border-l-[#1769E0] dark:border-white/15 dark:border-l-[#38BDF8] bg-white dark:bg-[#0B193E] px-3.5 py-3 shadow-[0_4px_12px_-4px_rgba(16,43,75,0.12)] dark:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.5)]">
                                             <div className="text-[11px] font-light text-slate-800 dark:text-slate-200">
                                                 Target Minimal ({quotaCompliance.required_percentage}%)
                                             </div>
@@ -1051,7 +1051,7 @@ export default function CompanyDashboard({
                                             </div>
                                         </div>
 
-                                        <div className="rounded-xl border border-slate-100 dark:border-[#2B3750] bg-slate-50/70 dark:bg-[#0A0F1A] px-3.5 py-3">
+                                        <div className="rounded-xl border border-slate-300/80 border-l-[3px] border-l-[#1769E0] dark:border-white/15 dark:border-l-[#38BDF8] bg-white dark:bg-[#0B193E] px-3.5 py-3 shadow-[0_4px_12px_-4px_rgba(16,43,75,0.12)] dark:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.5)]">
                                             <div className="text-[11px] font-light text-slate-800 dark:text-slate-200">
                                                 Pekerja Disabilitas
                                             </div>

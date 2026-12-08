@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -98,6 +99,8 @@ class EmailAutomationController extends Controller
             'header_logo_text' => ['required', 'string', 'max:100'],
             'header_logo_subtitle' => ['nullable', 'string', 'max:255'],
             'header_logo_url' => ['nullable', 'string', 'max:500'],
+            'header_logo_file' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'remove_header_logo' => ['nullable', 'boolean'],
             'header_bg_type' => ['required', 'in:gradient,solid'],
             'header_bg_color' => ['required', 'string', 'max:30'],
             'header_bg_gradient_end' => ['required', 'string', 'max:30'],
@@ -118,7 +121,26 @@ class EmailAutomationController extends Controller
         ]);
 
         $settings = EmailTemplateSetting::getSettings();
-        $settings->update($validated);
+        $data = collect($validated)->except(['header_logo_file', 'remove_header_logo'])->all();
+
+        $oldLogoUrl = (string) ($settings->header_logo_url ?? '');
+        $deleteOldUploadedLogo = function () use ($oldLogoUrl): void {
+            if (str_starts_with($oldLogoUrl, '/storage/email-branding/')) {
+                $relativePath = ltrim(substr($oldLogoUrl, strlen('/storage/')), '/');
+                Storage::disk('public')->delete($relativePath);
+            }
+        };
+
+        if ($request->hasFile('header_logo_file')) {
+            $deleteOldUploadedLogo();
+            $storedPath = $request->file('header_logo_file')->store('email-branding', 'public');
+            $data['header_logo_url'] = '/storage/' . ltrim($storedPath, '/');
+        } elseif ($request->boolean('remove_header_logo')) {
+            $deleteOldUploadedLogo();
+            $data['header_logo_url'] = null;
+        }
+
+        $settings->update($data);
 
         ActivityLogger::log(
             'update_branding',

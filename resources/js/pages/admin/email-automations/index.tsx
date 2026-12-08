@@ -1,4 +1,4 @@
-import { FormEvent, useState, useEffect } from 'react';
+import { FormEvent, useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import {
@@ -43,6 +43,8 @@ import {
   Sparkles,
   Smartphone,
   Monitor,
+  Trash2,
+  Upload,
   Users,
   X,
   Zap,
@@ -170,12 +172,62 @@ export default function EmailAutomationsIndex({
   });
 
   const [formData, setFormData] = useState<EmailSettingsData>(() => normalizeBrandingSettings(settings));
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [removeLogo, setRemoveLogo] = useState<boolean>(false);
+  const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [copiedVariable, setCopiedVariable] = useState<string | null>(null);
 
   useEffect(() => {
     setFormData(normalizeBrandingSettings(settings));
+    setLogoFile(null);
+    setRemoveLogo(false);
+    setLogoUploadError(null);
+    setLogoPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
   }, [settings]);
+
+  useEffect(() => {
+    return () => {
+      if (logoPreviewUrl) {
+        URL.revokeObjectURL(logoPreviewUrl);
+      }
+    };
+  }, [logoPreviewUrl]);
+
+  const effectiveHeaderLogoUrl = removeLogo ? null : logoPreviewUrl || formData.header_logo_url;
+
+  const handleSelectLogoFile = (file: File | null) => {
+    setLogoUploadError(null);
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setLogoUploadError('Ukuran file maksimal 2 MB (PNG, JPG, WEBP, atau SVG).');
+      return;
+    }
+    if (logoPreviewUrl) {
+      URL.revokeObjectURL(logoPreviewUrl);
+    }
+    setLogoFile(file);
+    setLogoPreviewUrl(URL.createObjectURL(file));
+    setRemoveLogo(false);
+  };
+
+  const handleRemoveLogo = () => {
+    if (logoPreviewUrl) {
+      URL.revokeObjectURL(logoPreviewUrl);
+    }
+    setLogoFile(null);
+    setLogoPreviewUrl(null);
+    setRemoveLogo(true);
+    setLogoUploadError(null);
+    if (logoInputRef.current) {
+      logoInputRef.current.value = '';
+    }
+  };
 
   // Open Edit Modal
   const handleOpenEdit = (automation: EmailAutomationItem) => {
@@ -309,8 +361,13 @@ export default function EmailAutomationsIndex({
     return new Promise<boolean>((resolve) => {
       router.post(
         '/admin/email-automations/settings/header-footer',
-        formData as any,
         {
+          ...formData,
+          header_logo_file: logoFile,
+          remove_header_logo: removeLogo ? 1 : 0,
+        } as any,
+        {
+          forceFormData: true,
           preserveScroll: true,
           onSuccess: () => {
             setIsSavingSettings(false);
@@ -405,7 +462,9 @@ export default function EmailAutomationsIndex({
   };
 
   const isBrandingDirty =
-    JSON.stringify(formData) !== JSON.stringify(normalizeBrandingSettings(settings));
+    JSON.stringify(formData) !== JSON.stringify(normalizeBrandingSettings(settings)) ||
+    logoFile !== null ||
+    removeLogo;
   const isModalDirty = Boolean(
     editingAutomation &&
       (editSubject !== editingAutomation.subject || editTrigger !== editingAutomation.trigger_event)
@@ -592,13 +651,13 @@ export default function EmailAutomationsIndex({
             {/* Search and Category Filter Toolbar */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-slate-100 dark:border-white/10 bg-white dark:bg-[#071336] p-4 shadow-xs">
               <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600 dark:text-slate-300" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama otomatisasi, subjek, atau target..."
-                  className="h-10 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 pl-10 pr-4 text-xs font-medium text-slate-800 dark:text-white placeholder-slate-400 focus:border-[#1769E0] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-white/5 pl-10 pr-4 text-xs font-medium text-slate-800 dark:text-white placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:border-[#1769E0] focus:bg-white dark:focus:bg-[#050E2E] focus:outline-none"
                 />
               </div>
 
@@ -616,8 +675,8 @@ export default function EmailAutomationsIndex({
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                       selectedCategory === cat.id
-                        ? 'bg-[#1769E0] text-white shadow-xs'
-                        : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
+                        ? 'border border-[#1769E0] bg-[#1769E0] text-white shadow-xs'
+                        : 'border border-slate-300/90 dark:border-white/15 bg-slate-200/75 dark:bg-white/10 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20 hover:border-slate-400'
                     }`}
                   >
                     {cat.label}
@@ -847,19 +906,81 @@ export default function EmailAutomationsIndex({
                 </div>
               </div>
 
-              {/* URL Gambar Logo */}
+              {/* Unggah Gambar Logo */}
               {formData.header_logo_type !== 'text' && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
-                    URL Gambar Logo
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                    Gambar Logo Header
                   </label>
                   <input
-                    type="text"
-                    value={formData.header_logo_url || ''}
-                    onChange={(e) => setFormData({ ...formData, header_logo_url: e.target.value })}
-                    placeholder="/images/logos/logo_biru.svg atau tautan https://..."
-                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-3.5 text-xs font-medium text-slate-800 dark:text-white focus:border-[#1769E0] focus:outline-none"
+                    ref={logoInputRef}
+                    type="file"
+                    accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"
+                    className="hidden"
+                    onChange={(e) => handleSelectLogoFile(e.target.files?.[0] ?? null)}
                   />
+
+                  {effectiveHeaderLogoUrl ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50/80 dark:bg-white/5 p-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-12 w-24 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-[#0F172A] p-2">
+                          <img
+                            src={effectiveHeaderLogoUrl}
+                            alt="Pratinjau Logo Header Email"
+                            className="max-h-8 max-w-full object-contain"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                            {logoFile ? 'Logo Header Email (Baru diunggah)' : 'Logo Header Email'}
+                          </p>
+                          <p className="text-[11px] font-light text-slate-600 dark:text-slate-300">
+                            PNG, JPG, WEBP, atau SVG · Maks. 2 MB
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => logoInputRef.current?.click()}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-white/10 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/20 transition cursor-pointer"
+                        >
+                          <Upload className="h-3.5 w-3.5" />
+                          <span>Ganti Gambar</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRemoveLogo}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => logoInputRef.current?.click()}
+                      className="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 dark:border-white/20 bg-slate-50/70 dark:bg-white/5 px-4 py-5 text-center transition hover:border-[#1769E0] hover:bg-blue-50/40 dark:hover:bg-white/10 cursor-pointer"
+                    >
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#1769E0] dark:text-[#38BDF8]">
+                        <Upload className="h-5 w-5" />
+                      </div>
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                        Klik untuk unggah gambar logo
+                      </span>
+                      <span className="text-[11px] font-light text-slate-600 dark:text-slate-300">
+                        Format PNG, JPG, WEBP, atau SVG (maks. 2 MB)
+                      </span>
+                    </button>
+                  )}
+
+                  {logoUploadError && (
+                    <p className="mt-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                      {logoUploadError}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -1061,10 +1182,10 @@ export default function EmailAutomationsIndex({
                       textAlign: 'center',
                     }}
                   >
-                    {formData.header_logo_type !== 'text' && formData.header_logo_url && (
+                    {formData.header_logo_type !== 'text' && effectiveHeaderLogoUrl && (
                       <div className="mb-2">
                         <img
-                          src={formData.header_logo_url}
+                          src={effectiveHeaderLogoUrl}
                           alt={formData.header_logo_text}
                           className="h-8 max-w-[160px] mx-auto object-contain"
                           onError={(e) => ((e.currentTarget as HTMLElement).style.display = 'none')}

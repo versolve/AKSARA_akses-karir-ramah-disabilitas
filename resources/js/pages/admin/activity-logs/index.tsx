@@ -550,13 +550,13 @@ export default function AdminActivityLogsIndex({
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             {/* Input Search Form */}
             <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-lg">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-600 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 type="text"
                 placeholder="Cari aktor, email, aksi, deskripsi, IP, atau target objek..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 pr-20 text-xs h-9 rounded-xl border-slate-200 bg-slate-50/70 focus:bg-white"
+                className="pl-9 pr-20 text-xs h-9 rounded-xl border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-white/5 text-slate-800 dark:text-white placeholder:text-slate-600 dark:placeholder:text-slate-400 focus:bg-white"
               />
               <button
                 type="submit"
@@ -568,7 +568,7 @@ export default function AdminActivityLogsIndex({
 
             {/* Presets Rentang Waktu (Pills) */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-              <span className="text-xs font-semibold text-slate-500 mr-1 flex items-center gap-1 shrink-0">
+              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 mr-1 flex items-center gap-1 shrink-0">
                 <Clock className="w-3.5 h-3.5" /> Rentang:
               </span>
               {[
@@ -587,8 +587,8 @@ export default function AdminActivityLogsIndex({
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${
                     selectedDatePreset === preset.id
-                      ? 'bg-[#1769E0] text-white shadow-2xs'
-                      : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/80'
+                      ? 'border border-[#1769E0] bg-[#1769E0] text-white shadow-2xs'
+                      : 'border border-slate-300/90 dark:border-white/15 bg-slate-200/75 dark:bg-white/10 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20 hover:border-slate-400'
                   }`}
                 >
                   {preset.label}
@@ -601,14 +601,14 @@ export default function AdminActivityLogsIndex({
           <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
             {/* Filter Modul */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Modul:</span>
+              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">Modul:</span>
               <select
                 value={selectedModule}
                 onChange={(e) => {
                   setSelectedModule(e.target.value);
                   applyFilters({ module: e.target.value });
                 }}
-                className="text-xs h-8 px-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-hidden focus:ring-1 focus:ring-[#1769E0]"
+                className="text-xs h-8 px-2.5 rounded-xl border border-slate-300 dark:border-white/20 bg-white dark:bg-white/5 text-slate-800 dark:text-white font-medium focus:outline-hidden focus:ring-1 focus:ring-[#1769E0]"
               >
                 {modules_list.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -620,14 +620,14 @@ export default function AdminActivityLogsIndex({
 
             {/* Filter Aksi */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Aksi:</span>
+              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">Aksi:</span>
               <select
                 value={selectedAction}
                 onChange={(e) => {
                   setSelectedAction(e.target.value);
                   applyFilters({ action: e.target.value });
                 }}
-                className="text-xs h-8 px-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-hidden focus:ring-1 focus:ring-[#1769E0]"
+                className="text-xs h-8 px-2.5 rounded-xl border border-slate-300 dark:border-white/20 bg-white dark:bg-white/5 text-slate-800 dark:text-white font-medium focus:outline-hidden focus:ring-1 focus:ring-[#1769E0]"
               >
                 {actions_list.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -639,14 +639,14 @@ export default function AdminActivityLogsIndex({
 
             {/* Filter Severity */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tingkat:</span>
+              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">Tingkat:</span>
               <select
                 value={selectedSeverity}
                 onChange={(e) => {
                   setSelectedSeverity(e.target.value);
                   applyFilters({ severity: e.target.value });
                 }}
-                className="text-xs h-8 px-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-hidden focus:ring-1 focus:ring-[#1769E0]"
+                className="text-xs h-8 px-2.5 rounded-xl border border-slate-300 dark:border-white/20 bg-white dark:bg-white/5 text-slate-800 dark:text-white font-medium focus:outline-hidden focus:ring-1 focus:ring-[#1769E0]"
               >
                 <option value="all">Semua Severity</option>
                 <option value="info">Info (Normal)</option>
@@ -853,7 +853,7 @@ export default function AdminActivityLogsIndex({
                         }}
                         className={`h-8 min-w-[32px] px-2 rounded-lg text-xs font-semibold transition ${
                           link.active
-                            ? 'bg-[#1769E0] text-white shadow-2xs'
+                            ? 'border border-[#1769E0] bg-[#1769E0] text-white shadow-2xs'
                             : !link.url
                             ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
                             : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 bg-white dark:bg-[#071336] border border-slate-200 dark:border-white/10'

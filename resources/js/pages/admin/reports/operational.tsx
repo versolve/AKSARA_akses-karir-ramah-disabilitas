@@ -368,299 +368,251 @@ export default function ReportingIndex({
 
     // Summary metrics per tab
     const renderSummaryCards = () => {
-        if (currentTab === 'users') {
-            const cards = [
-                {
-                    label: 'Total Pengguna',
-                    value: activeData.total ?? 0,
-                    growth: activeData.growth_total ?? 12,
-                    icon: Users,
-                    iconBg: 'bg-blue-50',
-                    iconColor: 'text-[#1769E0]',
-                },
-                {
-                    label: 'Akun Aktif',
-                    value: activeData.active ?? 0,
-                    growth: activeData.growth_active ?? 16,
-                    icon: UserCheck,
-                    iconBg: 'bg-emerald-50',
-                    iconColor: 'text-emerald-600',
-                },
-                {
-                    label: 'Profil Lengkap',
-                    value: activeData.complete ?? 0,
-                    growth: activeData.growth_complete ?? 14,
-                    icon: FileCheck,
-                    iconBg: 'bg-[#E0F9FB]',
-                    iconColor: 'text-[#008899]',
-                },
-                {
-                    label: 'Butuh Tinjauan',
-                    value: activeData.needs_review ?? 0,
-                    growth: activeData.growth_needs_review ?? 8,
-                    icon: AlertCircle,
-                    iconBg: 'bg-amber-50',
-                    iconColor: 'text-amber-600',
-                },
-            ];
+        const getAccentStyle = (iconColor: string): string => {
+            if (iconColor.includes('emerald')) {
+                return 'border-t-emerald-500 dark:border-t-emerald-400 to-emerald-50/55';
+            }
+            if (iconColor.includes('#008899')) {
+                return 'border-t-cyan-600 dark:border-t-cyan-400 to-cyan-50/55';
+            }
+            if (iconColor.includes('amber')) {
+                return 'border-t-amber-500 dark:border-t-amber-400 to-amber-50/55';
+            }
+            if (iconColor.includes('rose')) {
+                return 'border-t-rose-500 dark:border-t-rose-400 to-rose-50/55';
+            }
+            if (iconColor.includes('slate')) {
+                return 'border-t-slate-500 dark:border-t-slate-400 to-slate-100/70';
+            }
+            return 'border-t-[#1769E0] dark:border-t-[#38BDF8] to-blue-50/55';
+        };
 
-            return (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {cards.map((c) => (
+        const renderCardGrid = (
+            cards: Array<{
+                label: string;
+                value: number;
+                growth: number;
+                icon: typeof Users;
+                iconBg: string;
+                iconColor: string;
+            }>,
+            colsClass: string,
+            compact = false,
+        ) => (
+            <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${colsClass}`}>
+                {cards.map((c) => {
+                    const accentStyle = getAccentStyle(c.iconColor);
+                    return (
                         <div
                             key={c.label}
-                            className="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-[#FBFDFF] p-4.5 shadow-[0_2px_12px_rgba(23,105,224,0.03)]"
+                            className={`flex items-center gap-3.5 overflow-hidden rounded-2xl border border-slate-200/95 border-t-[3px] border-b-[3px] border-b-slate-300/90 dark:border-white/15 dark:border-b-black/50 bg-gradient-to-br from-white via-white ${accentStyle} dark:from-[#0B193E] dark:via-[#071336] dark:to-[#050E2A] p-4 shadow-[0_6px_16px_-4px_rgba(16,27,77,0.10),0_2px_6px_-2px_rgba(16,27,77,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]`}
                         >
-                            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${c.iconBg}`}>
-                                <c.icon className={`h-6 w-6 ${c.iconColor}`} />
+                            <div
+                                className={`flex ${compact ? 'h-11 w-11' : 'h-12 w-12'} shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-inset ring-black/5 dark:ring-white/10 ${c.iconBg}`}
+                            >
+                                <c.icon className={`${compact ? 'h-5 w-5' : 'h-6 w-6'} ${c.iconColor}`} />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-semibold text-slate-500">{c.label}</p>
+                                <p className="truncate text-xs font-semibold text-slate-700 dark:text-slate-200">{c.label}</p>
                                 <div className="mt-0.5 flex items-center gap-2">
-                                    <span className="text-xl sm:text-2xl font-black text-[#101B4D]">
+                                    <span className="text-xl sm:text-2xl font-black text-[#101B4D] dark:text-white">
                                         {numberFormat.format(c.value)}
                                     </span>
                                     <span
                                         className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                            c.growth >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
+                                            c.growth >= 0
+                                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                                                : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'
                                         }`}
                                     >
                                         {c.growth >= 0 ? '↑' : '↓'} {Math.abs(c.growth)}%
                                     </span>
                                 </div>
-                                <p className="mt-1 truncate text-[11px] text-slate-400 font-medium">
+                                <p className={`mt-1 truncate ${compact ? 'text-[10px]' : 'text-[11px]'} font-light text-slate-700 dark:text-slate-300`}>
                                     Dibanding periode sebelumnya
                                 </p>
                             </div>
                         </div>
-                    ))}
-                </div>
+                    );
+                })}
+            </div>
+        );
+
+        if (currentTab === 'users') {
+            return renderCardGrid(
+                [
+                    {
+                        label: 'Total Pengguna',
+                        value: activeData.total ?? 0,
+                        growth: activeData.growth_total ?? 12,
+                        icon: Users,
+                        iconBg: 'bg-blue-50 dark:bg-blue-950/60',
+                        iconColor: 'text-[#1769E0] dark:text-[#38BDF8]',
+                    },
+                    {
+                        label: 'Akun Aktif',
+                        value: activeData.active ?? 0,
+                        growth: activeData.growth_active ?? 16,
+                        icon: UserCheck,
+                        iconBg: 'bg-emerald-50 dark:bg-emerald-950/60',
+                        iconColor: 'text-emerald-600 dark:text-emerald-400',
+                    },
+                    {
+                        label: 'Profil Lengkap',
+                        value: activeData.complete ?? 0,
+                        growth: activeData.growth_complete ?? 14,
+                        icon: FileCheck,
+                        iconBg: 'bg-[#E0F9FB] dark:bg-cyan-950/60',
+                        iconColor: 'text-[#008899] dark:text-cyan-300',
+                    },
+                    {
+                        label: 'Butuh Tinjauan',
+                        value: activeData.needs_review ?? 0,
+                        growth: activeData.growth_needs_review ?? 8,
+                        icon: AlertCircle,
+                        iconBg: 'bg-amber-50 dark:bg-amber-950/60',
+                        iconColor: 'text-amber-600 dark:text-amber-400',
+                    },
+                ],
+                'lg:grid-cols-4',
             );
         }
 
         if (currentTab === 'companies') {
-            const cards = [
-                {
-                    label: 'Total Perusahaan',
-                    value: activeData.total ?? 0,
-                    growth: activeData.growth_total ?? 12,
-                    icon: Building2,
-                    iconBg: 'bg-blue-50',
-                    iconColor: 'text-[#1769E0]',
-                },
-                {
-                    label: 'Terverifikasi',
-                    value: activeData.verified ?? 0,
-                    growth: activeData.growth_verified ?? 18,
-                    icon: CheckCircle2,
-                    iconBg: 'bg-emerald-50',
-                    iconColor: 'text-emerald-600',
-                },
-                {
-                    label: 'Menunggu Verifikasi',
-                    value: activeData.pending ?? 0,
-                    growth: activeData.growth_pending ?? 25,
-                    icon: Clock,
-                    iconBg: 'bg-amber-50',
-                    iconColor: 'text-amber-600',
-                },
-                {
-                    label: 'Ditolak',
-                    value: activeData.rejected ?? 0,
-                    growth: activeData.growth_rejected ?? -12,
-                    icon: XCircle,
-                    iconBg: 'bg-rose-50',
-                    iconColor: 'text-rose-600',
-                },
-            ];
-
-            return (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {cards.map((c) => (
-                        <div
-                            key={c.label}
-                            className="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-[#FBFDFF] p-4.5 shadow-[0_2px_12px_rgba(23,105,224,0.03)]"
-                        >
-                            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${c.iconBg}`}>
-                                <c.icon className={`h-6 w-6 ${c.iconColor}`} />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-semibold text-slate-500">{c.label}</p>
-                                <div className="mt-0.5 flex items-center gap-2">
-                                    <span className="text-xl sm:text-2xl font-black text-[#101B4D]">
-                                        {numberFormat.format(c.value)}
-                                    </span>
-                                    <span
-                                        className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                            c.growth >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-                                        }`}
-                                    >
-                                        {c.growth >= 0 ? '↑' : '↓'} {Math.abs(c.growth)}%
-                                    </span>
-                                </div>
-                                <p className="mt-1 truncate text-[11px] text-slate-400 font-medium">
-                                    Dibanding periode sebelumnya
-                                </p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+            return renderCardGrid(
+                [
+                    {
+                        label: 'Total Perusahaan',
+                        value: activeData.total ?? 0,
+                        growth: activeData.growth_total ?? 12,
+                        icon: Building2,
+                        iconBg: 'bg-blue-50 dark:bg-blue-950/60',
+                        iconColor: 'text-[#1769E0] dark:text-[#38BDF8]',
+                    },
+                    {
+                        label: 'Terverifikasi',
+                        value: activeData.verified ?? 0,
+                        growth: activeData.growth_verified ?? 18,
+                        icon: CheckCircle2,
+                        iconBg: 'bg-emerald-50 dark:bg-emerald-950/60',
+                        iconColor: 'text-emerald-600 dark:text-emerald-400',
+                    },
+                    {
+                        label: 'Menunggu Verifikasi',
+                        value: activeData.pending ?? 0,
+                        growth: activeData.growth_pending ?? 25,
+                        icon: Clock,
+                        iconBg: 'bg-amber-50 dark:bg-amber-950/60',
+                        iconColor: 'text-amber-600 dark:text-amber-400',
+                    },
+                    {
+                        label: 'Ditolak',
+                        value: activeData.rejected ?? 0,
+                        growth: activeData.growth_rejected ?? -12,
+                        icon: XCircle,
+                        iconBg: 'bg-rose-50 dark:bg-rose-950/60',
+                        iconColor: 'text-rose-600 dark:text-rose-400',
+                    },
+                ],
+                'lg:grid-cols-4',
             );
         }
 
         if (currentTab === 'vacancies') {
-            const cards = [
-                {
-                    label: 'Total Lowongan',
-                    value: activeData.total ?? 0,
-                    growth: activeData.growth_total ?? 12,
-                    icon: Briefcase,
-                    iconBg: 'bg-blue-50',
-                    iconColor: 'text-[#1769E0]',
-                },
-                {
-                    label: 'Lowongan Aktif',
-                    value: activeData.active ?? 0,
-                    growth: activeData.growth_active ?? 15,
-                    icon: CheckCircle2,
-                    iconBg: 'bg-emerald-50',
-                    iconColor: 'text-emerald-600',
-                },
-                {
-                    label: 'Menunggu Review',
-                    value: activeData.pending ?? 0,
-                    growth: activeData.growth_pending ?? 28,
-                    icon: Clock,
-                    iconBg: 'bg-amber-50',
-                    iconColor: 'text-amber-600',
-                },
-                {
-                    label: 'Lowongan Ditutup',
-                    value: activeData.closed ?? 0,
-                    growth: activeData.growth_closed ?? -5,
-                    icon: Archive,
-                    iconBg: 'bg-slate-100',
-                    iconColor: 'text-slate-600',
-                },
-                {
-                    label: 'Lowongan Ditolak',
-                    value: activeData.rejected ?? 0,
-                    growth: activeData.growth_rejected ?? -12,
-                    icon: XCircle,
-                    iconBg: 'bg-rose-50',
-                    iconColor: 'text-rose-600',
-                },
-            ];
-
-            return (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                    {cards.map((c) => (
-                        <div
-                            key={c.label}
-                            className="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-[#FBFDFF] p-4.5 shadow-[0_2px_12px_rgba(23,105,224,0.03)]"
-                        >
-                            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${c.iconBg}`}>
-                                <c.icon className={`h-5 w-5 ${c.iconColor}`} />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-semibold text-slate-500">{c.label}</p>
-                                <div className="mt-0.5 flex items-center gap-2">
-                                    <span className="text-xl sm:text-2xl font-black text-[#101B4D]">
-                                        {numberFormat.format(c.value)}
-                                    </span>
-                                    <span
-                                        className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                            c.growth >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-                                        }`}
-                                    >
-                                        {c.growth >= 0 ? '↑' : '↓'} {Math.abs(c.growth)}%
-                                    </span>
-                                </div>
-                                <p className="mt-1 truncate text-[10px] text-slate-400 font-medium">
-                                    Dibanding periode sebelumnya
-                                </p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+            return renderCardGrid(
+                [
+                    {
+                        label: 'Total Lowongan',
+                        value: activeData.total ?? 0,
+                        growth: activeData.growth_total ?? 12,
+                        icon: Briefcase,
+                        iconBg: 'bg-blue-50 dark:bg-blue-950/60',
+                        iconColor: 'text-[#1769E0] dark:text-[#38BDF8]',
+                    },
+                    {
+                        label: 'Lowongan Aktif',
+                        value: activeData.active ?? 0,
+                        growth: activeData.growth_active ?? 15,
+                        icon: CheckCircle2,
+                        iconBg: 'bg-emerald-50 dark:bg-emerald-950/60',
+                        iconColor: 'text-emerald-600 dark:text-emerald-400',
+                    },
+                    {
+                        label: 'Menunggu Review',
+                        value: activeData.pending ?? 0,
+                        growth: activeData.growth_pending ?? 28,
+                        icon: Clock,
+                        iconBg: 'bg-amber-50 dark:bg-amber-950/60',
+                        iconColor: 'text-amber-600 dark:text-amber-400',
+                    },
+                    {
+                        label: 'Lowongan Ditutup',
+                        value: activeData.closed ?? 0,
+                        growth: activeData.growth_closed ?? -5,
+                        icon: Archive,
+                        iconBg: 'bg-slate-100 dark:bg-white/10',
+                        iconColor: 'text-slate-600 dark:text-slate-300',
+                    },
+                    {
+                        label: 'Lowongan Ditolak',
+                        value: activeData.rejected ?? 0,
+                        growth: activeData.growth_rejected ?? -12,
+                        icon: XCircle,
+                        iconBg: 'bg-rose-50 dark:bg-rose-950/60',
+                        iconColor: 'text-rose-600 dark:text-rose-400',
+                    },
+                ],
+                'lg:grid-cols-5',
+                true,
             );
         }
 
         // Lamaran
-        const cards = [
-            {
-                label: 'Total Lamaran',
-                value: activeData.total ?? 0,
-                growth: activeData.growth_total ?? 18,
-                icon: FileText,
-                iconBg: 'bg-blue-50',
-                iconColor: 'text-[#1769E0]',
-            },
-            {
-                label: 'Dalam Proses',
-                value: activeData.in_progress ?? 0,
-                growth: activeData.growth_in_progress ?? 12,
-                icon: CheckCircle2,
-                iconBg: 'bg-emerald-50',
-                iconColor: 'text-emerald-600',
-            },
-            {
-                label: 'Dipanggil Interview',
-                value: activeData.interview ?? 0,
-                growth: activeData.growth_interview ?? 25,
-                icon: Clock,
-                iconBg: 'bg-amber-50',
-                iconColor: 'text-amber-600',
-            },
-            {
-                label: 'Diterima',
-                value: activeData.hired ?? 0,
-                growth: activeData.growth_hired ?? -30,
-                icon: Users,
-                iconBg: 'bg-[#E0F9FB]',
-                iconColor: 'text-[#008899]',
-            },
-            {
-                label: 'Ditolak',
-                value: activeData.rejected ?? 0,
-                growth: activeData.growth_rejected ?? -10,
-                icon: XCircle,
-                iconBg: 'bg-rose-50',
-                iconColor: 'text-rose-600',
-            },
-        ];
-
-        return (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                {cards.map((c) => (
-                    <div
-                        key={c.label}
-                        className="flex items-center gap-3.5 rounded-2xl border border-slate-100 dark:border-white/10 bg-[#FBFDFF] dark:bg-[#050E2E] p-4.5 shadow-[0_2px_12px_rgba(23,105,224,0.03)]"
-                    >
-                        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${c.iconBg}`}>
-                            <c.icon className={`h-5 w-5 ${c.iconColor}`} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">{c.label}</p>
-                            <div className="mt-0.5 flex items-center gap-2">
-                                <span className="text-xl sm:text-2xl font-black text-[#101B4D] dark:text-white">
-                                    {numberFormat.format(c.value)}
-                                </span>
-                                <span
-                                    className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                        c.growth >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-                                    }`}
-                                >
-                                    {c.growth >= 0 ? '↑' : '↓'} {Math.abs(c.growth)}%
-                                </span>
-                            </div>
-                            <p className="mt-1 truncate text-[10px] text-slate-400 font-medium">
-                                Dibanding periode sebelumnya
-                            </p>
-                        </div>
-                    </div>
-                ))}
-            </div>
+        return renderCardGrid(
+            [
+                {
+                    label: 'Total Lamaran',
+                    value: activeData.total ?? 0,
+                    growth: activeData.growth_total ?? 18,
+                    icon: FileText,
+                    iconBg: 'bg-blue-50 dark:bg-blue-950/60',
+                    iconColor: 'text-[#1769E0] dark:text-[#38BDF8]',
+                },
+                {
+                    label: 'Dalam Proses',
+                    value: activeData.in_progress ?? 0,
+                    growth: activeData.growth_in_progress ?? 12,
+                    icon: CheckCircle2,
+                    iconBg: 'bg-emerald-50 dark:bg-emerald-950/60',
+                    iconColor: 'text-emerald-600 dark:text-emerald-400',
+                },
+                {
+                    label: 'Dipanggil Interview',
+                    value: activeData.interview ?? 0,
+                    growth: activeData.growth_interview ?? 25,
+                    icon: Clock,
+                    iconBg: 'bg-amber-50 dark:bg-amber-950/60',
+                    iconColor: 'text-amber-600 dark:text-amber-400',
+                },
+                {
+                    label: 'Diterima',
+                    value: activeData.hired ?? 0,
+                    growth: activeData.growth_hired ?? -30,
+                    icon: Users,
+                    iconBg: 'bg-[#E0F9FB] dark:bg-cyan-950/60',
+                    iconColor: 'text-[#008899] dark:text-cyan-300',
+                },
+                {
+                    label: 'Ditolak',
+                    value: activeData.rejected ?? 0,
+                    growth: activeData.growth_rejected ?? -10,
+                    icon: XCircle,
+                    iconBg: 'bg-rose-50 dark:bg-rose-950/60',
+                    iconColor: 'text-rose-600 dark:text-rose-400',
+                },
+            ],
+            'lg:grid-cols-5',
+            true,
         );
     };
 
@@ -1357,9 +1309,26 @@ export default function ReportingIndex({
                                                     {item.location}
                                                 </td>
                                                 <td className="px-5 py-4">
-                                                    <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-0.5 text-[11px] font-semibold text-slate-700 capitalize">
-                                                        {item.job_type || 'Full-time'}
-                                                    </span>
+                                                    {(() => {
+                                                        const rawType = (item.job_type || 'Full-time').trim();
+                                                        const normalized = rawType.toLowerCase();
+                                                        const badgeClass = normalized.includes('part')
+                                                            ? 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/50'
+                                                            : normalized.includes('freelance')
+                                                              ? 'bg-violet-50 text-violet-700 border-violet-200/80 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/50'
+                                                              : normalized.includes('magang') || normalized.includes('intern')
+                                                                ? 'bg-cyan-50 text-cyan-700 border-cyan-200/80 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800/50'
+                                                                : normalized.includes('kontrak') || normalized.includes('contract')
+                                                                  ? 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/50'
+                                                                  : 'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/50';
+                                                        return (
+                                                            <span
+                                                                className={`inline-flex items-center whitespace-nowrap rounded-full border px-3 py-0.5 text-[11px] font-bold capitalize ${badgeClass}`}
+                                                            >
+                                                                {rawType}
+                                                            </span>
+                                                        );
+                                                    })()}
                                                 </td>
                                                 <td className="px-5 py-4 text-slate-500">{item.created_at}</td>
                                                 <td className="px-5 py-4 text-slate-500">{item.deadline || '-'}</td>
