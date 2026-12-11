@@ -1,3 +1,4 @@
+import { csrfHeaders } from '@/lib/csrf';
 import { AiAnalysisLoadingCard } from '@/components/app/ai-assistant/ai-analysis-loading';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
@@ -685,10 +686,6 @@ export default function AiAssistantIndex({
     const [requestError, setRequestError] = useState('');
     const [cvTemplateModalOpen, setCvTemplateModalOpen] = useState(false);
 
-    const csrfToken = (): string =>
-        (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)
-            ?.content || '';
-
     const handleRunMatch = async (vacancyId: number): Promise<void> => {
         setIsMatching(true);
         setRequestError('');
@@ -698,7 +695,7 @@ export default function AiAssistantIndex({
                 headers: {
                     'Content-Type': 'application/json',
                     Accept: 'application/json',
-                    'X-CSRF-TOKEN': csrfToken(),
+                    ...csrfHeaders(),
                 },
             });
             if (!response.ok) {
@@ -751,7 +748,7 @@ export default function AiAssistantIndex({
             method: 'DELETE',
             headers: {
                 Accept: 'application/json',
-                'X-CSRF-TOKEN': csrfToken(),
+                ...csrfHeaders(),
             },
         });
         if (!response.ok) {
@@ -808,7 +805,7 @@ export default function AiAssistantIndex({
                 method: 'POST',
                 headers: {
                     Accept: 'application/json',
-                    'X-CSRF-TOKEN': csrfToken(),
+                    ...csrfHeaders(),
                 },
                 body: formData,
             });
@@ -835,7 +832,7 @@ export default function AiAssistantIndex({
                 method: 'POST',
                 headers: {
                     Accept: 'application/json',
-                    'X-CSRF-TOKEN': csrfToken(),
+                    ...csrfHeaders(),
                 },
             });
             if (response.ok) {

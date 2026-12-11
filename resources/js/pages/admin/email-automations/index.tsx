@@ -1,3 +1,4 @@
+import { csrfHeaders } from '@/lib/csrf';
 import { FormEvent, useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
@@ -286,7 +287,7 @@ export default function EmailAutomationsIndex({
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content || '',
+          ...csrfHeaders(),
         },
       });
       const data = await response.json();

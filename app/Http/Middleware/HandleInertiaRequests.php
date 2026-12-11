@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Inertia\Support\Header;
+use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -24,6 +26,18 @@ class HandleInertiaRequests extends Middleware
     public function version(Request $request): ?string
     {
         return parent::version($request);
+    }
+
+    public function onVersionChange(Request $request, Response $response): Response
+    {
+        if ($request->attributes->get('standaloneFrontend')
+            && $request->header('X-Prosera-Bootstrap') === '1'
+            && ! $request->headers->has(Header::VERSION)
+        ) {
+            return $response;
+        }
+
+        return parent::onVersionChange($request, $response);
     }
 
     /**
