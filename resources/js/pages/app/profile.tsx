@@ -121,7 +121,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
     <AppLayout>
       <Head title="Profil Saya - Prosera" />
 
-      <main className="min-h-screen bg-[#F4F9FC] dark:bg-[#020B3C] py-8 sm:py-10">
+      <main className="min-h-full py-8 sm:py-10">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
           <header className="mb-8 sm:mb-10">
             <h1 className="text-3xl font-extrabold tracking-tight text-[#102B4D] dark:text-white sm:text-4xl">Profil Saya</h1>

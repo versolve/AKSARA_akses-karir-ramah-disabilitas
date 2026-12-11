@@ -958,7 +958,7 @@ export default function AiAssistantIndex({
     return (
         <AppLayout>
             <Head title="AI Career Assistant - Prosera" />
-            <div className="min-h-screen bg-[#F5FAFD] dark:bg-[#020B3C]">
+            <div className="min-h-full">
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                     {activeTab === 'home' && (
                         <section>

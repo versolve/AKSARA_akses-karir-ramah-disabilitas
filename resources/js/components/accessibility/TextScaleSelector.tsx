@@ -30,12 +30,12 @@ export function TextScaleSelector({ currentScale, onUpdate }: TextScaleSelectorP
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-label="Ubah ukuran teks"
-        className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+        className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 dark:border-slate-600 dark:bg-[#0F1E36] dark:text-white dark:hover:bg-[#13233F]"
         style={{ minWidth: '44px' }}
       >
-        <span className="text-sm font-medium">{currentScale}%</span>
+        <span className="text-sm font-medium text-slate-800 dark:text-white">{currentScale}%</span>
         <ChevronDown
-          className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 text-slate-700 dark:text-slate-200 transition-transform ${isOpen ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -44,7 +44,7 @@ export function TextScaleSelector({ currentScale, onUpdate }: TextScaleSelectorP
         <div
           role="listbox"
           aria-label="Pilih ukuran teks"
-          className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
+          className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-[#0A1628]"
         >
           {SCALES.map((option) => (
             <button
@@ -52,10 +52,10 @@ export function TextScaleSelector({ currentScale, onUpdate }: TextScaleSelectorP
               role="option"
               aria-selected={currentScale === option.value}
               onClick={() => handleSelect(option.value)}
-              className={`flex w-full px-4 py-3 text-left hover:bg-slate-50 ${currentScale === option.value ? 'bg-emerald-50' : ''}`}
+              className={`flex w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-[#13233F] ${currentScale === option.value ? 'bg-emerald-50 dark:bg-emerald-950/60' : ''}`}
               style={{ minHeight: '44px' }}
             >
-              <span className={`${currentScale === option.value ? 'text-emerald-800 font-bold' : 'text-slate-700'}`}>
+              <span className={`${currentScale === option.value ? 'text-emerald-800 dark:text-emerald-300 font-bold' : 'text-slate-700 dark:text-slate-100'}`}>
                 {option.label}
               </span>
             </button>
