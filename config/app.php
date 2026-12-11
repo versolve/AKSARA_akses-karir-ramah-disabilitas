@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'standalone_frontend_url' => env('STANDALONE_FRONTEND_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

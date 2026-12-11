@@ -1,3 +1,4 @@
+import { csrfHeaders } from '@/lib/csrf';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -223,12 +224,7 @@ export default function JobShow({
                 headers: {
                     'Content-Type': 'application/json',
                     Accept: 'application/json',
-                    'X-CSRF-TOKEN':
-                        (
-                            document.querySelector(
-                                'meta[name="csrf-token"]',
-                            ) as HTMLMetaElement
-                        )?.content || '',
+                    ...csrfHeaders(),
                 },
             });
             if (res.ok) {

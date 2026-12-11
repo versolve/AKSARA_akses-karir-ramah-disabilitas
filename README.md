@@ -138,6 +138,32 @@ Akses aplikasi di browser melalui **`http://localhost:8000`**.
 
 ---
 
+## Deploy frontend mandiri ke Vercel
+
+Vercel menyajikan halaman awal dan aset React. Laravel tetap berjalan di hosting PHP bersama MySQL. Vercel meneruskan permintaan data, formulir, login, dan unduhan ke Laravel. Frontend dan backend perlu dideploy dari revisi yang sama.
+
+1. Deploy Laravel ke origin backend, misalnya `https://backend.example.com`. Set document root ke `public/`, siapkan database, dan jalankan migrasi serta `php artisan storage:link`.
+2. Siapkan project Vercel dan domain frontend yang stabil. Di `.env` Laravel, isi `APP_URL` dan `STANDALONE_FRONTEND_URL` dengan origin frontend tersebut, aktifkan `SESSION_SECURE_COOKIE=true`, dan biarkan `SESSION_DOMAIN` kosong agar cookie terikat ke host. Jalankan ulang `php artisan config:cache` setelah menyimpan perubahan.
+3. Build dari checkout yang memiliki PHP 8.3+, Composer, dan Node 22. Vite memakai Wayfinder, jadi tahap build ini juga menjalankan Artisan. Build tidak memerlukan kredensial database produksi.
+
+   Contoh PowerShell untuk build dan upload artifact ke domain produksi project frontend.
+
+   ```powershell
+   composer install
+   npm.cmd ci
+   npx.cmd vercel link
+   $env:PROSERA_BACKEND_URL = 'https://backend.example.com'
+   $env:STANDALONE_FRONTEND_URL = 'https://app.example.com'
+   npm.cmd run build:frontend
+   npx.cmd vercel deploy --prebuilt --prod
+   ```
+
+   Perintah build membuat `.vercel/output` berisi HTML, aset React, dan aturan routing Vercel. Gunakan domain frontend yang sama dengan `STANDALONE_FRONTEND_URL` saat menguji aplikasi. Untuk Google OAuth, daftarkan callback `https://app.example.com/auth/google/callback` di pengaturan Google dan sesuaikan `GOOGLE_REDIRECT_URI`.
+
+4. Uji halaman utama, buka langsung `/app/dashboard`, lalu cek login, logout, dan unggah file di domain frontend.
+
+Jika log audit atau throttle berbasis IP perlu alamat pengunjung, konfirmasi ke penyedia backend cara mempercayai IP pengunjung yang diteruskan oleh proxy.
+
 ## 🔑 Kredensial Akun Demo
 
 Setelah menjalankan `php artisan db:seed`, seluruh akun berikut siap digunakan untuk pengujian (semua kata sandi default: **`password123`**):

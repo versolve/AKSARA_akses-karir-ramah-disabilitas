@@ -1,3 +1,4 @@
+import { csrfHeaders } from '@/lib/csrf';
 import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import {
@@ -374,10 +375,6 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
     try {
       const formData = new FormData();
       formData.append('certificate', file);
-      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-      if (csrfToken) {
-        formData.append('_token', csrfToken);
-      }
 
       const response = await fetch('/app/profile/certification/upload', {
         method: 'POST',
@@ -385,7 +382,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
         headers: {
           Accept: 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
-          ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+          ...csrfHeaders(),
         },
       });
 
