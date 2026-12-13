@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const publishedFiles = ['images', 'apple-touch-icon.png', 'favicon.ico', 'favicon.svg', 'favicon1.svg', 'robots.txt'];
 
-const backendPaths = String.raw`^/((?:(?:api|storage|auth/google|\.well-known)(?:/.*)?|up|email/verify/[^/]+/[^/]+|app/ai/cv-template/download|company/verification/document/[^/]+/[^/]+|company/reports/[^/]+/download|admin/(?:reports|reporting|activity-logs)/export)/?)$`;
+const backendPaths = String.raw`^/((?:(?:api|storage|documents|auth/google|\.well-known)(?:/.*)?|up|email/verify/[^/]+/[^/]+|app/ai/cv-template/download|company/verification/document/[^/]+/[^/]+|company/reports/[^/]+/download|admin/(?:reports|reporting|activity-logs)/export)/?)$`;
 
 function readOrigin(value, name) {
     const url = URL.parse(value || '');
@@ -44,6 +44,7 @@ export function createVercelConfig(backend, frontend) {
     return {
         version: 3,
         routes: [
+            { src: '^/storage/(?:cvs|certifications|company_verifications)(?:/.*)?$', status: 404 },
             { ...proxy, methods: ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] },
             { ...proxy, has: [{ type: 'header', key: 'x-inertia', value: 'true' }] },
             { ...proxy, has: [{ type: 'header', key: 'x-requested-with', value: 'XMLHttpRequest' }] },

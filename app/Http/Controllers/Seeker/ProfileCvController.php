@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Seeker;
 
 use App\Http\Controllers\Controller;
+use App\Services\PrivateDocuments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ProfileCvController extends Controller
 {
@@ -19,13 +19,14 @@ class ProfileCvController extends Controller
             'user_id' => $request->user()->id,
         ]);
 
-        if ($profile->cv_path && Storage::disk('public')->exists($profile->cv_path)) {
-            Storage::disk('public')->delete($profile->cv_path);
-        }
-
+        $oldPath = $profile->cv_path;
         $profile->update([
-            'cv_path' => $request->file('cv')->store('cvs/profile', 'public'),
+            'cv_path' => PrivateDocuments::store($request->file('cv'), 'cvs/profile'),
         ]);
+
+        if ($oldPath) {
+            PrivateDocuments::delete($oldPath);
+        }
 
         $profile->calculateCompleteness();
 
@@ -36,8 +37,8 @@ class ProfileCvController extends Controller
     {
         $profile = $request->user()->jobSeekerProfile;
 
-        if ($profile?->cv_path && Storage::disk('public')->exists($profile->cv_path)) {
-            Storage::disk('public')->delete($profile->cv_path);
+        if ($profile?->cv_path) {
+            PrivateDocuments::delete($profile->cv_path);
         }
 
         $profile?->update(['cv_path' => null]);

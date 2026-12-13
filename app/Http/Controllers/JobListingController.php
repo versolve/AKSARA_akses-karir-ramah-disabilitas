@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vacancy;
+use App\Services\PrivateDocuments;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -367,12 +367,12 @@ class JobListingController extends Controller
                     ->where('job_seeker_profile_id', $seeker->id)
                     ->exists();
 
-                if ($seeker->cv_path && Storage::disk('public')->exists($seeker->cv_path)) {
+                if ($seeker->cv_path && PrivateDocuments::locate($seeker->cv_path)) {
                     $ext = strtolower(pathinfo($seeker->cv_path, PATHINFO_EXTENSION) ?: 'pdf');
                     $profileCv = [
                         'exists' => true,
                         'name' => 'Curriculum Vitae (CV) - ' . ($user->name ?: 'Pelamar') . '.' . $ext,
-                        'url' => asset('storage/' . ltrim($seeker->cv_path, '/')),
+                        'url' => PrivateDocuments::url($seeker->cv_path),
                     ];
                 }
             }

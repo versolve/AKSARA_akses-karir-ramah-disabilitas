@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PublicMedia;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 class ProfileAvatarController extends Controller
@@ -59,39 +61,28 @@ class ProfileAvatarController extends Controller
                 $cropSize
             );
 
-            // Generate unique filename
-            $filename = 'avatar_' . $user->id . '_' . time() . '.webp';
-            $relativeDir = 'avatars';
-            $relativePath = $relativeDir . '/' . $filename;
+            $webp = function_exists('imagewebp');
+            $relativePath = 'avatars/avatar_'.$user->id.'_'.Str::uuid().($webp ? '.webp' : '.jpg');
+            $stream = tmpfile();
+            throw_unless(is_resource($stream), \RuntimeException::class, 'File sementara avatar tidak tersedia.');
 
-            // Make sure avatars directory exists on public disk
-            Storage::disk('public')->makeDirectory($relativeDir);
-            $fullDestinationPath = Storage::disk('public')->path($relativePath);
+            try {
+                $encoded = $webp ? imagewebp($dstImage, $stream, 85) : imagejpeg($dstImage, $stream, 85);
+                throw_unless($encoded && ftell($stream) > 0, \RuntimeException::class, 'Gambar avatar gagal dikompresi.');
+                rewind($stream);
 
-            // Save as compressed WebP (quality 85 for crisp yet lightweight avatar ~20-40KB)
-            if (function_exists('imagewebp')) {
-                imagewebp($dstImage, $fullDestinationPath, 85);
-            } else {
-                $filename = str_replace('.webp', '.jpg', $filename);
-                $relativePath = $relativeDir . '/' . $filename;
-                $fullDestinationPath = Storage::disk('public')->path($relativePath);
-                imagejpeg($dstImage, $fullDestinationPath, 85);
-            }
-
-            imagedestroy($dstImage);
-            imagedestroy($srcImage);
-
-            // Delete old avatar file if present
-            if ($user->avatar) {
-                $oldRelPath = str_replace('/storage/', '', $user->avatar);
-                if (Storage::disk('public')->exists($oldRelPath)) {
-                    Storage::disk('public')->delete($oldRelPath);
+                Storage::disk('public')->put($relativePath, $stream);
+            } finally {
+                if (is_resource($stream)) {
+                    fclose($stream);
                 }
+                imagedestroy($dstImage);
+                imagedestroy($srcImage);
             }
 
-            // Save public URL in database
-            $publicUrl = '/storage/' . $relativePath;
-            $user->update(['avatar' => $publicUrl]);
+            $oldAvatar = $user->getRawOriginal('avatar');
+            $user->update(['avatar' => '/storage/'.$relativePath]);
+            $this->deleteStoredAvatar($oldAvatar);
 
             return back()->with('status', 'Foto profil berhasil diperbarui.');
         } catch (Throwable $e) {
@@ -106,15 +97,20 @@ class ProfileAvatarController extends Controller
     {
         $user = $request->user();
 
-        if ($user->avatar) {
-            $oldRelPath = str_replace('/storage/', '', $user->avatar);
-            if (Storage::disk('public')->exists($oldRelPath)) {
-                Storage::disk('public')->delete($oldRelPath);
-            }
-
+        if ($avatar = $user->getRawOriginal('avatar')) {
+            $this->deleteStoredAvatar($avatar);
             $user->update(['avatar' => null]);
         }
 
         return back()->with('status', 'Foto profil berhasil dihapus.');
+    }
+
+    private function deleteStoredAvatar(?string $avatar): void
+    {
+        $path = PublicMedia::storagePath($avatar ?? '');
+
+        if (str_starts_with($path, 'avatars/')) {
+            Storage::disk('public')->delete($path);
+        }
     }
 }

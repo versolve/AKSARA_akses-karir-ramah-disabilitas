@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Company;
 
 use App\Http\Controllers\Controller;
+use App\Services\PrivateDocuments;
 use App\Models\CompanyVerification;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class VerificationDocumentController extends Controller
 {
@@ -24,7 +23,7 @@ class VerificationDocumentController extends Controller
         'pic_auth_letter_path',
     ];
 
-    public function viewDocument(Request $request, CompanyVerification $verification, string $field): BinaryFileResponse|StreamedResponse
+    public function viewDocument(Request $request, CompanyVerification $verification, string $field): Response
     {
         $user = $request->user();
 
@@ -41,15 +40,8 @@ class VerificationDocumentController extends Controller
         }
 
         $path = $verification->{$field};
+        abort_unless($path, 404);
 
-        if (!$path || !Storage::disk('local')->exists($path)) {
-            // Check if it was saved on public disk for backward compatibility
-            if ($path && Storage::disk('public')->exists($path)) {
-                return Storage::disk('public')->response($path);
-            }
-            abort(404, 'File dokumen tidak ditemukan.');
-        }
-
-        return Storage::disk('local')->response($path);
+        return PrivateDocuments::response($path);
     }
 }

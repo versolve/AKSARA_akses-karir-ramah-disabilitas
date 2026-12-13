@@ -164,6 +164,30 @@ Vercel menyajikan halaman awal dan aset React. Laravel tetap berjalan di hosting
 
 Jika log audit atau throttle berbasis IP perlu alamat pengunjung, konfirmasi ke penyedia backend cara mempercayai IP pengunjung yang diteruskan oleh proxy.
 
+## Penyimpanan gambar dan dokumen
+
+Gambar publik seperti banner, logo, dan avatar dapat dilayani langsung dari Cloudflare R2 atau S3. CV, sertifikat, dan dokumen verifikasi memakai penyimpanan privat. Laravel mengecek sesi dan izin sebelum membuka dokumen atau memberi URL unduhan sementara.
+
+1. Buat dua bucket berbeda. Aktifkan URL publik hanya untuk bucket gambar. R2 menyediakan URL `r2.dev` untuk demo dan custom domain untuk caching produksi. Bucket dokumen tetap privat.
+2. Simpan kredensial di `.env` Laravel. Token perlu izin membaca dan menulis kedua bucket.
+
+   ```dotenv
+   AWS_ACCESS_KEY_ID=isi-di-laptop
+   AWS_SECRET_ACCESS_KEY=isi-di-laptop
+   AWS_DEFAULT_REGION=auto
+   AWS_ENDPOINT=https://ACCOUNT_ID.r2.cloudflarestorage.com
+   AWS_USE_PATH_STYLE_ENDPOINT=true
+   AWS_MEDIA_BUCKET=prosera-images
+   AWS_MEDIA_URL=https://domain-bucket-gambar
+   AWS_BUCKET=prosera-documents
+   ```
+
+3. Jalankan `composer install`, `php artisan config:clear`, lalu `php artisan media:copy-to-object-storage`. Perintah ini menyalin gambar yang diizinkan ke bucket publik dan dokumen ke bucket privat. Salinan lokal tetap tersedia untuk berkas lama.
+4. Setelah penyalinan sukses, isi `PUBLIC_MEDIA_DRIVER=s3` dan `DOCUMENT_STORAGE_DRIVER=s3` di `.env`. Jalankan `php artisan config:cache` dan restart `php artisan serve` jika memakai tunnel laptop.
+5. Build dan upload ulang frontend supaya rute baru `/documents/view` diteruskan ke Laravel. Coba buka gambar dan CV, lalu cek bahwa CV hanya dapat dibuka dari sesi akun yang berizin.
+
+Pada Nginx, blok akses statis ke `/storage/cvs/`, `/storage/certifications/`, dan `/storage/company_verifications/`. Laravel melayani berkas lama lewat rute dokumen.
+
 ## 🔑 Kredensial Akun Demo
 
 Setelah menjalankan `php artisan db:seed`, seluruh akun berikut siap digunakan untuk pengujian (semua kata sandi default: **`password123`**):

@@ -33,6 +33,30 @@ export async function loadPage(href, fetchPage = fetch) {
     return { page, url };
 }
 
+function waitForWelcomeHero(app) {
+    return new Promise((resolve) => {
+        const observer = new MutationObserver(decodeHero);
+        const timeout = window.setTimeout(finish, 2500);
+
+        function finish() {
+            window.clearTimeout(timeout);
+            observer.disconnect();
+            resolve();
+        }
+
+        function decodeHero() {
+            const image = app.querySelector('img[data-welcome-hero]');
+            if (!image) return;
+
+            observer.disconnect();
+            void image.decode().then(finish, finish);
+        }
+
+        observer.observe(app, { childList: true, subtree: true });
+        decodeHero();
+    });
+}
+
 async function start() {
     const app = document.getElementById('app');
     const status = document.getElementById('loading-status');
@@ -41,6 +65,17 @@ async function start() {
         const { page, url } = await loadPage(window.location.href);
         window.history.replaceState(window.history.state, '', url);
 
+        const heroUrl = page.component === 'welcome' ? page.props.heroBanner?.image_url : null;
+        if (heroUrl) {
+            app.inert = true;
+            const preload = document.createElement('link');
+            preload.rel = 'preload';
+            preload.as = 'image';
+            preload.href = heroUrl;
+            preload.fetchPriority = 'high';
+            document.head.append(preload);
+        }
+
         const initialPage = document.createElement('script');
         initialPage.type = 'application/json';
         initialPage.dataset.page = app.id;
@@ -48,15 +83,19 @@ async function start() {
         app.before(initialPage);
 
         await import(app.dataset.entry);
+        if (heroUrl) {
+            await waitForWelcomeHero(app);
+            app.inert = false;
+        }
+
         status.remove();
     } catch (error) {
         console.error('Prosera failed to load.', error);
-        const retry = document.createElement('button');
-        retry.type = 'button';
-        retry.textContent = 'Coba lagi';
-        retry.className = 'mt-4 underline';
+        status.dataset.state = 'error';
+        status.querySelector('[role="status"]').textContent = 'Prosera belum bisa dimuat.';
+        const retry = status.querySelector('button');
+        retry.hidden = false;
         retry.addEventListener('click', () => window.location.reload());
-        status.replaceChildren('Prosera belum bisa dimuat. ', retry);
     }
 }
 

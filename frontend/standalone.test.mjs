@@ -48,6 +48,7 @@ test('page navigation and backend traffic use different destinations', () => {
         ['/app/profile/cv', 'POST', {}],
         ['/auth/google/callback', 'GET', {}],
         ['/storage/branding/logo.png', 'GET', {}],
+        ['/documents/view', 'GET', {}],
         ['/company/reports/8/download', 'GET', {}],
     ]) {
         const route = routeFor(path, method, headers);
@@ -57,6 +58,8 @@ test('page navigation and backend traffic use different destinations', () => {
         assert.ok(route.transforms.some((transform) =>
             transform.target.key === 'x-prosera-frontend-origin' && transform.args === frontend));
     }
+    assert.equal(routeFor('/storage/cvs/private.pdf').status, 404);
+    assert.equal(routeFor('/storage/certifications/private.png').status, 404);
 });
 
 test('bootstrap follows the same-origin login redirect and accepts Inertia error pages', async () => {

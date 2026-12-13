@@ -48,10 +48,7 @@ class CompanyProfile extends Model
     public function getLogoUrlAttribute(): ?string
     {
         if ($this->logo_path) {
-            if (str_starts_with($this->logo_path, 'http')) {
-                return $this->logo_path;
-            }
-            return asset('storage/' . ltrim($this->logo_path, '/'));
+            return \App\Services\PublicMedia::url($this->logo_path);
         }
 
         $user = $this->relationLoaded('user') ? $this->user : ($this->user_id ? $this->user()->first() : null);

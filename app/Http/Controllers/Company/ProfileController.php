@@ -43,7 +43,7 @@ class ProfileController extends Controller
                 'existing_disability_employees' => (int) ($company->existing_disability_employees ?? 0),
                 'founded_year' => $foundedYear,
                 'company_type' => $companyType,
-                'logo_url' => $company->logo_path ? Storage::url($company->logo_path) : null,
+                'logo_url' => $company->logo_path ? $company->logo_url : null,
                 'is_approved' => (bool) ($company->is_approved ?? false),
             ],
             'industryOptions' => [

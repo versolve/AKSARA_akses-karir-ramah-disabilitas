@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Seeker;
 
 use App\Http\Controllers\Controller;
+use App\Services\PrivateDocuments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -45,7 +47,7 @@ class ProfileController extends Controller
                 'linkedin_url' => $profile->linkedin_url ?? '',
                 'portfolio_url' => $profile->portfolio_url ?? '',
                 'cv_path' => $profile->cv_path,
-                'cv_url' => $profile->cv_path ? '/storage/' . $profile->cv_path : null,
+                'cv_url' => PrivateDocuments::url($profile->cv_path),
                 'cv_name' => $profile->cv_path ? 'Curriculum Vitae (CV) - ' . ($user->name ?: 'Pelamar') . '.' . (pathinfo($profile->cv_path, PATHINFO_EXTENSION) ?: 'pdf') : null,
                 'cv_updated_at' => $profile->updated_at?->toIso8601String(),
                 'profile_completed_percentage' => $completeness['percentage'],
@@ -54,7 +56,16 @@ class ProfileController extends Controller
                 'work_experiences' => $profile->work_experiences ?? [],
                 'educations' => $profile->educations ?? [],
                 'projects' => $profile->projects ?? [],
-                'certifications' => $profile->certifications ?? [],
+                'certifications' => array_map(function (array $certification) use ($user): array {
+                    if (isset($certification['file_path'])) {
+                        $path = $certification['file_path'];
+                        $certification['file_url'] = $this->canUseCertificate($path, $user->id, [$path])
+                            ? PrivateDocuments::url($path)
+                            : null;
+                    }
+
+                    return $certification;
+                }, $profile->certifications ?? []),
             ],
             'accessibility' => [
                 'disability_types' => $accessibility->disability_types ?? [],
@@ -109,6 +120,20 @@ class ProfileController extends Controller
             'certifications.*.file_type' => ['nullable', 'string', 'max:50'],
         ]);
 
+        if (isset($validated['certifications'])) {
+            $user = $request->user();
+            $legacyPaths = collect($user->jobSeekerProfile?->certifications ?? [])->pluck('file_path')->all();
+            foreach ($validated['certifications'] as $index => $certification) {
+                $path = $certification['file_path'] ?? null;
+
+                if ($path && ! $this->canUseCertificate($path, $user->id, $legacyPaths)) {
+                    throw ValidationException::withMessages(["certifications.$index.file_path" => 'Berkas sertifikasi ini tidak valid.']);
+                }
+
+                unset($validated['certifications'][$index]['file_url']);
+            }
+        }
+
         if ($request->has('name') && $request->filled('name')) {
             $request->user()->update(['name' => $request->input('name')]);
         }
@@ -133,17 +158,24 @@ class ProfileController extends Controller
         $originalName = $file->getClientOriginalName();
         $mime = $file->getMimeType();
         $extension = strtolower($file->getClientOriginalExtension());
-        $isPdf = str_contains($mime, 'pdf') || $extension === 'pdf';
+        $isPdf = str_contains((string) $mime, 'pdf') || $extension === 'pdf';
 
-        $path = $file->store('certifications', 'public');
-        $url = asset('storage/' . $path);
+        $path = PrivateDocuments::store($file, 'certifications/'.$request->user()->id);
 
         return response()->json([
             'file_path' => $path,
-            'file_url' => $url,
+            'file_url' => PrivateDocuments::url($path),
             'file_name' => $originalName,
             'file_type' => $isPdf ? 'pdf' : 'image',
         ]);
+    }
+
+    private function canUseCertificate(string $path, int $userId, array $legacyPaths): bool
+    {
+        $filename = '[a-zA-Z0-9]{40}\.(pdf|jpg|jpeg|png|webp)';
+
+        return (bool) preg_match("#^certifications/$userId/$filename$#D", $path)
+            || (in_array($path, $legacyPaths, true) && preg_match("#^certifications/$filename$#D", $path));
     }
 
     private function avatarUrl(?string $avatar): ?string

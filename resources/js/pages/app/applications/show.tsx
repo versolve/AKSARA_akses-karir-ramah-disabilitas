@@ -1,3 +1,4 @@
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import {
@@ -31,6 +32,7 @@ interface CompanyItem {
   id: number;
   company_name: string;
   description?: string;
+  logo_url?: string | null;
 }
 
 interface VacancyDetail {
@@ -57,6 +59,7 @@ interface ApplicationDetail {
 
 interface Props {
   application: ApplicationDetail;
+  cvUrl: string | null;
 }
 
 const ACCESSIBILITY_LABELS: Record<string, string> = {
@@ -72,10 +75,11 @@ const ACCESSIBILITY_LABELS: Record<string, string> = {
   quiet_space: 'Proses rekrutmen yang inklusif',
 };
 
-export default function ApplicationShow({ application }: Props): ReactElement {
+export default function ApplicationShow({ application, cvUrl }: Props): ReactElement {
   const app = application;
   const vac = app.vacancy;
   const comp = vac.company_profile;
+  const companyInitials = comp.company_name.substring(0, 2).toUpperCase();
 
   const appliedDate = new Date(app.applied_at);
   const formattedDate = appliedDate.toLocaleDateString('id-ID', {
@@ -202,9 +206,10 @@ export default function ApplicationShow({ application }: Props): ReactElement {
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </Link>
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7] text-[#16A36B] font-black text-xl shrink-0">
-                    {comp.company_name.substring(0, 2).toUpperCase()}
-                  </div>
+                  <Avatar aria-hidden="true" className="size-14 rounded-2xl border border-[#DCFCE7] bg-[#F0FDF4] text-xl font-black text-[#16A36B]">
+                    <AvatarImage src={comp.logo_url ?? undefined} alt="" className="object-contain" />
+                    <AvatarFallback className="rounded-none bg-transparent">{companyInitials}</AvatarFallback>
+                  </Avatar>
                   <div>
                     <h2 className="text-xl sm:text-2xl font-extrabold text-[#102B4B] leading-tight">
                       {vac.title}
@@ -268,7 +273,7 @@ export default function ApplicationShow({ application }: Props): ReactElement {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <a
-                          href={`/storage/${app.cv_path}`}
+                          href={cvUrl ?? undefined}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="rounded-lg bg-white border border-[#D0E5F0] px-3 py-1 text-xs font-semibold text-[#1674D1] hover:bg-slate-50 transition flex items-center gap-1"
@@ -419,9 +424,10 @@ export default function ApplicationShow({ application }: Props): ReactElement {
               <h3 className="font-extrabold text-sm text-[#102B4B]">Tentang Perusahaan</h3>
 
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7] text-[#16A36B] font-bold text-base shrink-0">
-                  {comp.company_name.substring(0, 2).toUpperCase()}
-                </div>
+                <Avatar aria-hidden="true" className="size-12 rounded-2xl border border-[#DCFCE7] bg-[#F0FDF4] text-base font-bold text-[#16A36B]">
+                  <AvatarImage src={comp.logo_url ?? undefined} alt="" className="object-contain" />
+                  <AvatarFallback className="rounded-none bg-transparent">{companyInitials}</AvatarFallback>
+                </Avatar>
                 <div>
                   <h4 className="font-bold text-sm text-[#102B4B]">{comp.company_name}</h4>
                 </div>

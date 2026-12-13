@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Company;
 
 use App\Http\Controllers\Controller;
+use App\Services\PrivateDocuments;
 use App\Models\CompanyFacilityProof;
 use App\Models\CompanyProfile;
 use App\Models\CompanyVerification;
@@ -281,42 +282,42 @@ class VerificationController extends Controller
             if (isset($validated['npwp_number'])) $verificationData['npwp_number'] = $validated['npwp_number'];
 
             if ($request->hasFile('nib_file')) {
-                $verificationData['nib_file_path'] = $request->file('nib_file')->store($storageDir, 'local');
+                $verificationData['nib_file_path'] = PrivateDocuments::store($request->file('nib_file'), $storageDir);
             }
             if ($request->hasFile('npwp_file')) {
-                $verificationData['npwp_file_path'] = $request->file('npwp_file')->store($storageDir, 'local');
+                $verificationData['npwp_file_path'] = PrivateDocuments::store($request->file('npwp_file'), $storageDir);
             }
             if ($request->hasFile('akta_file')) {
-                $verificationData['akta_file_path'] = $request->file('akta_file')->store($storageDir, 'local');
+                $verificationData['akta_file_path'] = PrivateDocuments::store($request->file('akta_file'), $storageDir);
             }
             if ($request->hasFile('operational_license_file')) {
-                $verificationData['operational_license_file_path'] = $request->file('operational_license_file')->store($storageDir, 'local');
+                $verificationData['operational_license_file_path'] = PrivateDocuments::store($request->file('operational_license_file'), $storageDir);
             }
         } else {
             if (isset($validated['business_location_url'])) $verificationData['business_location_url'] = $validated['business_location_url'];
             if ($request->hasFile('owner_ktp_file')) {
-                $verificationData['owner_ktp_file_path'] = $request->file('owner_ktp_file')->store($storageDir, 'local');
+                $verificationData['owner_ktp_file_path'] = PrivateDocuments::store($request->file('owner_ktp_file'), $storageDir);
             }
             if ($request->hasFile('owner_npwp_file')) {
-                $verificationData['owner_npwp_file_path'] = $request->file('owner_npwp_file')->store($storageDir, 'local');
+                $verificationData['owner_npwp_file_path'] = PrivateDocuments::store($request->file('owner_npwp_file'), $storageDir);
             }
             if ($request->hasFile('business_photo_1')) {
-                $verificationData['business_photo_1_path'] = $request->file('business_photo_1')->store($storageDir, 'local');
+                $verificationData['business_photo_1_path'] = PrivateDocuments::store($request->file('business_photo_1'), $storageDir);
             }
             if ($request->hasFile('business_photo_2')) {
-                $verificationData['business_photo_2_path'] = $request->file('business_photo_2')->store($storageDir, 'local');
+                $verificationData['business_photo_2_path'] = PrivateDocuments::store($request->file('business_photo_2'), $storageDir);
             }
             if ($request->hasFile('nib_file')) {
-                $verificationData['nib_file_path'] = $request->file('nib_file')->store($storageDir, 'local');
+                $verificationData['nib_file_path'] = PrivateDocuments::store($request->file('nib_file'), $storageDir);
             }
         }
 
         // PIC files
         if ($request->hasFile('pic_id_card_file')) {
-            $verificationData['pic_id_card_path'] = $request->file('pic_id_card_file')->store($storageDir, 'local');
+            $verificationData['pic_id_card_path'] = PrivateDocuments::store($request->file('pic_id_card_file'), $storageDir);
         }
         if ($request->hasFile('pic_auth_letter_file')) {
-            $verificationData['pic_auth_letter_path'] = $request->file('pic_auth_letter_file')->store($storageDir, 'local');
+            $verificationData['pic_auth_letter_path'] = PrivateDocuments::store($request->file('pic_auth_letter_file'), $storageDir);
         }
 
         DB::transaction(function () use ($company, $verificationData, $request, $isDraft, $validated) {

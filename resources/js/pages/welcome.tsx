@@ -130,7 +130,8 @@ export default function Welcome({
             ref={heroRef}
             data-banner-root={isHeroDarkSurface ? 'true' : undefined}
             className={`relative overflow-hidden pt-8 pb-12 sm:pt-14 sm:pb-20 ${
-              hasHeroPhoto ? 'bg-[#0F172A]' : 'bg-brand-hero text-white'
+              !hasHeroPhoto ? 'bg-brand-hero text-white'
+                : isLightOverlayHero ? 'bg-[#0F172A]' : 'bg-[#F4F5F7] dark:bg-[#0A0F1A]'
             }`}
           >
             {/* Parallax Background Photo Layer (Admin configurable in Kelola Banner) */}
@@ -142,6 +143,8 @@ export default function Welcome({
                 >
                   <img
                     src={heroBanner.image_url}
+                    data-welcome-hero
+                    fetchPriority="high"
                     alt=""
                     aria-hidden="true"
                     style={{

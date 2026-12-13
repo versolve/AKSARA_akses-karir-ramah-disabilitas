@@ -70,6 +70,7 @@ interface SeekerInfo {
   birth_date?: string;
   bio?: string;
   cv_path?: string;
+  cv_url?: string | null;
   skills?: string[];
   certifications?: Array<{ name: string; issuer?: string; year?: string }>;
   projects?: Array<{ name: string; description?: string }>;
@@ -156,13 +157,7 @@ function getAvatarUrl(user?: UserItem | null): string | null {
 }
 
 function getCvUrl(user?: UserItem | null): string | null {
-  if (!user) return null;
-  const path = user.job_seeker_profile?.cv_path;
-  if (!path) return null;
-  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
-    return path;
-  }
-  return `/storage/${path}`;
+  return user?.job_seeker_profile?.cv_url ?? null;
 }
 
 function formatDate(dateStr?: string | null): string {

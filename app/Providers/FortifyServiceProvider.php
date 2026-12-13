@@ -121,7 +121,6 @@ class FortifyServiceProvider extends ServiceProvider
                 'userEmail' => $user?->email,
                 'status' => $request->session()->get('status'),
                 'expiresAt' => $user?->verification_code_expires_at?->toISOString(),
-                'devCode' => app()->environment('local') ? $user?->verification_code : null,
             ]);
         });
         /* @end-chisel-email-verification */

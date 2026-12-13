@@ -7,10 +7,9 @@ type Props = {
     userEmail?: string;
     status?: string;
     expiresAt?: string;
-    devCode?: string | null;
 };
 
-export default function VerifyEmail({ userEmail, status, devCode }: Props): ReactElement {
+export default function VerifyEmail({ userEmail, status }: Props): ReactElement {
     const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
     const [countdown, setCountdown] = useState<number>(60);
     const [canResend, setCanResend] = useState<boolean>(false);
@@ -96,16 +95,6 @@ export default function VerifyEmail({ userEmail, status, devCode }: Props): Reac
         inputRefs.current[focusIdx]?.focus();
     };
 
-    // Quick auto-fill helper for local dev
-    const fillDevCode = () => {
-        if (!devCode || devCode.length !== 6) return;
-        const arr = devCode.split('');
-        setDigits(arr);
-        if (inputRefs.current[5]) {
-            inputRefs.current[5].focus();
-        }
-    };
-
     // Submit form
     const handleSubmit = (e: FormEvent): void => {
         e.preventDefault();
@@ -176,28 +165,6 @@ export default function VerifyEmail({ userEmail, status, devCode }: Props): Reac
                             Silakan periksa kotak masuk (Inbox) atau folder Spam email Anda.
                         </p>
                     </div>
-                </div>
-            )}
-
-            {/* Local Dev Helper Card */}
-            {devCode && (
-                <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-900 shadow-xs">
-                    <div className="flex items-center justify-between">
-                        <span className="font-bold text-blue-800 flex items-center gap-1.5">
-                            🛠️ Mode Dev (Lokal)
-                        </span>
-                        <button
-                            type="button"
-                            onClick={fillDevCode}
-                            className="font-bold text-blue-700 hover:text-blue-900 underline cursor-pointer"
-                        >
-                            Klik untuk Isi Otomatis
-                        </button>
-                    </div>
-                    <p className="mt-1 text-slate-600">
-                        Kode verifikasi Anda saat ini:{' '}
-                        <strong className="tracking-widest font-mono text-sm text-blue-800">{devCode}</strong>
-                    </p>
                 </div>
             )}
 

@@ -18,6 +18,12 @@ Route::middleware('guest')->group(function () {
 Route::get('/jobs', [\App\Http\Controllers\JobListingController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{slug}', [\App\Http\Controllers\JobListingController::class, 'show'])->name('jobs.show');
 
+Route::get('/documents/view', function (Request $request) {
+    abort_unless((string) $request->user()->id === $request->query('viewer'), 403);
+
+    return \App\Services\PrivateDocuments::response($request->query('path'), $request->query('fallback'));
+})->middleware(['auth', 'signed:relative'])->name('documents.show');
+
 // Role-scoped dashboard routes
 Route::prefix('app')
     ->middleware(['auth', 'role:pelamar'])

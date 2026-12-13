@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Company;
 
 use App\Http\Controllers\Controller;
+use App\Services\PrivateDocuments;
 use App\Models\Application;
 use App\Models\CompanyProfile;
 use App\Models\Vacancy;
@@ -299,10 +300,8 @@ class ApplicationReviewController extends Controller
 
             // Real CV URL
             $cvPath = $app->cv_path ?: ($profile?->cv_path ?? null);
-            if ($cvPath && !\Illuminate\Support\Facades\Storage::disk('public')->exists($cvPath) && $profile?->cv_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($profile->cv_path)) {
-                $cvPath = $profile->cv_path;
-            }
-            $cvUrl = $cvPath ? asset('storage/' . $cvPath) : null;
+
+            $cvUrl = PrivateDocuments::url($cvPath, $profile?->cv_path);
 
             // Generate selection history timeline
             $appliedDateStr = $app->applied_at ? $app->applied_at->format('d M Y') : $app->created_at->format('d M Y');

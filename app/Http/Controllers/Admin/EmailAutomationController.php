@@ -40,7 +40,10 @@ class EmailAutomationController extends Controller
 
         return Inertia::render('admin/email-automations/index', [
             'automations' => $automations,
-            'settings' => $settings,
+            'settings' => [
+                ...$settings->toArray(),
+                'header_logo_url' => \App\Services\PublicMedia::renderedUrl($settings->header_logo_url),
+            ],
             'recentLogs' => $recentLogs,
             'stats' => $stats,
         ]);

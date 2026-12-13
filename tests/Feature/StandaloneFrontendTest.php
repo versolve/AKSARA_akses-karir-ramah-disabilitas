@@ -28,12 +28,31 @@ class StandaloneFrontendTest extends TestCase
 
     public function test_a_first_page_load_can_start_without_the_asset_version(): void
     {
+        $this->app->instance('env', 'production');
+
         $this->get('/login')
             ->assertOk()
             ->assertHeader('X-Inertia', 'true')
             ->assertJsonPath('component', 'auth/login')
             ->assertJsonPath('url', '/login')
             ->assertJsonPath('props.auth.user', null);
+    }
+
+    public function test_the_production_backend_returns_json_for_direct_website_visits(): void
+    {
+        $this->app->instance('env', 'production');
+        $this->flushHeaders()->withHeader('Accept', 'text/html');
+
+        $this->get('/')
+            ->assertNotFound()
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJsonPath('frontend_url', self::FRONTEND);
+
+        $this->get('/login')
+            ->assertNotFound()
+            ->assertJsonPath('frontend_url', self::FRONTEND);
+
+        $this->get('/up')->assertOk();
     }
 
     public function test_a_guest_deep_link_redirects_to_the_frontend_login(): void

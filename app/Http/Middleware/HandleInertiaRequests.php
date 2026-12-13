@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use Closure;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as LaravelResponse;
 use Inertia\Middleware;
 use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,6 +20,30 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = parent::handle($request, $next);
+        $frontend = config('app.standalone_frontend_url');
+
+        if (app()->isProduction()
+            && is_string($frontend)
+            && $frontend !== ''
+            && ! $request->attributes->get('standaloneFrontend')
+            && $response instanceof LaravelResponse
+            && ($view = $response->getOriginalContent()) instanceof View
+            && $view->name() === $this->rootView($request)
+        ) {
+            return response()->json([
+                'message' => 'Halaman Prosera tersedia di alamat frontend.',
+                'frontend_url' => $frontend,
+            ], $response->isSuccessful() ? 404 : $response->getStatusCode(), [
+                'Cache-Control' => 'no-store',
+            ]);
+        }
+
+        return $response;
+    }
 
     /**
      * Determines the current asset version.
@@ -60,9 +87,9 @@ class HandleInertiaRequests extends Middleware
 
                 return [
                     'app_name' => $settings['app_name'] ?? 'Prosera',
-                    'logo_light_url' => $settings['logo_light_url'] ?? ($settings['logo_url'] ?? '/images/logos/logo_biru.svg'),
-                    'logo_dark_url' => $settings['logo_dark_url'] ?? '/images/logos/logo_putih.svg',
-                    'favicon_url' => $settings['favicon_url'] ?? '/images/logos/logo_prosera.svg',
+                    'logo_light_url' => \App\Services\PublicMedia::renderedUrl($settings['logo_light_url'] ?? ($settings['logo_url'] ?? '/images/logos/logo_biru.svg')),
+                    'logo_dark_url' => \App\Services\PublicMedia::renderedUrl($settings['logo_dark_url'] ?? '/images/logos/logo_putih.svg'),
+                    'favicon_url' => \App\Services\PublicMedia::renderedUrl($settings['favicon_url'] ?? '/images/logos/logo_prosera.svg'),
                 ];
             },
             'authBanner' => fn () => $request->is('login', 'register', 'forgot-password', 'reset-password*', 'two-factor-challenge', 'email/verify*')

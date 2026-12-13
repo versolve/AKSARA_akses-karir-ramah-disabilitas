@@ -7,19 +7,30 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class EmailVerificationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_email_verification_screen_can_be_rendered()
+    public function test_email_verification_screen_does_not_expose_the_code_in_local_environment(): void
     {
-        $user = User::factory()->unverified()->create();
+        $this->app->instance('env', 'local');
+        $user = User::factory()->unverified()->create([
+            'verification_code' => '754368',
+            'verification_code_expires_at' => now()->addMinutes(15),
+        ]);
 
-        $response = $this->actingAs($user)->get(route('verification.notice'));
-
-        $response->assertOk();
+        $this->actingAs($user)->get(route('verification.notice'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('auth/verify-email')
+                ->where('userEmail', $user->email)
+                ->missing('devCode')
+                ->missing('auth.user.verification_code')
+                ->etc()
+            );
     }
 
     public function test_unverified_users_are_redirected_to_the_email_verification_prompt(): void
