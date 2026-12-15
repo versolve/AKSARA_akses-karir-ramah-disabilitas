@@ -283,6 +283,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return null;
     }
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne<JobSeekerProfile, $this>
+     */
     public function jobSeekerProfile(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(JobSeekerProfile::class);

@@ -2,7 +2,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
 import {
-  Accessibility,
   Briefcase,
   Building2,
   Calendar,
@@ -11,13 +10,11 @@ import {
   ChevronLeft,
   Clock,
   Download,
-  ExternalLink,
   FileText,
   Mail,
   MapPin,
   X,
   MessageSquare,
-  Sparkles,
   XCircle,
 } from 'lucide-react';
 import type { ReactElement } from 'react';
@@ -139,28 +136,28 @@ export default function ApplicationShow({ application, cvUrl }: Props): ReactEle
       case 'hired':
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] text-[#15803D] font-bold px-3 py-1 text-xs">
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
             Diterima
           </span>
         );
       case 'rejected':
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] font-bold px-3 py-1 text-xs">
-            <XCircle className="h-4 w-4" />
+            <XCircle className="size-4 shrink-0" aria-hidden="true" />
             Ditolak
           </span>
         );
       case 'interview':
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] text-[#15803D] font-bold px-3 py-1 text-xs">
-            <Clock className="h-4 w-4" />
+            <Clock className="size-4 shrink-0" aria-hidden="true" />
             Tahap Wawancara
           </span>
         );
       case 'reviewed':
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] text-[#A16207] font-bold px-3 py-1 text-xs">
-            <Clock className="h-4 w-4" />
+            <Clock className="size-4 shrink-0" aria-hidden="true" />
             Ditinjau HR
           </span>
         );
@@ -168,79 +165,82 @@ export default function ApplicationShow({ application, cvUrl }: Props): ReactEle
       default:
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF5FA] text-[#1674D1] font-bold px-3 py-1 text-xs">
-            <Clock className="h-4 w-4" />
+            <Clock className="size-4 shrink-0" aria-hidden="true" />
             Lamaran Dikirim
           </span>
         );
     }
   };
 
+  const backLink = (
+    <Link
+      href="/app/applications"
+      aria-label="Kembali ke Lamaran Saya"
+      title="Kembali ke Lamaran Saya"
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#102B4B] transition hover:border-[#123B5D] hover:bg-[#EBF5FA] focus-visible:outline-2 focus-visible:outline-[#1674D1] sm:mt-1 sm:size-9"
+    >
+      <ChevronLeft className="size-5" aria-hidden="true" />
+    </Link>
+  );
+
   return (
     <AppLayout>
       <Head title={`Detail Lamaran - ${vac.title}`} />
 
-      <div className="py-6 sm:py-8 space-y-6">
+      <div className="space-y-4 py-4 sm:space-y-6 sm:py-8">
         {/* Title & Subtitle */}
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#102B4B] tracking-tight">
-            Detail Lamaran
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-[#64748B]">
-            Pantau perkembangan lamaranmu dan lihat informasi lengkapnya.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="shrink-0 sm:hidden">{backLink}</div>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#102B4B] sm:text-3xl">
+              Detail Lamaran
+            </h1>
+            <p className="mt-1 hidden text-sm text-[#64748B] sm:block">
+              Pantau perkembangan lamaranmu dan lihat informasi lengkapnya.
+            </p>
+          </div>
         </div>
 
         {/* Main 2-Column Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* ===================== LEFT COLUMN (8 COLS) ===================== */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Header Card (matches Detail Lamaran.png) */}
-            <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-7 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3 sm:gap-4">
-                  <Link
-                    href="/app/applications"
-                    aria-label="Kembali ke Lamaran Saya"
-                    title="Kembali ke Lamaran Saya"
-                    className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#102B4B] transition hover:border-[#123B5D] hover:bg-[#EBF5FA]"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </Link>
-                  <Avatar aria-hidden="true" className="size-14 rounded-2xl border border-[#DCFCE7] bg-[#F0FDF4] text-xl font-black text-[#16A36B]">
-                    <AvatarImage src={comp.logo_url ?? undefined} alt="" className="object-contain" />
-                    <AvatarFallback className="rounded-none bg-transparent">{companyInitials}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#102B4B] leading-tight">
-                      {vac.title}
-                    </h2>
-                    <p className="text-sm font-semibold text-[#64748B] mt-0.5">
-                      {comp.company_name}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B] mt-2">
-                      <span className="flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                        {vac.location}
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <Briefcase className="h-3.5 w-3.5 text-slate-400" />
-                        <span className="capitalize">{vac.job_type} ({vac.work_model})</span>
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                        Dilamar pada {formattedDate}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+          <div className="space-y-4 sm:space-y-6 lg:col-span-8">
+            <section aria-label="Ringkasan lamaran" className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-x-4 sm:gap-y-0 sm:rounded-3xl sm:p-7">
+              <div className="hidden sm:col-start-1 sm:row-span-2 sm:row-start-1 sm:block">{backLink}</div>
 
-                <div className="self-start sm:self-center shrink-0">
-                  {getStatusBadge()}
-                </div>
+              <Avatar aria-hidden="true" className="col-start-1 row-span-2 row-start-1 size-11 rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] text-lg font-black text-[#16A36B] sm:col-start-2 sm:size-14 sm:rounded-2xl sm:text-xl">
+                <AvatarImage src={comp.logo_url ?? undefined} alt="" className="object-contain" />
+                <AvatarFallback className="rounded-none bg-transparent">{companyInitials}</AvatarFallback>
+              </Avatar>
+
+              <div className="col-start-2 row-start-1 min-w-0 sm:col-start-3">
+                <h2 className="text-xl leading-tight font-extrabold wrap-anywhere text-[#102B4B] sm:text-2xl">
+                  {vac.title}
+                </h2>
+                <p className="mt-0.5 text-sm font-semibold wrap-anywhere text-[#64748B]">
+                  {comp.company_name}
+                </p>
               </div>
-            </div>
+
+              <div className="col-start-2 row-start-2 min-w-0 justify-self-start sm:col-start-4 sm:row-span-2 sm:row-start-1 sm:self-center">
+                {getStatusBadge()}
+              </div>
+
+              <ul role="list" className="col-span-full row-start-3 mt-1 flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1.5 border-t border-[#E2E8F0] pt-2.5 text-xs text-[#52677A] sm:col-span-1 sm:col-start-3 sm:row-start-2 sm:mt-2 sm:border-0 sm:pt-0">
+                <li className="flex min-w-0 items-start gap-1.5">
+                  <MapPin className="mt-px size-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                  <span className="min-w-0 wrap-anywhere">{vac.location}</span>
+                </li>
+                <li className="flex min-w-0 items-start gap-1.5">
+                  <Briefcase className="mt-px size-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                  <span className="min-w-0 wrap-anywhere capitalize">{vac.job_type} ({vac.work_model})</span>
+                </li>
+                <li className="flex min-w-0 items-start gap-1.5">
+                  <Calendar className="mt-px size-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                  <span>Dilamar <time dateTime={app.applied_at}>{formattedDate}</time></span>
+                </li>
+              </ul>
+            </section>
 
             {/* Application Tracking Section */}
             <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-xs space-y-6">
@@ -487,7 +487,7 @@ export default function ApplicationShow({ application, cvUrl }: Props): ReactEle
 
               <Link
                 href={`/messages?application_id=${app.id}`}
-                className="w-full rounded-2xl bg-[#123B5D] hover:bg-[#0C2742] active:bg-[#0A2239] text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] cursor-pointer"
+                className="w-full rounded-2xl bg-brand-cta text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] cursor-pointer"
               >
                 <Mail className="h-4 w-4" />
                 <span>Hubungi HR</span>

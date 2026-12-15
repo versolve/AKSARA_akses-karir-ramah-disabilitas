@@ -7,7 +7,6 @@ import {
     Bookmark,
     Briefcase,
     Building2,
-    Calendar,
     ChartBar,
     CheckCheck,
     ChevronDown,
@@ -17,18 +16,15 @@ import {
     Mail,
     Menu,
     MessageSquare,
-    Moon,
     Search,
     Settings,
     ShieldCheck,
     Sparkles,
-    Sun,
     User,
     Users,
     X,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -39,7 +35,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useInitials } from '@/hooks/use-initials';
-import { useAppearance } from '@/hooks/use-appearance';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useState, type ReactElement } from 'react';
 
 interface SeekerNotificationItem {
@@ -55,7 +51,82 @@ interface SeekerNotificationItem {
     is_read: boolean;
 }
 
-export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): ReactElement {
+const seekerNavigation = [
+    { title: 'Beranda', shortTitle: 'Beranda', href: '/app/dashboard', icon: LayoutGrid },
+    { title: 'Cari Kerja', shortTitle: 'Cari Kerja', href: '/jobs', icon: Search },
+    { title: 'AI Career Assistant', shortTitle: 'Asisten AI', href: '/app/ai-assistant', icon: Sparkles },
+    { title: 'Lamaran Saya', shortTitle: 'Lamaran', href: '/app/applications', icon: FileText },
+];
+
+const seekerMobileNavigation = [
+    ...seekerNavigation,
+    { shortTitle: 'Pesan', href: '/messages', icon: Mail },
+];
+
+export function SeekerBottomNav(): ReactElement {
+    const { currentUrl } = useCurrentUrl();
+
+    return (
+        <nav
+            aria-label="Navigasi utama pelamar"
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[var(--seeker-nav-height)] px-3 pt-6 pb-[calc(0.5rem_+_env(safe-area-inset-bottom,0px))] md:hidden"
+        >
+            <div className="relative isolate grid h-full grid-cols-5 grid-rows-1 gap-1 px-1.5 py-1 [--seeker-ai-size:clamp(2.75rem,15vw,3.5rem)] [--seeker-ai-lift:1.25rem]">
+                <div aria-hidden="true" className="seeker-nav-surface absolute inset-0 -z-10 rounded-3xl border border-slate-600 backdrop-blur-sm contrast-more:border-sky-400 [body.high-contrast_&]:border-sky-400">
+                    <div className="absolute inset-0 rounded-[inherit] bg-brand-sidebar opacity-90 contrast-more:opacity-100 [body.high-contrast_&]:opacity-100" />
+                </div>
+                {seekerMobileNavigation.map(({ shortTitle, href, icon: Icon }) => {
+                    const currentPage = currentUrl === href;
+                    const active = currentPage || currentUrl.startsWith(`${href}/`);
+                    const ariaCurrent = currentPage ? 'page' : active ? 'location' : undefined;
+
+                    if (href === '/app/ai-assistant') {
+                        return (
+                            <Link
+                                key={href}
+                                href={href}
+                                aria-label={shortTitle}
+                                aria-current={ariaCurrent}
+                                data-keep-light
+                                className={`pointer-events-auto relative z-10 grid size-(--seeker-ai-size) -translate-y-(--seeker-ai-lift) place-items-center self-center justify-self-center rounded-full bg-white p-2 shadow-sm shadow-slate-950/35 inset-ring-2 transition forced-colors:border-2 forced-colors:border-[ButtonText] ${active
+                                    ? 'inset-ring-[#1E40AF] dark:inset-ring-[#93C5FD]'
+                                    : 'inset-ring-[#2563EB] hover:inset-ring-[#1E40AF] dark:inset-ring-[#60A5FA] dark:hover:inset-ring-[#93C5FD]'}`}
+                            >
+                                <img src="/images/logos/logo_prosera_ai.svg" alt="" className="size-full object-contain" />
+                            </Link>
+                        );
+                    }
+
+                    return (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={ariaCurrent}
+                            className={`group pointer-events-auto flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-center text-xs leading-none wrap-anywhere transition-colors focus-visible:ring-2 focus-visible:ring-sky-200 focus-visible:ring-inset ${active
+                                ? 'font-bold text-white'
+                                : 'font-medium text-slate-200 hover:text-white'}`}
+                        >
+                            <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full transition-colors ${active
+                                ? 'bg-brand-cta ring-1 ring-white/25'
+                                : 'group-hover:bg-white/10'}`}>
+                                <Icon className="size-5" />
+                            </span>
+                            {shortTitle}
+                        </Link>
+                    );
+                })}
+            </div>
+        </nav>
+    );
+}
+
+export function AppHeader({
+    isWelcome = false,
+    showSeekerBottomNav = false,
+}: {
+    isWelcome?: boolean;
+    showSeekerBottomNav?: boolean;
+} = {}): ReactElement {
     const page = usePage();
     const { auth } = page.props as any;
     const user = auth?.user;
@@ -66,7 +137,6 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
     const isWelcomePage = isWelcome || currentUrl === '/' || currentUrl.startsWith('/?');
     const isMessagesPage = currentUrl.startsWith('/messages');
     const getInitials = useInitials();
-    const { resolvedAppearance, updateAppearance } = useAppearance();
 
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -87,12 +157,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
     let navLinks: Array<{ title: string; href: string; icon?: any }> = [];
 
     if (userRole === 'pelamar') {
-        navLinks = [
-            { title: 'Beranda', href: '/app/dashboard', icon: LayoutGrid },
-            { title: 'Cari Kerja', href: '/jobs', icon: Search },
-            { title: 'AI Career Assistant', href: '/app/ai-assistant', icon: Sparkles },
-            { title: 'Lamaran Saya', href: '/app/applications', icon: FileText },
-        ];
+        navLinks = seekerNavigation;
     } else if (userRole === 'perusahaan') {
         navLinks = isWelcomePage
             ? [{ title: 'Dashboard', href: '/company/dashboard', icon: LayoutGrid }]
@@ -134,8 +199,8 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
         <header className="sticky top-0 z-40 w-full shrink-0 border-b border-[#D1D5DB] bg-white/95 backdrop-blur-md dark:border-[#2B3750] dark:bg-[#0A0F1A]/95">
             <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 {/* Left: Logo */}
-                <div className="flex items-center gap-6 shrink-0">
-                    <Link href="/" className="flex items-center gap-2">
+                <div className={`flex items-center gap-6 ${showSeekerBottomNav ? 'min-w-0 md:shrink-0' : 'shrink-0'}`}>
+                    <Link href="/" className="flex min-w-0 items-center gap-2">
                         <BrandLogo
                             surface="auto"
                             alt="Prosera - Profesi Setara, Portal Karier Inklusif"
@@ -311,7 +376,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                             {/* Messages Icon */}
                             <Link
                                 href="/messages"
-                                className="flex h-10 w-10 items-center justify-center rounded-full text-[#64748B] hover:bg-slate-100 hover:text-[#123B5D] transition dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                                className={`${showSeekerBottomNav ? 'hidden md:flex' : 'flex'} h-10 w-10 items-center justify-center rounded-full text-[#64748B] hover:bg-slate-100 hover:text-[#123B5D] transition dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white`}
                                 aria-label="Buka percakapan pesan"
                             >
                                 <Mail className="h-5 w-5" />
@@ -327,6 +392,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                     <button
                                         type="button"
                                         className="flex items-center gap-1.5 sm:gap-2.5 p-1 sm:pl-2 sm:pr-2.5 rounded-full hover:bg-slate-50 transition border border-transparent hover:border-[#E2E8F0] min-h-[44px] dark:hover:bg-white/10 dark:hover:border-white/15"
+                                        aria-label="Buka menu akun"
                                     >
                                         <Avatar className="h-8 w-8 overflow-hidden rounded-full border border-slate-200 bg-white dark:border-white/20">
                                             {user.avatar || (user as any).company_profile?.logo_url ? (
@@ -341,7 +407,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                             </AvatarFallback>
                                         </Avatar>
 
-                                        <div className="hidden sm:flex flex-col text-left">
+                                        <div className={`hidden flex-col text-left ${showSeekerBottomNav ? 'md:flex' : 'sm:flex'}`}>
                                             <span className="text-xs font-bold text-[#102B4B] dark:text-white leading-tight">
                                                 {user.name}
                                             </span>
@@ -350,7 +416,7 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                                             </span>
                                         </div>
 
-                                        <ChevronDown className="hidden sm:block h-3.5 w-3.5 text-slate-400" />
+                                        <ChevronDown className={`hidden size-3.5 text-slate-400 ${showSeekerBottomNav ? 'md:block' : 'sm:block'}`} />
                                     </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent className="w-64 max-w-[calc(100vw-2rem)] rounded-xl shadow-lg border border-[#E2E8F0] p-1.5" align="end">
@@ -430,19 +496,21 @@ export function AppHeader({ isWelcome = false }: { isWelcome?: boolean } = {}): 
                     )}
 
                     {/* Mobile Hamburger Button */}
-                    <button
-                        type="button"
-                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="flex md:hidden h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
-                        aria-label="Buka menu navigasi"
-                    >
-                        {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-                    </button>
+                    {!showSeekerBottomNav && (
+                        <button
+                            type="button"
+                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                            className="flex md:hidden h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
+                            aria-label="Buka menu navigasi"
+                        >
+                            {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                        </button>
+                    )}
                 </div>
             </div>
 
             {/* Mobile Drawer Navigation */}
-            {isMobileMenuOpen && (
+            {!showSeekerBottomNav && isMobileMenuOpen && (
                 <div className="md:hidden border-t border-[#D1D5DB] bg-white px-4 py-4 space-y-2 dark:border-[#2B3750] dark:bg-[#0A0F1A]">
                     {navLinks.map((link) => {
                         const active = isActive(link.href);

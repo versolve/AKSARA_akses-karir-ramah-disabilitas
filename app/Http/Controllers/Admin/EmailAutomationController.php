@@ -8,14 +8,19 @@ use App\Models\EmailLog;
 use App\Models\EmailTemplateSetting;
 use App\Models\User;
 use App\Services\Audit\ActivityLogger;
+use App\Services\PublicMedia;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Inertia\Inertia;
 use Inertia\Response;
+use League\Flysystem\FilesystemException;
+use League\Flysystem\UnableToWriteFile;
+use RuntimeException;
 use Throwable;
 
 class EmailAutomationController extends Controller
@@ -26,7 +31,7 @@ class EmailAutomationController extends Controller
     public function index(Request $request): Response
     {
         $automations = EmailAutomation::orderBy('category')->orderBy('id')->get();
-        $settings = EmailTemplateSetting::getSettings();
+        $settings = EmailTemplateSetting::current();
         $recentLogs = EmailLog::latest('sent_at')->limit(30)->get();
 
         $stats = [
@@ -42,7 +47,7 @@ class EmailAutomationController extends Controller
             'automations' => $automations,
             'settings' => [
                 ...$settings->toArray(),
-                'header_logo_url' => \App\Services\PublicMedia::renderedUrl($settings->header_logo_url),
+                'header_logo_url' => PublicMedia::renderedUrl($settings->header_logo_url),
             ],
             'recentLogs' => $recentLogs,
             'stats' => $stats,
@@ -101,7 +106,6 @@ class EmailAutomationController extends Controller
             'header_logo_type' => ['required', 'in:text,image,both'],
             'header_logo_text' => ['required', 'string', 'max:100'],
             'header_logo_subtitle' => ['nullable', 'string', 'max:255'],
-            'header_logo_url' => ['nullable', 'string', 'max:500'],
             'header_logo_file' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
             'remove_header_logo' => ['nullable', 'boolean'],
             'header_bg_type' => ['required', 'in:gradient,solid'],
@@ -123,27 +127,50 @@ class EmailAutomationController extends Controller
             'footer_text_color' => ['required', 'string', 'max:30'],
         ]);
 
-        $settings = EmailTemplateSetting::getSettings();
         $data = collect($validated)->except(['header_logo_file', 'remove_header_logo'])->all();
-
-        $oldLogoUrl = (string) ($settings->header_logo_url ?? '');
-        $deleteOldUploadedLogo = function () use ($oldLogoUrl): void {
-            if (str_starts_with($oldLogoUrl, '/storage/email-branding/')) {
-                $relativePath = ltrim(substr($oldLogoUrl, strlen('/storage/')), '/');
-                Storage::disk('public')->delete($relativePath);
-            }
-        };
+        $storedPath = null;
 
         if ($request->hasFile('header_logo_file')) {
-            $deleteOldUploadedLogo();
-            $storedPath = $request->file('header_logo_file')->store('email-branding', 'public');
-            $data['header_logo_url'] = '/storage/' . ltrim($storedPath, '/');
+            try {
+                $storedPath = $request->file('header_logo_file')->store('email-branding', 'public');
+                if ($storedPath === false) {
+                    throw UnableToWriteFile::atLocation('email-branding');
+                }
+            } catch (FilesystemException $exception) {
+                report($exception);
+
+                return back()->withErrors(['header_logo_file' => 'Gambar logo gagal disimpan. Coba lagi.']);
+            }
+
+            $data['header_logo_url'] = '/storage/'.ltrim($storedPath, '/');
         } elseif ($request->boolean('remove_header_logo')) {
-            $deleteOldUploadedLogo();
             $data['header_logo_url'] = null;
         }
 
-        $settings->update($data);
+        try {
+            [$settings, $oldLogoUrl] = DB::transaction(function () use ($data) {
+                $settings = EmailTemplateSetting::query()->oldest('id')->lockForUpdate()
+                    ->firstOrCreate([], EmailTemplateSetting::defaultValues());
+                $oldLogoUrl = (string) $settings->header_logo_url;
+
+                if (! $settings->update($data)) {
+                    throw new RuntimeException('Email branding update was not saved.');
+                }
+
+                return [$settings, $oldLogoUrl];
+            });
+        } catch (Throwable $exception) {
+            report($exception);
+            if ($storedPath !== null) {
+                $this->deleteUploadedLogo($storedPath);
+            }
+
+            return back()->withErrors(['branding' => 'Pengaturan desain email gagal disimpan. Coba lagi.']);
+        }
+
+        if ($oldLogoUrl !== $settings->header_logo_url && str_starts_with($oldLogoUrl, '/storage/email-branding/')) {
+            $this->deleteUploadedLogo(PublicMedia::storagePath($oldLogoUrl));
+        }
 
         ActivityLogger::log(
             'update_branding',
@@ -152,7 +179,16 @@ class EmailAutomationController extends Controller
             $settings
         );
 
-        return back()->with('status', 'Pengaturan desain header dan footer email berhasil disimpan.');
+        return back()->with('success', 'Pengaturan desain header dan footer email berhasil disimpan.');
+    }
+
+    private function deleteUploadedLogo(string $path): void
+    {
+        try {
+            Storage::disk('public')->delete($path);
+        } catch (FilesystemException $exception) {
+            report($exception);
+        }
     }
 
     /**

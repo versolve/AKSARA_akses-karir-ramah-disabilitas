@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const publishedFiles = ['images', 'apple-touch-icon.png', 'favicon.ico', 'favicon.svg', 'favicon1.svg', 'robots.txt'];
+const publishedFiles = ['images', 'legal', 'apple-touch-icon.png', 'favicon.ico', 'favicon.svg', 'favicon1.svg', 'robots.txt'];
 
 const backendPaths = String.raw`^/((?:(?:api|storage|documents|auth/google|\.well-known)(?:/.*)?|up|email/verify/[^/]+/[^/]+|app/ai/cv-template/download|company/verification/document/[^/]+/[^/]+|company/reports/[^/]+/download|admin/(?:reports|reporting|activity-logs)/export)/?)$`;
 

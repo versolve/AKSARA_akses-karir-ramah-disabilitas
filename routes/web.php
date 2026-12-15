@@ -13,6 +13,8 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google/redirect', [\App\Http\Controllers\Auth\GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
     Route::get('/auth/google/callback', [\App\Http\Controllers\Auth\GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+    Route::post('/auth/google/popup', [\App\Http\Controllers\Auth\GoogleAuthController::class, 'popup'])
+        ->middleware('throttle:12,1')->name('auth.google.popup');
 });
 
 Route::get('/jobs', [\App\Http\Controllers\JobListingController::class, 'index'])->name('jobs.index');

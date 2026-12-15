@@ -566,7 +566,7 @@ export default function NotificationsIndex({ notifications, unreadCount }: Props
                     {selectedNotif.data.application_id && (
                       <Link
                         href={`/app/applications/${selectedNotif.data.application_id}`}
-                        className="w-full sm:w-auto flex-1 rounded-2xl bg-[#123B5D] hover:bg-[#0C2742] dark:bg-[#1D64EC] dark:hover:bg-blue-600 text-white font-bold py-3 px-5 text-xs text-center transition min-h-[44px] flex items-center justify-center cursor-pointer shadow-xs"
+                        className="w-full sm:w-auto flex-1 rounded-2xl bg-brand-cta text-white font-bold py-3 px-5 text-xs text-center transition min-h-[44px] flex items-center justify-center cursor-pointer shadow-xs"
                       >
                         Konfirmasi Kehadiran
                       </Link>

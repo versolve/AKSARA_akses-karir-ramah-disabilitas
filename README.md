@@ -190,12 +190,12 @@ Pada Nginx, blok akses statis ke `/storage/cvs/`, `/storage/certifications/`, da
 
 ## 🔑 Kredensial Akun Demo
 
-Setelah menjalankan `php artisan db:seed`, seluruh akun berikut siap digunakan untuk pengujian (semua kata sandi default: **`password123`**):
+Setelah menjalankan `php artisan db:seed`, gunakan akun berikut untuk pengujian lokal. Jika akun demo ikut diekspor ke hosting publik, ganti kata sandi defaultnya sebelum ekspor.
 
 ### 1. Akun Administrator
 | Peran | Email | Kata Sandi | Keterangan |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@prosera.id` | `password123` | Pengelola & verifikator platform |
+| **Administrator** | `admin@prosera.my.id` | `password123` | Pengelola & verifikator platform |
 
 ### 2. Akun Perusahaan & UMKM
 | Nama Entitas | Jenis | Email Login | Kata Sandi | Keterangan |
@@ -214,9 +214,19 @@ Setelah menjalankan `php artisan db:seed`, seluruh akun berikut siap digunakan u
 ### 3. Akun Pelamar
 | Nama | Email Login | Kata Sandi | Keterangan / Profil |
 | :--- | :--- | :--- | :--- |
-| **Budi Santoso** | `budi.tuli@prosera.id` | `password123` | Pelamar (Disabilitas Tuli / Rungu) — Frontend Developer |
-| **Siti Rahmawati** | `siti.fisik@prosera.id` | `password123` | Pelamar (Disabilitas Fisik) — Data Entry (Kursi Roda / Ram) |
-| **Andi Wijaya** | `andi.rungu@prosera.id` | `password123` | Pelamar (Disabilitas Rungu) — Live Chat QA (Komunikasi Tertulis) |
+| **Budi Santoso** | `budi.tuli@prosera.my.id` | `password123` | Pelamar (Disabilitas Tuli / Rungu) — Frontend Developer |
+| **Siti Rahmawati** | `siti.fisik@prosera.my.id` | `password123` | Pelamar (Disabilitas Fisik) — Data Entry (Kursi Roda / Ram) |
+| **Andi Wijaya** | `andi.rungu@prosera.my.id` | `password123` | Pelamar (Disabilitas Rungu) — Live Chat QA (Komunikasi Tertulis) |
+
+#### Pelamar tanpa disabilitas
+
+Tiga akun ini tersedia setelah impor SQL di `storage/app/private/demo-pelamar-umum/import-demo-pelamar-umum.sql`. Kata sandi ada di dokumen akun demo lokal dalam folder yang sama.
+
+| Nama | Email login | Skenario demo |
+| :--- | :--- | :--- |
+| **Nara Mahesa (Demo)** | `demo.pelamar.baru@prosera.my.id` | Email terverifikasi, profil masih kosong |
+| **Dara Adinata (Demo)** | `demo.pelamar.siap@prosera.my.id` | Profil terisi dan CV tersedia untuk melamar |
+| **Raka Pranata (Demo)** | `demo.pelamar.lamaran@prosera.my.id` | Dua lamaran dengan status ditinjau HR dan wawancara |
 
 ---
 

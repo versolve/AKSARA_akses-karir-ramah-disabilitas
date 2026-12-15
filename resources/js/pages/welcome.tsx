@@ -121,6 +121,7 @@ export default function Welcome({
 
         <div
           ref={scrollContainerRef}
+          data-swipe-refresh
           className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-clip"
         >
         <div className="flex min-h-full flex-col">
@@ -654,6 +655,12 @@ export default function Welcome({
               <Link href="/register" className="hover:text-[#93C5FD] transition">
                 Daftar
               </Link>
+              <a href="/legal/privacy-policy.html" className="hover:text-[#93C5FD] transition">
+                Kebijakan Privasi
+              </a>
+              <a href="/legal/terms-of-service.html" className="hover:text-[#93C5FD] transition">
+                Syarat dan Ketentuan
+              </a>
             </div>
 
             <p className="text-slate-400">© 2026 Prosera. Pemrograman Web Enterprise.</p>

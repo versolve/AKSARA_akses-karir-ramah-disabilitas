@@ -100,6 +100,7 @@ test('artifact exposes known public assets and omits uploads and PHP', async (co
     await mkdir(join(root, 'frontend'));
     await cp(new URL('./index.html', import.meta.url), join(root, 'frontend', 'index.html'));
     await cp(new URL('./start.js', import.meta.url), join(root, 'frontend', 'start.js'));
+    await cp(new URL('../public/legal/', import.meta.url), join(root, 'public', 'legal'), { recursive: true });
     await writeFile(join(root, 'public', 'build', 'manifest.json'), JSON.stringify({
         'resources/js/app.tsx': { file: 'assets/app.js' },
         'resources/css/app.css': { file: 'assets/app.css' },
@@ -112,7 +113,9 @@ test('artifact exposes known public assets and omits uploads and PHP', async (co
     await packageFrontend(root, backend, frontend);
 
     const output = join(root, '.vercel', 'output', 'static');
-    assert.deepEqual((await readdir(output)).sort(), ['build', 'images', 'index.html', 'standalone']);
+    assert.deepEqual((await readdir(output)).sort(), ['build', 'images', 'index.html', 'legal', 'standalone']);
+    assert.match(await readFile(join(output, 'legal', 'privacy-policy.html'), 'utf8'), /<h1>Kebijakan Privasi<\/h1>/);
+    assert.match(await readFile(join(output, 'legal', 'terms-of-service.html'), 'utf8'), /<h1>Syarat dan Ketentuan<\/h1>/);
     assert.match(await readFile(join(output, 'index.html'), 'utf8'), /data-entry="\/build\/assets\/app\.js"/);
     assert.match(await readFile(join(output, 'index.html'), 'utf8'), /href="\/build\/assets\/app\.css"/);
 });

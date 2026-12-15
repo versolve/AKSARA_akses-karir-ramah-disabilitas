@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class RegistrationWithRoleTest extends TestCase
@@ -66,7 +68,7 @@ class RegistrationWithRoleTest extends TestCase
         ]);
 
         // Logout first user so second registration can happen as guest
-        \Illuminate\Support\Facades\Auth::logout();
+        Auth::logout();
 
         $response = $this->post('/register', [
             'name' => 'Second User',
@@ -91,7 +93,7 @@ class RegistrationWithRoleTest extends TestCase
             'role' => 'perusahaan',
         ]);
 
-        $response->assertInvalid('password');
+        $response->assertInvalid(['password_confirmation' => 'Konfirmasi password tidak cocok.']);
     }
 
     public function test_pelamar_is_not_verified_until_code_submitted(): void
@@ -104,8 +106,8 @@ class RegistrationWithRoleTest extends TestCase
             'role' => 'pelamar',
         ]);
 
-        /** @var \App\Models\User */
-        $user = \App\Models\User::where('email', 'user@seeker.id')->first();
+        /** @var User */
+        $user = User::where('email', 'user@seeker.id')->first();
         $this->assertFalse($user->is_verified);
         $this->assertNull($user->email_verified_at);
         $this->assertNotNull($user->verification_code);

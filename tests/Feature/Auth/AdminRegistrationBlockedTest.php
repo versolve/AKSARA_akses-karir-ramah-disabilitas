@@ -38,7 +38,7 @@ class AdminRegistrationBlockedTest extends TestCase
             'role' => 'pelamar',
         ]);
 
-        $response->assertRedirect('/app/dashboard');
+        $response->assertRedirect(route('verification.notice'));
     }
 
     public function test_public_registration_allows_perusahaan_role(): void
@@ -51,6 +51,6 @@ class AdminRegistrationBlockedTest extends TestCase
             'role' => 'perusahaan',
         ]);
 
-        $response->assertRedirect('/company/dashboard');
+        $response->assertRedirect(route('verification.notice'));
     }
 }

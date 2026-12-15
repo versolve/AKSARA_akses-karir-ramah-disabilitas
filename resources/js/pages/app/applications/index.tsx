@@ -1,19 +1,16 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import {
-  Briefcase,
   Check,
-  CheckCircle2,
+  ChevronRight,
   Clock,
   Download,
-  FileText,
   MapPin,
   Search,
   Send,
   X,
-  XCircle,
 } from 'lucide-react';
-import { useState, type FormEvent, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 
 interface CompanyItem {
   id: number;
@@ -73,14 +70,22 @@ export default function ApplicationsIndex({
   const [status, setStatus] = useState(safeFilters.status ?? '');
   const [sort, setSort] = useState(safeFilters.sort ?? 'newest');
 
-  const handleFilter = (e?: FormEvent): void => {
-    if (e) e.preventDefault();
+  const summary = [
+    { label: 'Total', value: stats.total, Icon: Send, color: 'bg-[#EBF5FA] text-[#1674D1] dark:bg-sky-950/40 dark:text-sky-400' },
+    { label: 'Diproses', value: stats.in_progress, Icon: Clock, color: 'bg-[#FEF9C3] text-[#A16207] dark:bg-amber-950/40 dark:text-amber-300' },
+    { label: 'Diterima', value: stats.hired, Icon: Check, color: 'bg-[#DCFCE7] text-[#15803D] dark:bg-emerald-950/40 dark:text-emerald-400' },
+    { label: 'Ditolak', value: stats.rejected, Icon: X, color: 'bg-[#FEE2E2] text-[#B91C1C] dark:bg-rose-950/40 dark:text-rose-400' },
+  ];
+
+  const hasApplications = applications.data.length > 0;
+
+  const applyFilters = (nextStatus = status, nextSort = sort): void => {
     router.get(
       '/app/applications',
       {
         search: search || undefined,
-        status: status || undefined,
-        sort: sort || undefined,
+        status: nextStatus || undefined,
+        sort: nextSort || undefined,
       },
       { preserveState: true }
     );
@@ -88,7 +93,7 @@ export default function ApplicationsIndex({
 
   const handleExport = (): void => {
     // Generate CSV export directly in browser
-    if (applications.data.length === 0) {
+    if (!hasApplications) {
       alert('Belum ada data lamaran untuk diekspor.');
       return;
     }
@@ -144,162 +149,139 @@ export default function ApplicationsIndex({
     <AppLayout>
       <Head title="Lamaran Saya - Prosera" />
 
-      <div className="py-6 sm:py-8 space-y-6">
-        {/* Title Header */}
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#102B4B] dark:text-white tracking-tight">
+      <div className="space-y-4 py-5 sm:space-y-6 sm:py-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#102B4B] sm:text-3xl dark:text-white">
             Lamaran Saya
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-[#64748B] dark:text-slate-400">
-            Lihat daftar pekerjaan yang sudah kamu lamar dan pantau statusnya disini.
-          </p>
-        </div>
-
-        {/* 4 Summary Cards (matches Lamaran.png) */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {/* 1. Total Lamaran */}
-          <div className="flex items-center gap-4 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-xs">
-            <div className="flex h-13 w-13 items-center justify-center rounded-full bg-[#EBF5FA] dark:bg-sky-950/40 text-[#1674D1] dark:text-sky-400 shrink-0">
-              <Send className="h-6 w-6 -rotate-45 text-[#1674D1] dark:text-sky-400" />
-            </div>
-            <div>
-              <span className="block text-xs font-medium text-[#64748B] dark:text-slate-400">Total Lamaran</span>
-              <p className="text-2xl font-extrabold text-[#102B4B] dark:text-white leading-tight">{stats.total}</p>
-              <span className="text-[10px] text-[#94A3B8] dark:text-slate-400">Semua lamaran yang kamu kirim</span>
-            </div>
-          </div>
-
-          {/* 2. Dalam Proses */}
-          <div className="flex items-center gap-4 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-xs">
-            <div className="flex h-13 w-13 items-center justify-center rounded-full bg-[#FEF9C3] dark:bg-amber-950/40 text-[#A16207] dark:text-amber-300 shrink-0">
-              <Clock className="h-6 w-6 text-[#A16207] dark:text-amber-300" />
-            </div>
-            <div>
-              <span className="block text-xs font-medium text-[#64748B] dark:text-slate-400">Dalam Proses</span>
-              <p className="text-2xl font-extrabold text-[#102B4B] dark:text-white leading-tight">{stats.in_progress}</p>
-              <span className="text-[10px] text-[#94A3B8] dark:text-slate-400">Sedang ditinjau perusahaan</span>
-            </div>
-          </div>
-
-          {/* 3. Diterima */}
-          <div className="flex items-center gap-4 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-xs">
-            <div className="flex h-13 w-13 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-emerald-950/40 text-[#15803D] dark:text-emerald-400 shrink-0">
-              <Check className="h-6 w-6 text-[#15803D] dark:text-emerald-400 stroke-[3]" />
-            </div>
-            <div>
-              <span className="block text-xs font-medium text-[#64748B] dark:text-slate-400">Diterima</span>
-              <p className="text-2xl font-extrabold text-[#102B4B] dark:text-white leading-tight">{stats.hired}</p>
-              <span className="text-[10px] text-[#94A3B8] dark:text-slate-400">Lolos ke tahap selanjutnya</span>
-            </div>
-          </div>
-
-          {/* 4. Ditolak */}
-          <div className="flex items-center gap-4 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-xs">
-            <div className="flex h-13 w-13 items-center justify-center rounded-full bg-[#FEE2E2] dark:bg-rose-950/40 text-[#B91C1C] dark:text-rose-400 shrink-0">
-              <X className="h-6 w-6 text-[#B91C1C] dark:text-rose-400 stroke-[3]" />
-            </div>
-            <div>
-              <span className="block text-xs font-medium text-[#64748B] dark:text-slate-400">Ditolak</span>
-              <p className="text-2xl font-extrabold text-[#102B4B] dark:text-white leading-tight">{stats.rejected}</p>
-              <span className="text-[10px] text-[#94A3B8] dark:text-slate-400">Tidak memenuhi kriteria</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Filter Controls Row */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            {/* Search Input */}
-            <form onSubmit={handleFilter} className="relative flex-1 max-w-sm flex items-center">
-              <Search className="absolute left-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari posisi, Perusahaan, atau status"
-                className="w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] pl-10 pr-4 py-2.5 text-xs text-[#102B4B] dark:text-white placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[44px]"
-              />
-            </form>
-
-            {/* Status Dropdown */}
-            <div className="w-full sm:w-44">
-              <select
-                value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value);
-                  router.get(
-                    '/app/applications',
-                    { search: search || undefined, status: e.target.value || undefined, sort: sort || undefined },
-                    { preserveState: true }
-                  );
-                }}
-                aria-label="Filter berdasarkan status"
-                className="w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] px-3.5 py-2.5 text-xs text-[#102B4B] dark:text-white focus:border-[#123B5D] outline-none min-h-[44px] cursor-pointer"
-              >
-                <option value="" className="dark:bg-[#071336]">Semua Status</option>
-                <option value="submitted" className="dark:bg-[#071336]">Terkirim</option>
-                <option value="reviewed" className="dark:bg-[#071336]">Ditinjau</option>
-                <option value="interview" className="dark:bg-[#071336]">Wawancara</option>
-                <option value="hired" className="dark:bg-[#071336]">Diterima</option>
-                <option value="rejected" className="dark:bg-[#071336]">Ditolak</option>
-              </select>
-            </div>
-
-            {/* Sort Dropdown */}
-            <div className="w-full sm:w-44">
-              <select
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value);
-                  router.get(
-                    '/app/applications',
-                    { search: search || undefined, status: status || undefined, sort: e.target.value || undefined },
-                    { preserveState: true }
-                  );
-                }}
-                aria-label="Urutan data"
-                className="w-full rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] px-3.5 py-2.5 text-xs text-[#102B4B] dark:text-white focus:border-[#123B5D] outline-none min-h-[44px] cursor-pointer"
-              >
-                <option value="newest" className="dark:bg-[#071336]">Urutkan Terbaru</option>
-                <option value="oldest" className="dark:bg-[#071336]">Urutkan Terlama</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Export Button */}
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#1674D1] bg-white dark:bg-[#071336] px-5 py-2.5 text-xs font-bold text-[#1674D1] dark:text-sky-400 hover:bg-blue-50 dark:hover:bg-white/10 transition min-h-[44px] cursor-pointer shrink-0"
+            aria-label="Ekspor riwayat lamaran"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm font-bold text-[#176C98] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-[#1674D1] dark:border-white/10 dark:bg-[#071336] dark:text-sky-400 dark:hover:bg-white/10"
           >
-            <Download className="h-4 w-4" />
-            <span>Ekspor Riwayat</span>
+            <Download className="size-4 shrink-0" aria-hidden="true" />
+            Ekspor
           </button>
         </div>
 
-        {/* Data Table Container */}
-        <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-[#EBF5FA] dark:bg-white/5 text-[#102B4B] dark:text-white font-extrabold border-b border-[#E2E8F0] dark:border-white/10">
-                  <th className="py-4 px-6 w-16">NO</th>
-                  <th className="py-4 px-6">Posisi yang Dilamar</th>
-                  <th className="py-4 px-6">Perusahaan</th>
-                  <th className="py-4 px-6">Tanggal Melamar</th>
-                  <th className="py-4 px-6">Status</th>
-                  <th className="py-4 px-6 text-center w-28">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F1F5F9] dark:divide-white/10 text-[#102B4B] dark:text-white">
-                {applications.data.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-400 dark:text-slate-500">
-                      Belum ada data lamaran kerja yang sesuai dengan filter.
-                    </td>
+        <dl aria-label="Ringkasan lamaran" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+          {summary.map(({ label, value, Icon, color }) => (
+            <div key={label} className="relative min-w-0 rounded-2xl border border-[#E2E8F0] bg-white py-3 pr-2.5 pl-11 shadow-xs dark:border-white/10 dark:bg-[#071336]">
+              <dt className="text-xs font-medium wrap-anywhere text-[#52677A] dark:text-slate-300">
+                <span className={`absolute top-1/2 left-2.5 grid size-7 -translate-y-1/2 place-items-center rounded-full ${color}`}>
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                {label}
+              </dt>
+              <dd className="text-xl leading-tight font-extrabold wrap-anywhere text-[#102B4B] tabular-nums dark:text-white">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="flex flex-wrap gap-2.5 sm:gap-3">
+          <form
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              applyFilters();
+            }}
+            className="relative min-w-0 basis-full sm:flex-1"
+          >
+            <input
+              type="search"
+              enterKeyHint="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Cari posisi atau perusahaan"
+              placeholder="Cari lamaran"
+              className="min-h-11 w-full rounded-xl border border-[#E2E8F0] bg-white py-2 pr-12 pl-3 text-base text-[#102B4B] placeholder:text-[#64748B] focus-visible:outline-2 focus-visible:outline-[#1674D1] sm:text-sm dark:border-white/10 dark:bg-[#071336] dark:text-white dark:placeholder:text-slate-400"
+            />
+            <button
+              type="submit"
+              aria-label="Cari"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-[#176C98] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-[#1674D1] dark:text-sky-400 dark:hover:bg-white/10"
+            >
+              <Search className="size-4" aria-hidden="true" />
+            </button>
+          </form>
+
+          <select
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              applyFilters(e.target.value);
+            }}
+            aria-label="Filter berdasarkan status"
+            className="min-h-11 min-w-0 flex-1 basis-28 cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-2.5 text-base text-[#102B4B] focus-visible:outline-2 focus-visible:outline-[#1674D1] sm:flex-none sm:basis-44 sm:text-sm dark:border-white/10 dark:bg-[#071336] dark:text-white"
+          >
+            <option value="">Semua Status</option>
+            <option value="submitted">Terkirim</option>
+            <option value="reviewed">Ditinjau</option>
+            <option value="interview">Wawancara</option>
+            <option value="hired">Diterima</option>
+            <option value="rejected">Ditolak</option>
+          </select>
+
+          <select
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value);
+              applyFilters(status, e.target.value);
+            }}
+            aria-label="Urutkan lamaran"
+            className="min-h-11 min-w-0 flex-1 basis-28 cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-2.5 text-base text-[#102B4B] focus-visible:outline-2 focus-visible:outline-[#1674D1] sm:flex-none sm:basis-36 sm:text-sm dark:border-white/10 dark:bg-[#071336] dark:text-white"
+          >
+            <option value="newest">Terbaru</option>
+            <option value="oldest">Terlama</option>
+          </select>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs dark:border-white/10 dark:bg-[#071336]">
+          {hasApplications ? (
+            <ul role="list" aria-label="Daftar lamaran" className="divide-y divide-[#E2E8F0] lg:hidden dark:divide-white/10">
+              {applications.data.map((app) => (
+                <li key={app.id}>
+                  <Link
+                    href={`/app/applications/${app.id}`}
+                    className="block p-3.5 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1674D1] dark:hover:bg-white/5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h2 className="text-sm font-extrabold wrap-anywhere text-[#102B4B] dark:text-white">{app.vacancy.title}</h2>
+                        <p className="mt-0.5 text-sm wrap-anywhere text-[#52677A] dark:text-slate-300">{app.vacancy.company_profile.company_name}</p>
+                      </div>
+                      <ChevronRight className="mt-0.5 size-4 shrink-0 text-[#64748B] dark:text-slate-400" aria-hidden="true" />
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                      {getStatusBadge(app.status)}
+                      <time dateTime={app.applied_at} className="text-xs text-[#52677A] dark:text-slate-300">
+                        {new Date(app.applied_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </time>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-4 py-8 text-center text-sm text-[#52677A] dark:text-slate-300">Tidak ada lamaran yang sesuai.</p>
+          )}
+
+          {hasApplications && (
+            <div className="hidden overflow-x-auto lg:block">
+              <table aria-label="Daftar lamaran" className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-[#EBF5FA] dark:bg-white/5 text-[#102B4B] dark:text-white font-extrabold border-b border-[#E2E8F0] dark:border-white/10">
+                    <th className="py-4 px-6 w-16">NO</th>
+                    <th className="py-4 px-6">Posisi yang Dilamar</th>
+                    <th className="py-4 px-6">Perusahaan</th>
+                    <th className="py-4 px-6">Tanggal Melamar</th>
+                    <th className="py-4 px-6">Status</th>
+                    <th className="py-4 px-6 text-center w-28">Aksi</th>
                   </tr>
-                ) : (
-                  applications.data.map((app, index) => {
+                </thead>
+                <tbody className="divide-y divide-[#F1F5F9] dark:divide-white/10 text-[#102B4B] dark:text-white">
+                  {applications.data.map((app, index) => {
                     const rowNumber = (applications.from ?? 1) + index;
                     const dateObj = new Date(app.applied_at);
                     const formattedDate = dateObj.toLocaleDateString('id-ID', {
@@ -355,37 +337,34 @@ export default function ApplicationsIndex({
                         </td>
                       </tr>
                     );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Table Footer with Pagination */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-6 py-4 border-t border-[#F1F5F9] text-xs text-[#64748B]">
-            <div>
-              Menampilkan {applications.from ?? 0}-{applications.to ?? 0} dari {applications.total ?? 0} Data
+                  })}
+                </tbody>
+              </table>
             </div>
+          )}
 
-            {applications.links && applications.links.length > 3 && (
-              <div className="flex items-center gap-1">
+          {hasApplications && applications.links && applications.links.length > 3 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] px-3.5 py-2.5 text-xs text-[#52677A] dark:border-white/10 dark:text-slate-300">
+              <p>{applications.from ?? 0}–{applications.to ?? 0} dari {applications.total ?? 0} lamaran</p>
+              <nav aria-label="Halaman lamaran" className="flex flex-wrap gap-1">
                 {applications.links.map((link, idx) => (
                   <Link
                     key={idx}
                     href={link.url ?? '#'}
+                    aria-current={link.active ? 'page' : undefined}
+                    aria-disabled={!link.url || undefined}
+                    tabIndex={link.url ? undefined : -1}
                     dangerouslySetInnerHTML={{ __html: link.label }}
-                    className={`flex h-8 min-w-[32px] items-center justify-center rounded-lg px-2 text-xs font-bold transition ${
-                      link.active
-                        ? 'bg-[#123B5D] text-white'
-                        : link.url
-                        ? 'border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] text-[#102B4B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10'
-                        : 'text-slate-300 dark:text-slate-600 pointer-events-none'
-                    }`}
+                    className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-xs font-bold transition ${link.active
+                      ? 'bg-brand-cta text-white'
+                      : link.url
+                        ? 'border border-[#E2E8F0] bg-white text-[#102B4B] hover:bg-slate-50 dark:border-white/10 dark:bg-[#071336] dark:text-slate-200 dark:hover:bg-white/10'
+                        : 'pointer-events-none text-slate-400 dark:text-slate-500'}`}
                   />
                 ))}
-              </div>
-            )}
-          </div>
+              </nav>
+            </div>
+          )}
         </div>
       </div>
     </AppLayout>

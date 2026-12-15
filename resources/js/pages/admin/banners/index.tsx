@@ -820,9 +820,9 @@ export default function AdminBannersIndex({
                             <p className="mt-1.5 text-xs text-[#475569] line-clamp-2">
                               {currentSlide.subtitle || 'Terus semangat mencari peluang karier bersama Prosera.'}
                             </p>
-                            <div className="mt-4 flex items-center rounded-xl bg-[#0C2742] p-1.5 shadow-md">
-                              <Search className="ml-2.5 h-4 w-4 text-slate-300" />
-                              <span className="text-xs text-slate-300 px-2.5 py-1 flex-1 truncate">
+                            <div className="mt-4 flex items-center rounded-xl bg-brand-cta p-1.5 shadow-md">
+                              <Search className="ml-2.5 h-4 w-4" />
+                              <span className="text-xs px-2.5 py-1 flex-1 truncate">
                                 {currentSlide.search_placeholder || 'Cari lowongan pekerjaan...'}
                               </span>
                               <span className="rounded-lg bg-white px-3.5 py-1 text-xs font-bold text-[#102B4B]">
@@ -846,7 +846,7 @@ export default function AdminBannersIndex({
                             )}
                             {currentSlide.cta_text && (
                               <div className="pt-1">
-                                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#0C2742] text-white text-xs font-bold shadow-xs">
+                                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-brand-cta text-white text-xs font-bold shadow-xs">
                                   <span>{currentSlide.cta_text}</span>
                                   <ArrowRight className="w-3.5 h-3.5" />
                                 </span>
@@ -1023,7 +1023,7 @@ export default function AdminBannersIndex({
                               <span className="text-[9px] font-bold text-[#1769E0] dark:text-[#38BDF8] truncate">
                                 Halo, {"{name}"}
                               </span>
-                              <div className="h-4 rounded bg-[#0C2742] dark:bg-[#050E2E] text-[8px] text-slate-300 flex items-center px-1.5 gap-1">
+                              <div className="h-4 rounded bg-brand-cta text-[8px] flex items-center px-1.5 gap-1">
                                 <Search className="w-2.5 h-2.5" />
                                 <span className="truncate">Cari...</span>
                               </div>
@@ -1034,7 +1034,7 @@ export default function AdminBannersIndex({
                                 {banner.title}
                               </span>
                               {banner.cta_text && (
-                                <span className="text-[8px] bg-[#0C2742] dark:bg-[#1D64EC] text-white px-1.5 py-0.5 rounded w-fit font-bold">
+                                <span className="text-[8px] bg-brand-cta text-white px-1.5 py-0.5 rounded w-fit font-bold">
                                   {banner.cta_text}
                                 </span>
                               )}

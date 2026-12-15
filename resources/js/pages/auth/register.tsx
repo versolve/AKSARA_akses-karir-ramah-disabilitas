@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
-import { Accessibility, ArrowRight, Building2, Eye, EyeOff, Lock, Mail, User, UserPlus } from 'lucide-react';
+import { useGooglePopup } from '@/hooks/use-google-popup';
+import { Accessibility, ArrowRight, Building2, Check, Eye, EyeOff, Lock, Mail, User, UserPlus, X } from 'lucide-react';
 import { useState, type FormEvent, type ReactElement } from 'react';
 
 interface DisabilityOption {
@@ -43,7 +44,8 @@ const DISABILITY_OPTIONS: DisabilityOption[] = [
 ];
 
 type Props = {
-    passwordRules?: string;
+    googlePopupClientId?: string | null;
+    minimumPasswordLength: number;
 };
 
 function GoogleIcon({ className = 'h-5 w-5' }: { className?: string }) {
@@ -69,11 +71,12 @@ function GoogleIcon({ className = 'h-5 w-5' }: { className?: string }) {
     );
 }
 
-export default function Register(_props: Props): ReactElement {
+export default function Register({ googlePopupClientId, minimumPasswordLength }: Props): ReactElement {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [agreedToTerms, setAgreedToTerms] = useState(false);
     const [emailBlurred, setEmailBlurred] = useState(false);
+    const googlePopup = useGooglePopup(googlePopupClientId);
 
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         name: '',
@@ -85,26 +88,42 @@ export default function Register(_props: Props): ReactElement {
         disability_types: [] as string[],
     });
 
+    const hasMinimumPasswordLength = [...data.password].length >= minimumPasswordLength;
+    const PasswordLengthIcon = hasMinimumPasswordLength ? Check : X;
+    const passwordsMatch = data.password === data.password_confirmation;
+    const confirmationError = data.password_confirmation && !passwordsMatch
+        ? 'Konfirmasi password tidak cocok.'
+        : errors.password_confirmation;
+    const canSubmit = agreedToTerms && hasMinimumPasswordLength && passwordsMatch;
+
     const handleSubmit = (e: FormEvent): void => {
         e.preventDefault();
+        if (!canSubmit || processing) {
+            return;
+        }
+
         clearErrors();
 
         post('/register', {
-            onFinish: () => reset('password', 'password_confirmation'),
+            onSuccess: () => reset('password', 'password_confirmation'),
         });
     };
 
     const handleGoogleRegister = (): void => {
+        const disabilityTypes = data.role === 'pelamar' && data.has_disability ? data.disability_types : [];
+        if (googlePopupClientId) {
+            googlePopup.start({ intent: 'register', role: data.role, disability_types: disabilityTypes });
+            return;
+        }
+
         const params = new URLSearchParams({
             intent: 'register',
             role: data.role,
         });
 
-        if (data.role === 'pelamar' && data.has_disability) {
-            data.disability_types.forEach((type) => {
-                params.append('disability_types[]', type);
-            });
-        }
+        disabilityTypes.forEach((type) => {
+            params.append('disability_types[]', type);
+        });
 
         window.location.href = `/auth/google/redirect?${params.toString()}`;
     };
@@ -341,25 +360,38 @@ export default function Register(_props: Props): ReactElement {
                             type={showPassword ? 'text' : 'password'}
                             name="password"
                             value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
+                            onChange={(e) => {
+                                setData('password', e.target.value);
+                                clearErrors('password', 'password_confirmation');
+                            }}
                             required
                             autoComplete="new-password"
                             placeholder="Buat password Anda"
+                            aria-describedby="password-requirements password-error"
+                            aria-invalid={Boolean(errors.password)}
                             className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-11 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[48px]"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3.5 p-1 text-slate-400 hover:text-slate-600 focus:outline-none"
+                            className="absolute right-3.5 rounded p-1 text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-[#123B5D]"
                             aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
                         >
                             {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
                     </div>
-                    <p className="mt-1.5 text-xs text-[#64748B]">
-                        Minimal 8 karakter dengan kombinasi huruf, angka, dan simbol.
-                    </p>
-                    <InputError message={errors.password} className="mt-1" />
+                    <ul id="password-requirements" className="mt-2 text-xs">
+                        <li className={`flex items-center gap-1.5 ${hasMinimumPasswordLength ? 'text-emerald-700' : 'text-red-700'}`}>
+                            <PasswordLengthIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                            <span>
+                                <span className="sr-only">{hasMinimumPasswordLength ? 'Terpenuhi: ' : 'Belum terpenuhi: '}</span>
+                                Minimal {minimumPasswordLength} karakter
+                            </span>
+                        </li>
+                    </ul>
+                    <div id="password-error" aria-live="polite">
+                        <InputError message={errors.password} className="mt-1" />
+                    </div>
                 </div>
 
                 {/* Confirm Password Field */}
@@ -377,16 +409,21 @@ export default function Register(_props: Props): ReactElement {
                             type={showConfirmPassword ? 'text' : 'password'}
                             name="password_confirmation"
                             value={data.password_confirmation}
-                            onChange={(e) => setData('password_confirmation', e.target.value)}
+                            onChange={(e) => {
+                                setData('password_confirmation', e.target.value);
+                                clearErrors('password_confirmation');
+                            }}
                             required
                             autoComplete="new-password"
                             placeholder="Masukkan ulang password Anda"
-                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-11 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[48px]"
+                            aria-describedby="password-confirmation-error"
+                            aria-invalid={Boolean(confirmationError)}
+                            className="w-full rounded-xl border border-[#E2E8F0] pl-11 pr-11 py-3 text-sm text-[#102B4B] placeholder:text-slate-400 focus:border-[#123B5D] focus:ring-2 focus:ring-[#123B5D]/20 outline-none transition min-h-[48px] aria-invalid:border-red-600 aria-invalid:focus:border-red-600 aria-invalid:focus:ring-red-600/20"
                         />
                         <button
                             type="button"
                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3.5 p-1 text-slate-400 hover:text-slate-600 focus:outline-none"
+                            className="absolute right-3.5 rounded p-1 text-slate-400 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-[#123B5D]"
                             aria-label={
                                 showConfirmPassword ? 'Sembunyikan password' : 'Tampilkan password'
                             }
@@ -398,7 +435,9 @@ export default function Register(_props: Props): ReactElement {
                             )}
                         </button>
                     </div>
-                    <InputError message={errors.password_confirmation} className="mt-1" />
+                    <div id="password-confirmation-error" aria-live="polite">
+                        <InputError message={confirmationError} className="mt-1" />
+                    </div>
                 </div>
 
                 {/* Terms and Privacy Checkbox */}
@@ -413,11 +452,11 @@ export default function Register(_props: Props): ReactElement {
                     />
                     <label htmlFor="terms" className="text-xs text-[#102B4B] leading-relaxed cursor-pointer select-none">
                         Saya menyetujui{' '}
-                        <a href="#" className="text-[#1674D1] hover:underline font-medium">
+                        <a href="/legal/terms-of-service.html" target="_blank" rel="noopener" aria-label="Syarat dan Ketentuan (buka di tab baru)" className="text-[#1674D1] hover:underline font-medium">
                             Syarat dan Ketentuan
                         </a>{' '}
                         serta{' '}
-                        <a href="#" className="text-[#1674D1] hover:underline font-medium">
+                        <a href="/legal/privacy-policy.html" target="_blank" rel="noopener" aria-label="Kebijakan Privasi (buka di tab baru)" className="text-[#1674D1] hover:underline font-medium">
                             Kebijakan Privasi
                         </a>{' '}
                         Prosera.
@@ -427,8 +466,8 @@ export default function Register(_props: Props): ReactElement {
                 {/* Submit Button "Daftar ->" */}
                 <button
                     type="submit"
-                    disabled={processing || !agreedToTerms}
-                    className="w-full rounded-xl bg-[#123B5D] hover:bg-[#0C2742] active:bg-[#0A2239] text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] disabled:opacity-70 cursor-pointer mt-2"
+                    disabled={processing || !canSubmit}
+                    className="w-full rounded-xl bg-brand-cta text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] disabled:opacity-70 cursor-pointer mt-2"
                 >
                     <span>Daftar</span>
                     <ArrowRight className="h-4 w-4" />
@@ -447,12 +486,14 @@ export default function Register(_props: Props): ReactElement {
                 {/* Google Sign Up Button */}
                 <button
                     type="button"
+                    disabled={googlePopup.disabled}
                     onClick={handleGoogleRegister}
-                    className="w-full rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#102B4B] font-bold py-3 px-4 flex items-center justify-center gap-2.5 text-sm shadow-xs transition min-h-[48px] cursor-pointer"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#102B4B] font-bold py-3 px-4 flex items-center justify-center gap-2.5 text-sm shadow-xs transition min-h-[48px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     <GoogleIcon className="h-5 w-5" />
                     <span>Daftar dengan Google</span>
                 </button>
+                <InputError message={googlePopup.error} role="alert" />
 
                 {/* Footer Link */}
                 <p className="text-center text-xs text-[#64748B] pt-2">

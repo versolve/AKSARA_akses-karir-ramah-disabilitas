@@ -596,32 +596,33 @@ function FeatureCard({
 }): ReactElement {
     return (
         <article
-            className="flex min-h-[330px] flex-col justify-between rounded-2xl border border-[#CFE6F7] dark:border-white/10 bg-[#F3FAFF] dark:bg-[#071336] p-6 shadow-xs"
+            className="flex min-h-[330px] flex-col justify-between rounded-2xl border border-blue-100 bg-blue-50/50 p-6 shadow-xs dark:border-blue-400/20 dark:bg-blue-400/5"
         >
             <div>
                 <div className="mb-5 flex items-start justify-between gap-4">
                     <div
-                        className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#DCEFFB] dark:bg-white/10 text-[#1674D1] dark:text-sky-400"
+                        className="grid size-14 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300"
                     >
                         {icon}
                     </div>
                     <span
-                        className="rounded-full bg-[#DCEFFB] dark:bg-white/10 px-3 py-1.5 text-[11px] font-bold text-[#15527E] dark:text-sky-300"
+                        className="rounded-full bg-blue-100 px-3 py-1.5 text-[11px] font-bold text-blue-800 dark:bg-blue-400/15 dark:text-blue-200"
                     >
                         {eyebrow}
                     </span>
                 </div>
-                <h2 className="text-xl font-extrabold text-[#102B4B] dark:text-white">
+                <h2 className="text-xl font-extrabold text-card-foreground">
                     {title}
                 </h2>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
                     {description}
                 </p>
-                <ul className="mt-5 space-y-2 text-sm text-slate-700 dark:text-slate-200">
+                <ul className="mt-5 space-y-2 text-sm text-card-foreground">
                     {bullets.map((bullet) => (
                         <li key={bullet} className="flex items-start gap-2">
                             <Check
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#1674D1] dark:text-sky-400"
+                                className="mt-0.5 size-4 shrink-0 text-blue-700 dark:text-blue-300"
+                                aria-hidden="true"
                             />
                             {bullet}
                         </li>
@@ -631,10 +632,10 @@ function FeatureCard({
             <button
                 type="button"
                 onClick={onClick}
-                className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#15527E] dark:bg-[#1674D1] px-5 text-sm font-bold text-white transition hover:bg-[#123B5D] dark:hover:bg-[#125ba7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1]"
+                className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-cta px-5 text-sm font-bold text-white transition-colors"
             >
                 {title.includes('CV') ? 'Mulai Analisis CV' : 'Mulai Job Matching'}{' '}
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </button>
         </article>
     );
@@ -877,10 +878,20 @@ export default function AiAssistantIndex({
         1,
         Math.ceil(filteredVacancies.length / VACANCIES_PER_PAGE),
     );
-    const paginatedVacancies = filteredVacancies.slice(
-        (vacancyPage - 1) * VACANCIES_PER_PAGE,
-        vacancyPage * VACANCIES_PER_PAGE,
+    const currentVacancyPage = Math.min(vacancyPage, totalVacancyPages);
+    const visibleVacancyPageCount = Math.min(5, totalVacancyPages);
+    const firstVisibleVacancyPage = Math.max(
+        1,
+        Math.min(currentVacancyPage - 2, totalVacancyPages - visibleVacancyPageCount + 1),
     );
+    const lastVisibleVacancyPage = firstVisibleVacancyPage + visibleVacancyPageCount - 1;
+    const vacancyStartIndex = (currentVacancyPage - 1) * VACANCIES_PER_PAGE;
+    const paginatedVacancies = filteredVacancies.slice(
+        vacancyStartIndex,
+        vacancyStartIndex + VACANCIES_PER_PAGE,
+    );
+    const vacancyPageButton = 'inline-flex h-10 min-w-7 items-center justify-center rounded-lg border px-1.5 text-xs font-bold transition-colors sm:min-w-10';
+    const inactiveVacancyPage = 'border-border bg-card text-card-foreground hover:bg-muted disabled:opacity-40';
     const recentJobMatches = historyList
         .filter((item) => item.type === 'job_match')
         .slice(0, 3);
@@ -951,6 +962,13 @@ export default function AiAssistantIndex({
         setViewingHistory(null);
         setActiveTab(tab);
     };
+    const SectionIcon = activeTab === 'matches'
+        ? BriefcaseBusiness
+        : activeTab === 'cvReview'
+          ? FileSearch
+          : activeTab === 'history'
+            ? History
+            : Zap;
 
     return (
         <AppLayout>
@@ -958,91 +976,72 @@ export default function AiAssistantIndex({
             <div className="min-h-full">
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                     {activeTab === 'home' && (
-                        <section>
-                            <div className="max-w-3xl">
-                                <p className="text-sm font-semibold text-[#1674D1] dark:text-sky-400">
-                                    Perjalanan kariermu, lebih terarah
-                                </p>
-                                <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#102B4B] dark:text-white sm:text-5xl">
-                                    AI Career Assistant
-                                </h1>
-                                <p className="mt-3 text-lg text-slate-600 dark:text-slate-300">
-                                    Teman cerdas untuk perjalanan kariermu.
-                                </p>
-                                <p className="mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                                    Gunakan bantuan yang kamu perlukan: rapikan
-                                    CV, temukan lowongan yang paling sesuai,
-                                    lalu tahu langkah berikutnya untuk
-                                    berkembang.
-                                </p>
+                        <section
+                            aria-labelledby="ai-assistant-heading"
+                            className="rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6"
+                        >
+                            <h1 id="ai-assistant-heading" className="text-2xl font-extrabold tracking-tight text-card-foreground sm:text-3xl">
+                                AI Career Assistant
+                            </h1>
+                            <p className="mt-2 text-sm text-muted-foreground">
+                                Mulai dari kebutuhanmu saat ini. Hasil
+                                analisis tetap bisa kamu tinjau ulang.
+                            </p>
+                            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+                                <FeatureCard
+                                    tone="blue"
+                                    icon={<FileText className="h-7 w-7" />}
+                                    title="AI CV Analysis"
+                                    eyebrow="Persiapkan lamaran terbaik"
+                                    description="Analisis struktur, keterbacaan ATS, dan isi CV agar lebih mudah dipahami perekrut."
+                                    bullets={[
+                                        'Analisis kesesuaian CV',
+                                        'Rekomendasi perbaikan',
+                                        'Tips penulisan yang lebih efektif',
+                                    ]}
+                                    onClick={() => openTab('cvReview')}
+                                />
+                                <FeatureCard
+                                    tone="blue"
+                                    icon={<BriefcaseBusiness className="h-7 w-7" />}
+                                    title="AI Job Matching"
+                                    eyebrow="Temukan pekerjaan yang tepat"
+                                    description="Bandingkan profil, kompetensi, pengalaman, dan kebutuhan aksesibilitas dengan lowongan yang tersedia."
+                                    bullets={[
+                                        'Rekomendasi lowongan personal',
+                                        'Pertimbangan aksesibilitas',
+                                        'Tingkat kesesuaian profil',
+                                    ]}
+                                    onClick={() => openTab('matches')}
+                                />
                             </div>
-
-                            <div className="mt-10 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#050E2E] p-4 shadow-sm sm:p-6">
-                                <h2 className="text-2xl font-extrabold text-[#102B4B] dark:text-white">
-                                    Pilih fitur AI
-                                </h2>
-                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                                    Mulai dari kebutuhanmu saat ini. Hasil
-                                    analisis tetap bisa kamu tinjau ulang.
-                                </p>
-                                <div className="mt-6 grid gap-5 lg:grid-cols-2">
-                                    <FeatureCard
-                                        tone="blue"
-                                        icon={<FileText className="h-7 w-7" />}
-                                        title="AI CV Analysis"
-                                        eyebrow="Persiapkan lamaran terbaik"
-                                        description="Analisis struktur, keterbacaan ATS, dan isi CV agar lebih mudah dipahami perekrut."
-                                        bullets={[
-                                            'Analisis kesesuaian CV',
-                                            'Rekomendasi perbaikan',
-                                            'Tips penulisan yang lebih efektif',
-                                        ]}
-                                        onClick={() => openTab('cvReview')}
-                                    />
-                                    <FeatureCard
-                                        tone="blue"
-                                        icon={
-                                            <BriefcaseBusiness className="h-7 w-7" />
-                                        }
-                                        title="AI Job Matching"
-                                        eyebrow="Temukan pekerjaan yang tepat"
-                                        description="Bandingkan profil, kompetensi, pengalaman, dan kebutuhan aksesibilitas dengan lowongan yang tersedia."
-                                        bullets={[
-                                            'Rekomendasi lowongan personal',
-                                            'Pertimbangan aksesibilitas',
-                                            'Tingkat kesesuaian profil',
-                                        ]}
-                                        onClick={() => openTab('matches')}
-                                    />
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => openTab('history')}
-                                    className="mt-5 flex w-full items-center justify-between rounded-2xl border border-[#CFE6F7] dark:border-white/10 bg-[#F3FAFF] dark:bg-[#071336] px-5 py-4 text-left transition hover:border-[#1674D1] hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1]"
-                                >
-                                    <span className="flex items-center gap-3.5">
-                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DCEFFB] dark:bg-white/10 text-[#1674D1] dark:text-sky-400">
-                                            <History className="h-5 w-5" />
-                                        </div>
-                                        <span>
-                                            <strong className="block text-sm font-bold text-[#102B4B] dark:text-white">
-                                                Riwayat Analisis
-                                            </strong>
-                                                <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                    {historyList.length} hasil tersimpan (maksimal 20 per jenis)
-                                                </span>
+                            <button
+                                type="button"
+                                onClick={() => openTab('history')}
+                                className="mt-5 flex w-full items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-blue-50/50 px-5 py-4 text-left transition-colors hover:border-blue-400 hover:bg-blue-50 dark:border-blue-400/20 dark:bg-blue-400/5 dark:hover:bg-blue-400/10"
+                            >
+                                <span className="flex items-center gap-3.5">
+                                    <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                                        <History className="size-5" />
+                                    </span>
+                                    <span>
+                                        <strong className="block text-sm font-bold text-card-foreground">
+                                            Riwayat Analisis
+                                        </strong>
+                                        <span className="text-xs text-muted-foreground">
+                                            {historyList.length} hasil tersimpan (maksimal 20 per jenis)
                                         </span>
                                     </span>
-                                    <ArrowRight className="h-4 w-4 text-[#1674D1] dark:text-sky-400" />
-                                </button>
-                            </div>
+                                </span>
+                                <ArrowRight className="size-4 shrink-0 text-blue-700 dark:text-blue-300" aria-hidden="true" />
+                            </button>
                         </section>
                     )}
 
                     {activeTab !== 'home' && (
                         <>
                             {activeTab === 'historyDetail' && viewingHistory ? (
-                                <div className="mb-8 flex flex-col gap-4 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+                                <div className="mb-5 flex flex-col gap-4 rounded-3xl border border-border bg-card p-4 shadow-xs sm:mb-6 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-start sm:items-center gap-3">
                                             <button
@@ -1053,12 +1052,12 @@ export default function AiAssistantIndex({
                                                 }}
                                                 aria-label="Kembali ke Riwayat AI"
                                                 title="Kembali ke Riwayat AI"
-                                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-white/15 bg-[#F8FAFC] dark:bg-white/5 text-[#102B4B] dark:text-white transition hover:border-[#123B5D] hover:bg-[#EBF5FA] dark:hover:bg-white/10"
+                                                className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-card-foreground transition-colors hover:bg-muted"
                                             >
-                                                <ChevronLeft className="h-5 w-5" />
+                                                <ChevronLeft className="size-5" aria-hidden="true" />
                                             </button>
                                             <div
-                                                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAF4FF] text-[#1674D1]"
+                                                className="hidden size-11 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-700 sm:grid dark:bg-blue-400/15 dark:text-blue-300"
                                             >
                                                 {viewingHistory.type === 'cv_analysis' ? (
                                                     <FileSearch className="h-6 w-6" />
@@ -1081,7 +1080,7 @@ export default function AiAssistantIndex({
                                                         })}
                                                     </span>
                                                 </div>
-                                                <h1 className="mt-1 text-xl font-extrabold text-[#102B4B] sm:text-2xl lg:text-3xl leading-snug">
+                                                <h1 className="mt-1 text-xl font-extrabold leading-tight text-card-foreground sm:text-2xl">
                                                     {viewingHistory.type === 'cv_analysis'
                                                         ? `Hasil Analisis CV: ${viewingHistory.metadata_source || 'Profil'}`
                                                         : `Hasil Job Matching: ${viewingHistory.payload.vacancy?.title || 'Lowongan'}`}
@@ -1089,7 +1088,7 @@ export default function AiAssistantIndex({
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="flex shrink-0 items-center gap-2.5 self-start lg:self-center">
+                                    <div className="flex flex-wrap items-center gap-2 self-start lg:shrink-0 lg:self-center">
                                         <button
                                             type="button"
                                             onClick={() => void deleteHistory(viewingHistory)}
@@ -1106,7 +1105,7 @@ export default function AiAssistantIndex({
                                                     setViewingHistory(null);
                                                     openTab('cvReview');
                                                 }}
-                                                className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#15527E] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#123B5D] transition"
+                                                className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-brand-cta px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition"
                                             >
                                                 <Sparkles className="h-4 w-4" />
                                                 Analisis CV Baru
@@ -1119,7 +1118,7 @@ export default function AiAssistantIndex({
                                                     setViewingHistory(null);
                                                     openTab('matches');
                                                 }}
-                                                className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#15527E] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#123B5D] transition"
+                                                className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-brand-cta px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition"
                                             >
                                                 <Sparkles className="h-4 w-4" />
                                                 Pencocokan Lowongan Baru
@@ -1128,89 +1127,74 @@ export default function AiAssistantIndex({
                                     </div>
                                 </div>
                             ) : (
-                                <div className="mb-8 flex flex-col gap-4 rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-                                    <div>
-                                        <div className="flex items-start sm:items-center gap-3">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    if (activeTab === 'skillGap' && viewingHistory) {
-                                                        setActiveTab('historyDetail');
-                                                    } else {
-                                                        setActiveTab('home');
-                                                    }
-                                                }}
-                                                aria-label={
-                                                    activeTab === 'skillGap' && viewingHistory
-                                                        ? 'Kembali ke Detail Riwayat'
-                                                        : 'Kembali ke AI Career Assistant'
+                                <div className="mb-5 flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 shadow-xs sm:mb-6 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+                                    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                if (activeTab === 'skillGap' && viewingHistory) {
+                                                    setActiveTab('historyDetail');
+                                                } else {
+                                                    setActiveTab('home');
                                                 }
-                                                title={
-                                                    activeTab === 'skillGap' && viewingHistory
-                                                        ? 'Kembali ke Detail Riwayat'
-                                                        : 'Kembali ke AI Career Assistant'
-                                                }
-                                                className="mt-1 sm:mt-0 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-white/15 bg-[#F8FAFC] dark:bg-white/5 text-[#102B4B] dark:text-white transition hover:border-[#123B5D] hover:bg-[#EBF5FA] dark:hover:bg-white/10"
-                                            >
-                                                <ChevronLeft className="h-5 w-5" />
-                                            </button>
-                                            {activeTab === 'matches' ? (
-                                                <BriefcaseBusiness className="h-8 w-8 text-[#1674D1] dark:text-sky-400" />
-                                            ) : activeTab === 'cvReview' ? (
-                                                <FileSearch className="h-8 w-8 text-[#1674D1] dark:text-sky-400" />
-                                            ) : activeTab === 'history' ? (
-                                                <History className="h-8 w-8 text-[#1674D1] dark:text-sky-400" />
-                                            ) : (
-                                                <Zap className="h-8 w-8 text-[#12B981] dark:text-emerald-400" />
-                                            )}
-                                            <div>
-                                                <h1 className="text-3xl font-extrabold text-[#102B4B] dark:text-white">
-                                                    {activeTab === 'matches'
-                                                        ? 'AI Job Matching'
-                                                        : activeTab === 'cvReview'
-                                                          ? 'Analisis CV dengan AI'
-                                                          : activeTab === 'history'
-                                                            ? 'Riwayat Analisis'
-                                                            : 'Analisis Skill Gap'}
-                                                </h1>
-                                                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                                                    {activeTab === 'matches'
-                                                        ? 'Temukan seberapa cocok profilmu dengan lowongan yang kamu inginkan.'
-                                                        : activeTab === 'cvReview'
-                                                          ? 'Dapatkan insight agar CV lebih jelas, relevan, dan ramah ATS.'
-                                                          : activeTab === 'history'
-                                                            ? 'Buka kembali hasil analisis lengkap dan bandingkan progresmu.'
-                                                            : 'Kenali kemampuan yang sudah kuat dan langkah yang bisa kamu kembangkan.'}
-                                                </p>
-                                            </div>
-                                        </div>
+                                            }}
+                                            aria-label={
+                                                activeTab === 'skillGap' && viewingHistory
+                                                    ? 'Kembali ke Detail Riwayat'
+                                                    : 'Kembali ke AI Career Assistant'
+                                            }
+                                            title={
+                                                activeTab === 'skillGap' && viewingHistory
+                                                    ? 'Kembali ke Detail Riwayat'
+                                                    : 'Kembali ke AI Career Assistant'
+                                            }
+                                            className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-card-foreground transition-colors hover:bg-muted"
+                                        >
+                                            <ChevronLeft className="size-5" aria-hidden="true" />
+                                        </button>
+                                        <h1 className="flex min-w-0 items-center gap-2 text-xl font-extrabold leading-tight text-card-foreground sm:text-2xl">
+                                            <SectionIcon className="hidden size-5 shrink-0 text-blue-700 sm:block dark:text-blue-300" aria-hidden="true" />
+                                            <span>
+                                                {activeTab === 'matches'
+                                                    ? 'AI Job Matching'
+                                                    : activeTab === 'cvReview'
+                                                      ? 'Analisis CV dengan AI'
+                                                      : activeTab === 'history'
+                                                        ? 'Riwayat Analisis'
+                                                        : 'Analisis Skill Gap'}
+                                            </span>
+                                        </h1>
+                                        <p className="col-start-2 text-sm leading-relaxed text-muted-foreground">
+                                            {activeTab === 'matches'
+                                                ? 'Temukan seberapa cocok profilmu dengan lowongan yang kamu inginkan.'
+                                                : activeTab === 'cvReview'
+                                                  ? 'Dapatkan insight agar CV lebih jelas, relevan, dan ramah ATS.'
+                                                  : activeTab === 'history'
+                                                    ? 'Buka kembali hasil analisis lengkap dan bandingkan progresmu.'
+                                                    : 'Kenali kemampuan yang sudah kuat dan langkah yang bisa kamu kembangkan.'}
+                                        </p>
                                     </div>
                                     <nav
-                                        className="flex flex-wrap gap-2"
+                                        className="flex shrink-0 flex-wrap gap-1.5"
                                         aria-label="Fitur AI"
                                     >
-                                        <button
-                                            type="button"
-                                            onClick={() => openTab('cvReview')}
-                                            className={`rounded-full px-3 py-2 text-xs font-bold transition ${activeTab === 'cvReview' ? 'bg-[#15527E] dark:bg-[#1674D1] text-white' : 'bg-white dark:bg-[#071336] text-slate-600 dark:text-slate-300 ring-1 ring-[#DCEAF2] dark:ring-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}
-                                        >
-                                            Analisis CV
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => openTab('matches')}
-                                            className={`rounded-full px-3 py-2 text-xs font-bold transition ${activeTab === 'matches' ? 'bg-[#15527E] dark:bg-[#1674D1] text-white' : 'bg-white dark:bg-[#071336] text-slate-600 dark:text-slate-300 ring-1 ring-[#DCEAF2] dark:ring-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}
-                                        >
-                                            Job Matching
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => openTab('history')}
-                                            className={`inline-flex items-center gap-1 rounded-full px-3 py-2 text-xs font-bold transition ${activeTab === 'history' ? 'bg-[#1674D1] text-white' : 'bg-white dark:bg-[#071336] text-slate-600 dark:text-slate-300 ring-1 ring-[#DCEAF2] dark:ring-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}
-                                        >
-                                            <History className="h-3.5 w-3.5" />{' '}
-                                            Riwayat
-                                        </button>
+                                        {([
+                                            ['cvReview', 'Analisis CV'],
+                                            ['matches', 'Job Matching'],
+                                            ['history', 'Riwayat'],
+                                        ] as const).map(([tab, label]) => (
+                                            <button
+                                                key={tab}
+                                                type="button"
+                                                onClick={() => openTab(tab)}
+                                                aria-pressed={activeTab === tab}
+                                                className={`min-h-9 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${activeTab === tab
+                                                    ? 'border-transparent bg-brand-cta text-white'
+                                                    : 'border-border bg-card text-card-foreground hover:bg-muted'}`}
+                                            >
+                                                {label}
+                                            </button>
+                                        ))}
                                     </nav>
                                 </div>
                             )}
@@ -1227,18 +1211,18 @@ export default function AiAssistantIndex({
 
                             {activeTab === 'matches' && (
                                 <div className="space-y-6">
-                                    <section className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6">
+                                    <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
                                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                             <div>
-                                                <h2 className="text-lg font-extrabold text-[#102B4B]">
+                                                <h2 className="text-lg font-extrabold text-card-foreground">
                                                     Pilih lowongan yang ingin dicocokkan
                                                 </h2>
-                                                <p className="mt-0.5 text-xs text-slate-500">
+                                                <p className="mt-0.5 text-xs text-muted-foreground">
                                                     Pilih lowongan dari daftar di bawah untuk dianalisis kecocokannya dengan profil keahlian Anda.
                                                 </p>
                                             </div>
                                             {filteredVacancies.length > 0 && (
-                                                <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#1674D1] self-start sm:self-center">
+                                                <span className="self-start rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800 sm:self-center dark:bg-blue-400/15 dark:text-blue-200">
                                                     {filteredVacancies.length} Lowongan Tersedia
                                                 </span>
                                             )}
@@ -1252,10 +1236,11 @@ export default function AiAssistantIndex({
                                                     setVacancyFilter('all');
                                                     setVacancyPage(1);
                                                 }}
+                                                aria-pressed={vacancyFilter === 'all'}
                                                 className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                                                     vacancyFilter === 'all'
-                                                        ? 'bg-[#15527E] text-white shadow-xs'
-                                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                                        ? 'bg-brand-cta text-white shadow-xs'
+                                                        : 'bg-muted text-card-foreground hover:bg-blue-50 dark:hover:bg-white/10'
                                                 }`}
                                             >
                                                 Semua Lowongan ({activeVacancies.length})
@@ -1266,6 +1251,7 @@ export default function AiAssistantIndex({
                                                     setVacancyFilter('favorites');
                                                     setVacancyPage(1);
                                                 }}
+                                                aria-pressed={vacancyFilter === 'favorites'}
                                                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                                                     vacancyFilter === 'favorites'
                                                         ? 'bg-amber-500 text-white shadow-xs'
@@ -1294,7 +1280,8 @@ export default function AiAssistantIndex({
                                                         ? 'Cari di antara lowongan favorit Anda...'
                                                         : 'Cari lowongan berdasarkan posisi, perusahaan, atau lokasi...'
                                                 }
-                                                className="w-full rounded-xl border border-[#E2EDF3] dark:border-white/10 bg-white dark:bg-[#050E2E] pl-10 pr-10 py-2.5 text-xs text-[#102B4B] dark:text-white placeholder:text-slate-400 focus:border-[#1674D1] focus:ring-2 focus:ring-[#1674D1]/20 outline-none transition"
+                                                aria-label="Cari lowongan"
+                                                className="w-full rounded-xl border border-border bg-background py-2.5 pl-10 pr-10 text-xs text-foreground placeholder:text-muted-foreground focus:border-blue-600 focus:ring-2 focus:ring-blue-600/25 dark:focus:border-blue-400"
                                             />
                                             {vacancySearch && (
                                                 <button
@@ -1335,8 +1322,8 @@ export default function AiAssistantIndex({
                                                         onClick={() => setSelectedVacancyId(String(vacancy.id))}
                                                         className={`group flex cursor-pointer flex-col justify-between gap-3 rounded-2xl border p-4 sm:p-5 transition sm:flex-row sm:items-center ${
                                                             isSelected
-                                                                ? 'border-[#1674D1] bg-[#F0F8FD] dark:bg-sky-950/40 ring-2 ring-[#B8D6E5] dark:ring-sky-800/40 shadow-xs'
-                                                                : 'border-[#E2EDF3] dark:border-white/10 bg-white dark:bg-[#071336] hover:border-[#9CCAE2] dark:hover:border-white/20 hover:bg-[#F9FCFE] dark:hover:bg-white/5'
+                                                                ? 'border-blue-600 bg-blue-50/50 ring-1 ring-blue-600/25 dark:border-blue-400 dark:bg-blue-400/10 dark:ring-blue-400/30'
+                                                                : 'border-border bg-card hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-400/5'
                                                         }`}
                                                     >
                                                         <div className="flex items-start gap-3.5 min-w-0">
@@ -1350,8 +1337,8 @@ export default function AiAssistantIndex({
                                                                 <div
                                                                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border font-black text-xs tracking-wider transition ${
                                                                         isSelected
-                                                                            ? 'bg-white dark:bg-[#071336] text-[#1674D1] dark:text-sky-300 border-blue-200 dark:border-sky-800/40 shadow-xs'
-                                                                            : 'bg-[#EBF5FA] dark:bg-[#0B1E48] text-[#123B5D] dark:text-[#38BDF8] border-blue-100/70 dark:border-white/10'
+                                                                            ? 'border-blue-400/40 bg-card text-blue-700 shadow-xs dark:text-blue-300'
+                                                                            : 'border-border bg-muted text-card-foreground'
                                                                     }`}
                                                                 >
                                                                     {companyInitial}
@@ -1434,12 +1421,12 @@ export default function AiAssistantIndex({
                                                                 <Bookmark className={`h-4 w-4 ${isFavorited ? 'fill-amber-500' : ''}`} />
                                                             </button>
                                                             {isSelected ? (
-                                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1674D1] px-4 py-1.5 text-xs font-bold text-white shadow-xs">
+                                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-cta px-4 py-1.5 text-xs font-bold text-white shadow-xs">
                                                                     <Check className="h-4 w-4" />
                                                                     Terpilih
                                                                 </span>
                                                             ) : (
-                                                                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-xs font-semibold text-slate-600 group-hover:border-[#1674D1] group-hover:bg-blue-50 group-hover:text-[#1674D1] transition">
+                                                                <span className="inline-flex items-center rounded-full border border-border bg-muted px-4 py-1.5 text-xs font-semibold text-card-foreground transition-colors group-hover:border-blue-500 group-hover:text-blue-700 dark:group-hover:text-blue-300">
                                                                     Pilih Lowongan
                                                                 </span>
                                                             )}
@@ -1477,7 +1464,7 @@ export default function AiAssistantIndex({
                                                             </button>
                                                             <Link
                                                                 href="/jobs"
-                                                                className="rounded-xl bg-[#1674D1] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#125CB3]"
+                                                                className="rounded-xl bg-brand-cta px-3.5 py-1.5 text-xs font-bold text-white"
                                                             >
                                                                 Cari Lowongan
                                                             </Link>
@@ -1511,72 +1498,63 @@ export default function AiAssistantIndex({
 
                                         {/* Pagination Bar */}
                                         {filteredVacancies.length > 0 && (
-                                            <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#EDF3F7] pt-4 text-xs text-slate-500">
+                                            <div className="mt-4 flex flex-col items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground sm:flex-row sm:flex-wrap">
                                                 <div>
                                                     Menampilkan{' '}
-                                                    <span className="font-bold text-[#102B4B]">
-                                                        {(vacancyPage - 1) * VACANCIES_PER_PAGE + 1}
-                                                    </span>{' '}
-                                                    -{' '}
-                                                    <span className="font-bold text-[#102B4B]">
-                                                        {Math.min(
-                                                            filteredVacancies.length,
-                                                            vacancyPage * VACANCIES_PER_PAGE,
-                                                        )}
+                                                    <span className="font-bold text-card-foreground">
+                                                        {vacancyStartIndex + 1}–{vacancyStartIndex + paginatedVacancies.length}
                                                     </span>{' '}
                                                     dari{' '}
-                                                    <span className="font-bold text-[#102B4B]">
+                                                    <span className="font-bold text-card-foreground">
                                                         {filteredVacancies.length}
                                                     </span>{' '}
                                                     lowongan
                                                 </div>
 
                                                 {totalVacancyPages > 1 && (
-                                                    <div className="flex items-center gap-1.5">
+                                                    <nav aria-label="Halaman lowongan" className="flex max-w-full flex-wrap items-center justify-center gap-0.5 sm:gap-1">
                                                         <button
                                                             type="button"
-                                                            onClick={() =>
-                                                                setVacancyPage((p) => Math.max(1, p - 1))
-                                                            }
-                                                            disabled={vacancyPage === 1}
-                                                            className="flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                                                            onClick={() => setVacancyPage(currentVacancyPage - 1)}
+                                                            disabled={currentVacancyPage === 1}
+                                                            aria-label="Halaman sebelumnya"
+                                                            className={`${vacancyPageButton} ${inactiveVacancyPage}`}
                                                         >
-                                                            <ChevronLeft className="h-3.5 w-3.5" />
-                                                            <span className="hidden sm:inline">Sebelumnya</span>
+                                                            <ChevronLeft className="size-4" aria-hidden="true" />
                                                         </button>
 
+                                                        {firstVisibleVacancyPage > 1 && <span aria-hidden="true">…</span>}
                                                         {Array.from(
-                                                            { length: totalVacancyPages },
-                                                            (_, i) => i + 1,
+                                                            { length: visibleVacancyPageCount },
+                                                            (_, i) => firstVisibleVacancyPage + i,
                                                         ).map((pageNum) => (
                                                             <button
                                                                 key={pageNum}
                                                                 type="button"
                                                                 onClick={() => setVacancyPage(pageNum)}
-                                                                className={`h-8 min-w-[32px] px-2 rounded-xl text-xs font-bold transition ${
-                                                                    vacancyPage === pageNum
-                                                                        ? 'bg-[#1674D1] text-white shadow-xs'
-                                                                        : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+                                                                aria-current={currentVacancyPage === pageNum ? 'page' : undefined}
+                                                                aria-label={`Halaman ${pageNum}`}
+                                                                className={`${vacancyPageButton} ${
+                                                                    currentVacancyPage === pageNum
+                                                                        ? 'border-transparent bg-brand-cta text-white'
+                                                                        : inactiveVacancyPage
                                                                 }`}
                                                             >
                                                                 {pageNum}
                                                             </button>
                                                         ))}
+                                                        {lastVisibleVacancyPage < totalVacancyPages && <span aria-hidden="true">…</span>}
 
                                                         <button
                                                             type="button"
-                                                            onClick={() =>
-                                                                setVacancyPage((p) =>
-                                                                    Math.min(totalVacancyPages, p + 1),
-                                                                )
-                                                            }
-                                                            disabled={vacancyPage === totalVacancyPages}
-                                                            className="flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                                                            onClick={() => setVacancyPage(currentVacancyPage + 1)}
+                                                            disabled={currentVacancyPage === totalVacancyPages}
+                                                            aria-label="Halaman berikutnya"
+                                                            className={`${vacancyPageButton} ${inactiveVacancyPage}`}
                                                         >
-                                                            <span className="hidden sm:inline">Selanjutnya</span>
-                                                            <ChevronRight className="h-3.5 w-3.5" />
+                                                            <ChevronRight className="size-4" aria-hidden="true" />
                                                         </button>
-                                                    </div>
+                                                    </nav>
                                                 )}
                                             </div>
                                         )}
@@ -1617,7 +1595,7 @@ export default function AiAssistantIndex({
                                                     !selectedVacancyId ||
                                                     isMatching
                                                 }
-                                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#15527E] px-6 text-sm font-bold text-white transition hover:bg-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
+                                                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-cta px-6 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
                                             >
                                                 {isMatching ? (
                                                     <>
@@ -1779,7 +1757,7 @@ export default function AiAssistantIndex({
                                                                 .getElementById('live-skill-gap-section')
                                                                 ?.scrollIntoView({ behavior: 'smooth' });
                                                         }}
-                                                        className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#15527E] px-4 text-sm font-bold text-white hover:bg-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1]"
+                                                        className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-cta px-4 text-sm font-bold text-white"
                                                     >
                                                         Lihat Analisis Skill Gap{' '}
                                                         <ArrowDown className="ml-2 h-4 w-4" />
@@ -1930,7 +1908,7 @@ export default function AiAssistantIndex({
                                                 onClick={() =>
                                                     openTab('matches')
                                                 }
-                                                className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#15527E] px-5 text-sm font-bold text-white hover:bg-[#123B5D]"
+                                                className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-cta px-5 text-sm font-bold text-white"
                                             >
                                                 Kembali ke AI Job Matching{' '}
                                                 <ArrowRight className="h-4 w-4" />
@@ -1941,33 +1919,33 @@ export default function AiAssistantIndex({
                             )}
 
                             {activeTab === 'cvReview' && (
-                                <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.65fr)]">
+                                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.65fr)]">
                                     <section className="space-y-6">
-                                        <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6">
+                                        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
                                             <div className="flex items-start justify-between gap-4">
                                                 <div>
-                                                    <h2 className="text-xl font-extrabold text-[#102B4B] dark:text-white">
+                                                    <h2 className="text-xl font-extrabold text-card-foreground">
                                                         Analisis CV
                                                     </h2>
-                                                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                                                    <p className="mt-1 text-sm text-muted-foreground">
                                                         Pilih CV profil atau
                                                         unggah file baru untuk
                                                         analisis ATS sementara.
                                                     </p>
                                                 </div>
-                                                <FileSearch className="h-7 w-7 text-[#1674D1]" />
+                                                <FileSearch className="size-6 shrink-0 text-blue-700 dark:text-blue-300" aria-hidden="true" />
                                             </div>
                                             <form
                                                 onSubmit={handleScanCv}
                                                 className="mt-6 space-y-4"
                                             >
-                                                <fieldset>
-                                                    <legend className="text-sm font-bold text-[#102B4B] dark:text-white">
+                                                <fieldset className="min-w-0">
+                                                    <legend className="text-sm font-bold text-card-foreground">
                                                         Sumber CV
                                                     </legend>
                                                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                                                         <label
-                                                            className={`cursor-pointer rounded-xl border p-4 ${cvSource === 'profile' ? 'border-[#15527E] dark:border-sky-500 bg-[#F3FAFF] dark:bg-sky-950/40 ring-2 ring-[#CFE6F7] dark:ring-sky-800/40' : 'border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336]'}`}
+                                                            className={`cursor-pointer rounded-xl border p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-600 dark:has-[:focus-visible]:outline-blue-400 ${cvSource === 'profile' ? 'border-blue-600 bg-blue-50/50 ring-1 ring-blue-600/25 dark:border-blue-400 dark:bg-blue-400/10 dark:ring-blue-400/30' : 'border-border bg-card hover:border-blue-400'}`}
                                                         >
                                                             <input
                                                                 type="radio"
@@ -1984,19 +1962,19 @@ export default function AiAssistantIndex({
                                                                 }
                                                                 className="sr-only"
                                                             />
-                                                            <span className="flex items-center gap-2 text-sm font-bold text-[#102B4B] dark:text-white">
-                                                                <FileText className="h-4 w-4 text-[#1674D1] dark:text-sky-400" />
+                                                            <span className="flex items-center gap-2 text-sm font-bold text-card-foreground">
+                                                                <FileText className="size-4 text-blue-700 dark:text-blue-300" aria-hidden="true" />
                                                                 Gunakan CV dari
                                                                 profil
                                                             </span>
-                                                            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                                                            <span className="mt-1 block text-xs text-muted-foreground">
                                                                 {profileCv.has_cv
                                                                     ? profileCv.name
                                                                     : 'Belum ada CV di profil'}
                                                             </span>
                                                         </label>
                                                         <label
-                                                            className={`cursor-pointer rounded-xl border p-4 ${cvSource === 'upload' ? 'border-[#15527E] dark:border-sky-500 bg-[#F3FAFF] dark:bg-sky-950/40 ring-2 ring-[#CFE6F7] dark:ring-sky-800/40' : 'border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336]'}`}
+                                                            className={`cursor-pointer rounded-xl border p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blue-600 dark:has-[:focus-visible]:outline-blue-400 ${cvSource === 'upload' ? 'border-blue-600 bg-blue-50/50 ring-1 ring-blue-600/25 dark:border-blue-400 dark:bg-blue-400/10 dark:ring-blue-400/30' : 'border-border bg-card hover:border-blue-400'}`}
                                                         >
                                                             <input
                                                                 type="radio"
@@ -2013,11 +1991,11 @@ export default function AiAssistantIndex({
                                                                 }
                                                                 className="sr-only"
                                                             />
-                                                            <span className="flex items-center gap-2 text-sm font-bold text-[#102B4B]">
-                                                                <Upload className="h-4 w-4 text-[#1674D1]" />
+                                                            <span className="flex items-center gap-2 text-sm font-bold text-card-foreground">
+                                                                <Upload className="size-4 text-blue-700 dark:text-blue-300" aria-hidden="true" />
                                                                 Unggah CV baru
                                                             </span>
-                                                            <span className="mt-1 block text-xs text-slate-500">
+                                                            <span className="mt-1 block text-xs text-muted-foreground">
                                                                 Hanya dipakai
                                                                 untuk analisis
                                                                 ini
@@ -2027,7 +2005,7 @@ export default function AiAssistantIndex({
                                                 </fieldset>
                                                 {cvSource === 'upload' && (
                                                     <label
-                                                        className="block text-sm font-bold text-[#102B4B]"
+                                                        className="block text-sm font-bold text-card-foreground"
                                                         htmlFor="cv-file-input"
                                                     >
                                                         File CV
@@ -2038,10 +2016,10 @@ export default function AiAssistantIndex({
                                                             onChange={
                                                                 handleCvFileChange
                                                             }
-                                                            className="mt-2 block min-h-11 w-full rounded-xl border border-[#CFE1EA] p-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#DCEFFB] file:px-3 file:py-2 file:font-semibold file:text-[#15527E]"
+                                                            className="mt-2 block min-h-11 w-full rounded-xl border border-border bg-background p-2 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-blue-100 file:px-3 file:py-2 file:font-semibold file:text-blue-800 dark:file:bg-blue-400/20 dark:file:text-blue-200"
                                                         />
                                                         {uploadedFileName && (
-                                                            <span className="mt-1 block text-xs font-normal text-slate-500">
+                                                            <span className="mt-1 block text-xs font-normal text-muted-foreground">
                                                                 {
                                                                     uploadedFileName
                                                                 }{' '}
@@ -2057,11 +2035,11 @@ export default function AiAssistantIndex({
                                                     </label>
                                                 )}
                                                 <label
-                                                    className="block text-sm font-bold text-[#102B4B]"
+                                                    className="block text-sm font-bold text-card-foreground"
                                                     htmlFor="target-role-skills"
                                                 >
                                                     Skill atau posisi target{' '}
-                                                    <span className="font-normal text-slate-500">
+                                                    <span className="font-normal text-muted-foreground">
                                                         (opsional)
                                                     </span>
                                                     <input
@@ -2074,7 +2052,7 @@ export default function AiAssistantIndex({
                                                             )
                                                         }
                                                         placeholder="Contoh: Frontend, React, TypeScript"
-                                                        className="mt-2 min-h-11 w-full rounded-xl border border-[#CFE1EA] px-3 text-sm outline-none focus:border-[#15527E] focus:ring-2 focus:ring-[#1674D1]/30"
+                                                        className="mt-2 min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-blue-600 focus:ring-2 focus:ring-blue-600/25 dark:focus:border-blue-400"
                                                     />
                                                 </label>
                                                 <button
@@ -2085,7 +2063,7 @@ export default function AiAssistantIndex({
                                                             ? !profileCv.has_cv
                                                             : !uploadedFile)
                                                     }
-                                                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#15527E] px-5 text-sm font-bold text-white hover:bg-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] disabled:opacity-50"
+                                                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-cta px-5 text-sm font-bold text-white disabled:opacity-50"
                                                 >
                                                     {isScanningCv ? (
                                                         <>
@@ -2245,7 +2223,7 @@ export default function AiAssistantIndex({
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => setCvTemplateModalOpen(true)}
-                                                                        className="min-h-10 shrink-0 rounded-lg bg-[#1674D1] px-4 text-sm font-bold text-white hover:bg-[#125EB0] transition-colors flex items-center gap-1.5 shadow-xs"
+                                                                        className="min-h-10 shrink-0 rounded-lg bg-brand-cta px-4 text-sm font-bold text-white transition-colors flex items-center gap-1.5 shadow-xs"
                                                                     >
                                                                         <Sparkles className="w-4 h-4" />
                                                                         <span>Unduh Template CV ATS</span>
@@ -2777,7 +2755,7 @@ export default function AiAssistantIndex({
                             )}
                             {activeTab === 'history' && (
                                 <section className="space-y-6">
-                                    <div className="rounded-2xl border border-[#DCEAF2] dark:border-white/10 bg-white dark:bg-[#071336] p-5 shadow-sm sm:p-6">
+                                    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
                                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                             <div>
                                                 <h2 className="text-xl font-extrabold text-[#102B4B] dark:text-white">
@@ -2807,7 +2785,10 @@ export default function AiAssistantIndex({
                                                                 [],
                                                             );
                                                         }}
-                                                        className={`rounded-full px-4 py-2 text-xs font-bold ${historyFilter === type ? 'bg-[#15527E] text-white' : 'bg-white text-slate-600 ring-1 ring-[#DCEAF2]'}`}
+                                                        aria-pressed={historyFilter === type}
+                                                        className={`rounded-full border px-4 py-2 text-xs font-bold transition-colors ${historyFilter === type
+                                                            ? 'border-transparent bg-brand-cta text-white'
+                                                            : 'border-border bg-card text-card-foreground hover:bg-muted'}`}
                                                     >
                                                         {type === 'cv_analysis'
                                                             ? 'Analisis CV'
@@ -2953,7 +2934,7 @@ export default function AiAssistantIndex({
                                                                                 item,
                                                                             )
                                                                         }
-                                                                        className="mt-4 w-full rounded-lg bg-[#1674D1] py-2 text-xs font-bold text-white hover:bg-[#125CB3]"
+                                                                        className="mt-4 w-full rounded-lg bg-brand-cta py-2 text-xs font-bold text-white"
                                                                     >
                                                                         Buka
                                                                         hasil
@@ -3064,7 +3045,7 @@ export default function AiAssistantIndex({
                                                                             item,
                                                                         )
                                                                     }
-                                                                    className={`rounded-lg border px-3 py-1.5 text-xs font-bold ${selected ? 'border-[#1674D1] bg-[#1674D1] text-white' : 'border-[#CFE6F7] bg-white text-[#15527E]'}`}
+                                                                    className={`rounded-lg border px-3 py-1.5 text-xs font-bold ${selected ? 'border-transparent bg-brand-cta text-white' : 'border-[#CFE6F7] bg-white text-[#15527E]'}`}
                                                                 >
                                                                     {selected
                                                                         ? 'Terpilih'
@@ -3077,7 +3058,7 @@ export default function AiAssistantIndex({
                                                                             item,
                                                                         )
                                                                     }
-                                                                    className="rounded-lg bg-[#15527E] px-3 py-1.5 text-xs font-bold text-white"
+                                                                    className="rounded-lg bg-brand-cta px-3 py-1.5 text-xs font-bold text-white"
                                                                 >
                                                                     Buka hasil
                                                                 </button>
@@ -3210,7 +3191,7 @@ export default function AiAssistantIndex({
                                                                     .getElementById('history-skill-gap-section')
                                                                     ?.scrollIntoView({ behavior: 'smooth' });
                                                             }}
-                                                            className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#15527E] px-4 text-sm font-bold text-white hover:bg-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1]"
+                                                            className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-cta px-4 text-sm font-bold text-white"
                                                         >
                                                             Lihat Analisis Skill Gap{' '}
                                                             <ArrowDown className="ml-2 h-4 w-4" />
@@ -3353,7 +3334,7 @@ export default function AiAssistantIndex({
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => setCvTemplateModalOpen(true)}
-                                                                    className="min-h-10 shrink-0 rounded-lg bg-[#1674D1] px-4 text-sm font-bold text-white hover:bg-[#125EB0] transition-colors flex items-center gap-1.5 shadow-xs"
+                                                                    className="min-h-10 shrink-0 rounded-lg bg-brand-cta px-4 text-sm font-bold text-white transition-colors flex items-center gap-1.5 shadow-xs"
                                                                 >
                                                                     <Sparkles className="w-4 h-4" />
                                                                     <span>Unduh Template CV ATS</span>

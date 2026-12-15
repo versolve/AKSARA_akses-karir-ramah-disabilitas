@@ -182,6 +182,14 @@ export function AccessibilityToolbar({
         setShowMovedNoticeBanner(Boolean(isHeader && showMovedNotice));
     }, [isHeader, showMovedNotice]);
 
+    useEffect(() => {
+        if (!showMovedNoticeBanner) return;
+
+        const dismissNotice = () => setShowMovedNoticeBanner(false);
+        window.addEventListener('click', dismissNotice, { capture: true, once: true });
+        return () => window.removeEventListener('click', dismissNotice, true);
+    }, [showMovedNoticeBanner]);
+
     // Tutup panel jika klik di luar atau menekan Escape saat ditempatkan di header
     useEffect(() => {
         if (!showSettings) return;
@@ -213,7 +221,7 @@ export function AccessibilityToolbar({
     return (
         <div
             ref={containerRef}
-            className={isHeader ? 'relative inline-flex items-center' : 'fixed right-6 bottom-6 z-50'}
+            className={isHeader ? 'relative inline-flex items-center' : 'fixed right-6 bottom-[calc(var(--seeker-nav-height,0px)_+_1.5rem)] z-50'}
             data-accessibility-toolbar="true"
         >
             {!showSettings || isHeader ? (
@@ -306,7 +314,7 @@ export function AccessibilityToolbar({
                     className={
                         isHeader
                             ? 'fixed inset-x-4 top-[4.25rem] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2.5 z-50 sm:w-[min(92vw,360px)] rounded-2xl border border-[#D1D5DB] bg-white p-6 text-left text-[#111827] shadow-2xl dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-white max-h-[82vh] overflow-y-auto'
-                            : 'w-[calc(100vw-3rem)] max-w-sm rounded-2xl border border-[#D1D5DB] bg-white p-6 text-left text-[#111827] shadow-2xl dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-white max-h-[90vh] overflow-y-auto'
+                            : 'w-[calc(100vw-3rem)] max-w-sm rounded-2xl border border-[#D1D5DB] bg-white p-6 text-left text-[#111827] shadow-2xl dark:border-[#2B3750] dark:bg-[#131B2E] dark:text-white max-h-[min(90vh,calc(100dvh_-_var(--seeker-nav-height,0px)_-_3rem))] overflow-y-auto'
                     }
                 >
                     <div className="mb-4 flex items-center justify-between">

@@ -165,7 +165,7 @@ export default function Security(props: Props) {
                                     type="submit"
                                     disabled={processing}
                                     data-test="update-password-button"
-                                    className="flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#123B5D] px-6 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#0C2742] active:bg-[#091D31] disabled:opacity-50 sm:text-sm dark:bg-[#1D64EC] dark:hover:bg-blue-600"
+                                    className="flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-cta px-6 py-2.5 text-xs font-bold text-white shadow-sm transition disabled:opacity-50 sm:text-sm"
                                 >
                                     <Lock className="h-4 w-4" />
                                     <span>

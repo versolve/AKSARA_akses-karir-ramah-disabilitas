@@ -98,7 +98,7 @@ export default function ManageTwoFactor(props: Props) {
                         {hasSetupData ? (
                             <Button
                                 onClick={() => setShowSetupModal(true)}
-                                className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#123B5D] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#0C2742]"
+                                className="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-cta px-5 py-2.5 text-xs font-bold text-white transition"
                             >
                                 <ShieldCheck className="h-4 w-4" />
                                 <span>Lanjutkan Penyiapan 2FA</span>
@@ -112,7 +112,7 @@ export default function ManageTwoFactor(props: Props) {
                                     <Button
                                         type="submit"
                                         disabled={processing}
-                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#123B5D] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#0C2742]"
+                                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-cta px-5 py-2.5 text-xs font-bold text-white transition"
                                     >
                                         <ShieldCheck className="h-4 w-4" />
                                         <span>

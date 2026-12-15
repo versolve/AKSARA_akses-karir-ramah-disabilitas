@@ -2,16 +2,18 @@
 
 namespace App\Actions\Fortify;
 
-use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
 {
-    use PasswordValidationRules, ProfileValidationRules;
+    use ProfileValidationRules;
+
+    public const MIN_PASSWORD_LENGTH = 8;
 
     /**
      * Validate and create a newly registered user.
@@ -23,13 +25,23 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'role' => ['required', 'string', 'in:pelamar,perusahaan'],
-            'password' => $this->passwordRules(),
+            'password' => [
+                'bail',
+                'required',
+                'string',
+                Password::min(self::MIN_PASSWORD_LENGTH)
+                    ->when(app()->isProduction(), fn (Password $rule) => $rule->uncompromised()),
+            ],
+            'password_confirmation' => ['required', 'string', 'same:password'],
             'disability_types' => ['nullable', 'array'],
             'disability_types.*' => ['string'],
         ], [
             'email.email' => 'Format email belum valid.',
             'email.unique' => 'Email ini sudah digunakan. Silakan masuk atau gunakan email lain.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Password harus terdiri dari minimal :min karakter.',
+            'password.password.uncompromised' => 'Password ini pernah muncul dalam kebocoran data. Gunakan password lain.',
+            'password_confirmation.required' => 'Masukkan ulang password Anda.',
+            'password_confirmation.same' => 'Konfirmasi password tidak cocok.',
         ])->validate();
 
         return DB::transaction(function () use ($input): User {
@@ -49,7 +61,7 @@ class CreateNewUser implements CreatesNewUsers
                     'headline' => 'Pencari Kerja Inklusif',
                 ]);
 
-                if (!empty($input['disability_types'])) {
+                if (! empty($input['disability_types'])) {
                     $user->accessibilityProfile()->create([
                         'disability_types' => array_values(array_filter($input['disability_types'], 'is_string')),
                     ]);

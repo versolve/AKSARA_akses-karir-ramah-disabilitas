@@ -165,7 +165,7 @@ export default function SeekerFavorites({
 
           <Link
             href="/jobs"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#123B5D] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#0C2742] shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-cta px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition shrink-0"
           >
             <Compass className="h-4 w-4" />
             <span>Jelajahi Lowongan Lainnya</span>
@@ -244,7 +244,7 @@ export default function SeekerFavorites({
                 onClick={() => handleFilterStatus(tab.id)}
                 className={`rounded-xl px-3.5 py-1.5 font-bold transition cursor-pointer select-none ${
                   activeStatus === tab.id
-                    ? 'bg-[#123B5D] text-white shadow-xs'
+                    ? 'bg-brand-cta text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-white/10 text-[#64748B] dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/15 hover:text-[#102B4B] dark:hover:text-white'
                 }`}
               >
@@ -272,7 +272,7 @@ export default function SeekerFavorites({
             <div className="mt-6">
               <Link
                 href="/jobs"
-                className="inline-flex items-center gap-2 rounded-2xl bg-[#123B5D] px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#0C2742]"
+                className="inline-flex items-center gap-2 rounded-2xl bg-brand-cta px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-xs transition"
               >
                 <Search className="h-4 w-4" />
                 <span>Jelajahi Lowongan Pekerjaan</span>
@@ -433,7 +433,7 @@ export default function SeekerFavorites({
 
                     <Link
                       href={`/jobs/${job.slug}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#123B5D] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#0C2742] shrink-0"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-brand-cta px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition shrink-0"
                     >
                       <span>Lihat Detail</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -465,7 +465,7 @@ export default function SeekerFavorites({
                   dangerouslySetInnerHTML={{ __html: link.label }}
                   className={`rounded-xl px-3.5 py-2 text-xs font-bold transition select-none ${
                     link.active
-                      ? 'bg-[#123B5D] text-white shadow-xs'
+                      ? 'bg-brand-cta text-white shadow-xs'
                       : 'border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] text-[#102B4B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10'
                   }`}
                 />

@@ -216,7 +216,7 @@ export default function VerifyEmail({ userEmail, status }: Props): ReactElement 
                 <button
                     type="submit"
                     disabled={processing || data.code.length !== 6}
-                    className="w-full rounded-xl bg-[#123B5D] hover:bg-[#0C2742] active:bg-[#0A2239] text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full rounded-xl bg-brand-cta text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                 >
                     {processing ? (
                         <span>Memverifikasi...</span>

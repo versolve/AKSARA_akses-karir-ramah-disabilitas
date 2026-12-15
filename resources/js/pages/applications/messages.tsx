@@ -304,7 +304,7 @@ export default function ApplicationMessages({
         className={
           isCompany
             ? "mx-auto max-w-[1440px] w-full px-4 py-3 sm:px-6 lg:px-7 flex flex-col h-[calc(100dvh-72px)] max-h-[calc(100dvh-72px)] overflow-hidden"
-            : "w-full py-2 sm:py-3 flex-1 flex flex-col min-h-0 h-[calc(100dvh-65px)] max-h-[calc(100dvh-65px)] overflow-hidden"
+            : "w-full py-2 sm:py-3 flex-1 flex flex-col min-h-0 h-[calc(100dvh_-_4rem_-_1px_-_var(--seeker-nav-height,0px))] max-h-[calc(100dvh_-_4rem_-_1px_-_var(--seeker-nav-height,0px))] overflow-hidden"
         }
       >
         {/* Master Chat Box - Full-height viewport container with scrollable panels */}
