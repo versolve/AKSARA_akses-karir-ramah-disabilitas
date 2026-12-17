@@ -121,6 +121,7 @@ export default function Welcome({
 
         <div
           ref={scrollContainerRef}
+          data-swipe-refresh
           className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-clip"
         >
         <div className="flex min-h-full flex-col">
@@ -130,7 +131,8 @@ export default function Welcome({
             ref={heroRef}
             data-banner-root={isHeroDarkSurface ? 'true' : undefined}
             className={`relative overflow-hidden pt-8 pb-12 sm:pt-14 sm:pb-20 ${
-              hasHeroPhoto ? 'bg-[#0F172A]' : 'bg-brand-hero text-white'
+              !hasHeroPhoto ? 'bg-brand-hero text-white'
+                : isLightOverlayHero ? 'bg-[#0F172A]' : 'bg-[#F4F5F7] dark:bg-[#0A0F1A]'
             }`}
           >
             {/* Parallax Background Photo Layer (Admin configurable in Kelola Banner) */}
@@ -142,6 +144,8 @@ export default function Welcome({
                 >
                   <img
                     src={heroBanner.image_url}
+                    data-welcome-hero
+                    fetchPriority="high"
                     alt=""
                     aria-hidden="true"
                     style={{
@@ -651,9 +655,18 @@ export default function Welcome({
               <Link href="/register" className="hover:text-[#93C5FD] transition">
                 Daftar
               </Link>
+              <a href="/legal/privacy-policy.html" className="hover:text-[#93C5FD] transition">
+                Kebijakan Privasi
+              </a>
+              <a href="/legal/terms-of-service.html" className="hover:text-[#93C5FD] transition">
+                Syarat dan Ketentuan
+              </a>
             </div>
 
-            <p className="text-slate-400">© 2026 Prosera. Pemrograman Web Enterprise.</p>
+            <div className="space-y-1 text-center text-slate-400 lg:text-right">
+              <p>© 2026 · Universitas Mercu Buana</p>
+              <p>Crafted by <span className="font-semibold text-slate-200">Tim Dev Orbit Prosera</span></p>
+            </div>
           </div>
         </footer>
         </div>

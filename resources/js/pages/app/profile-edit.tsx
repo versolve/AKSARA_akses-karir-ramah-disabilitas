@@ -1,3 +1,5 @@
+import { csrfHeaders } from '@/lib/csrf';
+import { DeleteProfileCv } from '@/components/app/delete-profile-cv';
 import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import {
@@ -127,6 +129,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
   const cvInputRef = useRef<HTMLInputElement>(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isUploadingCv, setIsUploadingCv] = useState(false);
+  const [isDeletingCv, setIsDeletingCv] = useState(false);
   const [newSkill, setNewSkill] = useState('');
 
   const initialDomicile = parseDomicile(profile.domicile ?? '');
@@ -374,10 +377,6 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
     try {
       const formData = new FormData();
       formData.append('certificate', file);
-      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-      if (csrfToken) {
-        formData.append('_token', csrfToken);
-      }
 
       const response = await fetch('/app/profile/certification/upload', {
         method: 'POST',
@@ -385,7 +384,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
         headers: {
           Accept: 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
-          ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+          ...csrfHeaders(),
         },
       });
 
@@ -1040,7 +1039,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
               <section className={panelClass}>
                 <SectionTitle title="CV Saya" description="Unggah dan kelola CV untuk digunakan saat melamar pekerjaan." />
                 <input ref={cvInputRef} type="file" accept=".pdf,.doc,.docx" onChange={handleCvUpload} className="hidden" />
-                <button type="button" onClick={() => cvInputRef.current?.click()} disabled={isUploadingCv} className="mt-4 w-full rounded-lg border border-dashed border-[#9FC2D5] dark:border-white/20 bg-[#F7FBFD] dark:bg-white/5 px-4 py-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A5]">
+                <button type="button" onClick={() => cvInputRef.current?.click()} disabled={isUploadingCv || isDeletingCv} className="mt-4 w-full rounded-lg border border-dashed border-[#9FC2D5] dark:border-white/20 bg-[#F7FBFD] dark:bg-white/5 px-4 py-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A5]">
                   <FileText className="mx-auto h-9 w-9 text-[#1689BE] dark:text-sky-400" />
                   <span className="mt-2 block text-sm font-bold text-[#173A55] dark:text-white">{isUploadingCv ? 'Mengunggah...' : 'Unggah CV'}</span>
                   <span className="mt-1 block text-xs text-[#718494] dark:text-slate-400">PDF, DOC, DOCX. Maksimal 5 MB.</span>
@@ -1049,6 +1048,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                   <div className="mt-4">
                     <div className="flex items-center gap-3 rounded-lg bg-[#EEF6FB] dark:bg-white/5 p-3"><FileText className="h-7 w-7 shrink-0 text-rose-500" /><div className="min-w-0"><p className="truncate text-sm font-bold text-[#173A55] dark:text-white">{formatSafeDocumentName(profile.cv_name, 'Curriculum Vitae (CV)', userName)}</p><p className="text-xs text-[#718494] dark:text-slate-400">Siap digunakan saat melamar</p></div></div>
                     <div className="mt-3 grid grid-cols-2 gap-2"><a href={profile.cv_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Eye className="h-4 w-4" />Lihat CV</a><a href={profile.cv_url} download={`CV_${(userName || 'Pelamar').replace(/\s+/g, '_')}.pdf`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Download className="h-4 w-4" />Unduh CV</a></div>
+                    <DeleteProfileCv disabled={isUploadingCv} onProcessingChange={setIsDeletingCv} />
                   </div>
                 )}
               </section>

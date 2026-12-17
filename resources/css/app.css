@@ -150,6 +150,13 @@
     color-scheme: dark;
 }
 
+@media (hover: none) and (pointer: coarse) {
+    html,
+    [data-swipe-refresh] {
+        overscroll-behavior-y: contain;
+    }
+}
+
 @layer base {
     :root {
         --font-scale: 1;
@@ -361,7 +368,7 @@
     }
 
     /* Keep transparent search inputs inside dark rounded search bars transparent & rounded */
-    body.high-contrast form.rounded-2xl:has(> input.bg-transparent) {
+    body.high-contrast form.rounded-2xl:not(.bg-brand-cta):has(> input.bg-transparent) {
         border: 2px solid #06152B !important;
     }
 
@@ -373,7 +380,8 @@
 
     body.high-contrast .bg-\[\#0C2742\] input.bg-transparent,
     body.high-contrast .bg-\[\#023D87\] input.bg-transparent,
-    body.high-contrast .bg-\[\#123B5D\] input.bg-transparent {
+    body.high-contrast .bg-\[\#123B5D\] input.bg-transparent,
+    form.bg-brand-cta input.bg-transparent {
         background-color: transparent !important;
         color: #FFFFFF !important;
     }
@@ -383,6 +391,10 @@
     body.high-contrast .bg-\[\#123B5D\] input.bg-transparent::placeholder {
         color: #FFFFFF !important;
         opacity: 0.92 !important;
+    }
+
+    form.bg-brand-cta input.bg-transparent::placeholder {
+        color: #FFFFFF !important;
     }
 
     body.high-contrast input:not(.bg-transparent)::placeholder,
@@ -736,6 +748,25 @@
     body.high-contrast[data-contrast-theme="dark"] .bg-\[\#E0F9FB\] * {
         color: #CFFAFE !important;
     }
+
+    form.bg-brand-cta :focus-visible {
+        outline-color: #FFFFFF !important;
+    }
+
+    body.high-contrast .bg-brand-cta {
+        background: #1E40AF !important;
+        color: #FFFFFF !important;
+        border: 2px solid #1E3A8A !important;
+    }
+
+    body.high-contrast .bg-brand-cta:is(button, a):is(:hover, :active) {
+        background-color: #1E3A8A !important;
+    }
+
+    html.dark body.high-contrast .bg-brand-cta,
+    body.high-contrast[data-contrast-theme="dark"] .bg-brand-cta {
+        border-color: #93C5FD !important;
+    }
 }
 
 @property --fade-start {
@@ -899,11 +930,15 @@ html.dark [data-portal] :is(.text-slate-400, .text-slate-500, .text-gray-400, .t
    ========================================================================== */
 .bg-brand-cta {
     background-color: #1D4ED8;
-    background-image: linear-gradient(135deg var(--in-oklch), #2563EB 0%, #1E40AF 100%);
+    background-image: var(--brand-cta-gradient);
     color: #FFFFFF;
 }
 
-.bg-brand-cta:hover {
+html.dark .bg-brand-cta {
+    background-image: linear-gradient(135deg var(--in-oklch), #2563EB 0%, #1D4ED8 100%);
+}
+
+.bg-brand-cta:is(button, a):is(:hover, :active) {
     background-color: #1E40AF;
     background-image: linear-gradient(135deg var(--in-oklch), #1D4ED8 0%, #1E3A8A 100%);
 }
@@ -959,6 +994,25 @@ html.dark .bg-brand-sidebar {
     background-image:
         radial-gradient(circle at 85% 8%, rgba(37, 99, 235, 0.16) 0%, transparent 45%),
         linear-gradient(180deg var(--in-oklch), #05080F 0%, #0A0F1A 60%, #172554 100%);
+}
+
+.seeker-nav-surface {
+    mask-image: radial-gradient(
+        circle at 50% calc(50% - var(--seeker-ai-lift)),
+        transparent calc(var(--seeker-ai-size) / 2 + 5px),
+        #000 calc(var(--seeker-ai-size) / 2 + 6px)
+    );
+}
+
+@supports (mask-composite: exclude) {
+    .seeker-nav-surface {
+        mask:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 46' preserveAspectRatio='none'%3E%3Cpath d='M0 0H84C76 0 76 13 74 21C70 37 58 46 42 46S14 37 10 21C8 13 8 0 0 0Z'/%3E%3C/svg%3E")
+                top center / calc(var(--seeker-ai-size) + 28px)
+                calc(50% - var(--seeker-ai-lift) + var(--seeker-ai-size) / 2 + 6px) no-repeat,
+            linear-gradient(#000, #000);
+        mask-composite: exclude;
+    }
 }
 
 /* Admin & Company Header Gradient (Matches Sidebar L-Frame) */

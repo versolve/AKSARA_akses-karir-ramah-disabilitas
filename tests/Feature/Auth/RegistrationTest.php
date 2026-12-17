@@ -22,8 +22,8 @@ class RegistrationTest extends TestCase
         $response = $this->post(route('register.store'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'rumahkac',
+            'password_confirmation' => 'rumahkac',
             'role' => 'pelamar',
         ]);
 
@@ -31,6 +31,19 @@ class RegistrationTest extends TestCase
 
         $user = User::where('email', 'test@example.com')->first();
         $this->assertSame('pelamar', $user->role);
-        $response->assertRedirect('/app/dashboard');
+        $response->assertRedirect(route('verification.notice'));
+    }
+
+    public function test_password_must_have_at_least_eight_characters(): void
+    {
+        $this->post(route('register.store'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'rumahka',
+            'password_confirmation' => 'rumahka',
+            'role' => 'pelamar',
+        ])->assertInvalid(['password' => 'Password harus terdiri dari minimal 8 karakter.']);
+
+        $this->assertGuest();
     }
 }

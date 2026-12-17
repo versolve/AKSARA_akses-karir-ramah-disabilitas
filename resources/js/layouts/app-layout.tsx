@@ -16,16 +16,23 @@ export default function AppLayout({
     const page = usePage();
     const user = (page.props.auth as { user?: { role?: string } } | undefined)?.user;
     const isMessagesPage = page.url.startsWith('/messages');
+    const showSeekerBottomNav = user?.role === 'pelamar';
     const layout = user?.role === 'admin' ? (
         <AdminLayout breadcrumbs={breadcrumbs}>{children}</AdminLayout>
     ) : user?.role === 'perusahaan' ? (
         <CompanyLayout breadcrumbs={breadcrumbs}>{children}</CompanyLayout>
     ) : (
-        <AppHeaderLayout breadcrumbs={breadcrumbs}>{children}</AppHeaderLayout>
+        <AppHeaderLayout
+            breadcrumbs={breadcrumbs}
+            showSeekerBottomNav={showSeekerBottomNav}
+            isMessagesPage={isMessagesPage}
+        >
+            {children}
+        </AppHeaderLayout>
     );
 
     return (
-        <div className="h-dvh overflow-hidden bg-[#F4F5F7] font-sans text-[#111827] dark:bg-[#0A0F1A] dark:text-[#F9FAFB]">
+        <div className={`h-dvh overflow-hidden bg-[#F4F5F7] font-sans text-[#111827] dark:bg-[#0A0F1A] dark:text-[#F9FAFB] ${showSeekerBottomNav ? 'max-md:[--seeker-nav-height:calc(6rem_+_env(safe-area-inset-bottom,0px))]' : ''}`}>
             {layout}
             {user?.role !== 'perusahaan' && user?.role !== 'admin' && !isMessagesPage && <AccessibilityToolbar />}
         </div>

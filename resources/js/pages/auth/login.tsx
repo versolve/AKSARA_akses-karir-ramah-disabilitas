@@ -1,11 +1,13 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
-import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail } from 'lucide-react';
+import { useGooglePopup } from '@/hooks/use-google-popup';
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useState, type FormEvent, type ReactElement } from 'react';
 
 type Props = {
     status?: string;
     canResetPassword?: boolean;
+    googlePopupClientId?: string | null;
 };
 
 function GoogleIcon({ className = 'h-5 w-5' }: { className?: string }) {
@@ -31,23 +33,19 @@ function GoogleIcon({ className = 'h-5 w-5' }: { className?: string }) {
     );
 }
 
-export default function Login({ status, canResetPassword = true }: Props): ReactElement {
+const googleButtonClass = 'w-full rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#102B4B] font-bold py-3 px-4 flex items-center justify-center gap-2.5 text-sm shadow-xs transition min-h-[48px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60';
+
+export default function Login({ status, canResetPassword = true, googlePopupClientId }: Props): ReactElement {
     const [showPassword, setShowPassword] = useState(false);
     const [emailBlurred, setEmailBlurred] = useState(false);
+    const googlePopup = useGooglePopup(googlePopupClientId);
+    const googleLabel = <><GoogleIcon /><span>Masuk dengan Google</span></>;
 
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         email: '',
         password: '',
         remember: true,
     });
-
-    const fillDemoAccount = (email: string) => {
-        setData({
-            email,
-            password: 'password123',
-            remember: true,
-        });
-    };
 
     const handleSubmit = (e: FormEvent): void => {
         e.preventDefault();
@@ -158,7 +156,7 @@ export default function Login({ status, canResetPassword = true }: Props): React
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full rounded-xl bg-[#123B5D] hover:bg-[#0C2742] active:bg-[#0A2239] text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] disabled:opacity-70 cursor-pointer"
+                    className="w-full rounded-xl bg-brand-cta text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] disabled:opacity-70 cursor-pointer"
                 >
                     <span>Masuk</span>
                     <ArrowRight className="h-4 w-4" />
@@ -174,45 +172,21 @@ export default function Login({ status, canResetPassword = true }: Props): React
                     </span>
                 </div>
 
-                {/* Google Sign In Button */}
-                <a
-                    href="/auth/google/redirect?intent=login"
-                    className="w-full rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#102B4B] font-bold py-3 px-4 flex items-center justify-center gap-2.5 text-sm shadow-xs transition min-h-[48px] cursor-pointer"
-                >
-                    <GoogleIcon className="h-5 w-5" />
-                    <span>Masuk dengan Google</span>
-                </a>
-
-                {/* Quick Demo Accounts for Grading / Presentations */}
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F7FAFD] p-3.5 text-xs mt-4">
-                    <div className="flex items-center gap-1.5 font-bold text-[#102B4B] mb-2">
-                        <KeyRound className="h-3.5 w-3.5 text-[#123B5D]" />
-                        <span>Akun Demo Cepat (Klik untuk Isi):</span>
-                    </div>
-                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-                        <button
-                            type="button"
-                            onClick={() => fillDemoAccount('budi.tuli@prosera.id')}
-                            className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#123B5D] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
-                        >
-                            <strong>Budi</strong> (Tuli)
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => fillDemoAccount('hr@inklusiftech.id')}
-                            className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#123B5D] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
-                        >
-                            <strong>HR</strong> Inklusif Tech
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => fillDemoAccount('admin@prosera.id')}
-                            className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1.5 text-left text-[11px] font-medium text-slate-700 hover:border-[#123B5D] hover:text-[#0C2742] min-h-[36px] transition cursor-pointer"
-                        >
-                            <strong>Admin</strong> Sistem
-                        </button>
-                    </div>
-                </div>
+                {googlePopupClientId ? (
+                    <button
+                        type="button"
+                        disabled={googlePopup.disabled}
+                        onClick={() => googlePopup.start({ intent: 'login' })}
+                        className={googleButtonClass}
+                    >
+                        {googleLabel}
+                    </button>
+                ) : (
+                    <a href="/auth/google/redirect?intent=login" className={googleButtonClass}>
+                        {googleLabel}
+                    </a>
+                )}
+                <InputError message={googlePopup.error} role="alert" />
 
                 {/* Footer Link */}
                 <p className="text-center text-xs text-[#64748B] pt-2">

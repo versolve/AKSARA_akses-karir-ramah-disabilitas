@@ -7,10 +7,9 @@ type Props = {
     userEmail?: string;
     status?: string;
     expiresAt?: string;
-    devCode?: string | null;
 };
 
-export default function VerifyEmail({ userEmail, status, devCode }: Props): ReactElement {
+export default function VerifyEmail({ userEmail, status }: Props): ReactElement {
     const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
     const [countdown, setCountdown] = useState<number>(60);
     const [canResend, setCanResend] = useState<boolean>(false);
@@ -96,16 +95,6 @@ export default function VerifyEmail({ userEmail, status, devCode }: Props): Reac
         inputRefs.current[focusIdx]?.focus();
     };
 
-    // Quick auto-fill helper for local dev
-    const fillDevCode = () => {
-        if (!devCode || devCode.length !== 6) return;
-        const arr = devCode.split('');
-        setDigits(arr);
-        if (inputRefs.current[5]) {
-            inputRefs.current[5].focus();
-        }
-    };
-
     // Submit form
     const handleSubmit = (e: FormEvent): void => {
         e.preventDefault();
@@ -179,28 +168,6 @@ export default function VerifyEmail({ userEmail, status, devCode }: Props): Reac
                 </div>
             )}
 
-            {/* Local Dev Helper Card */}
-            {devCode && (
-                <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-900 shadow-xs">
-                    <div className="flex items-center justify-between">
-                        <span className="font-bold text-blue-800 flex items-center gap-1.5">
-                            🛠️ Mode Dev (Lokal)
-                        </span>
-                        <button
-                            type="button"
-                            onClick={fillDevCode}
-                            className="font-bold text-blue-700 hover:text-blue-900 underline cursor-pointer"
-                        >
-                            Klik untuk Isi Otomatis
-                        </button>
-                    </div>
-                    <p className="mt-1 text-slate-600">
-                        Kode verifikasi Anda saat ini:{' '}
-                        <strong className="tracking-widest font-mono text-sm text-blue-800">{devCode}</strong>
-                    </p>
-                </div>
-            )}
-
             {/* OTP Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
@@ -249,7 +216,7 @@ export default function VerifyEmail({ userEmail, status, devCode }: Props): Reac
                 <button
                     type="submit"
                     disabled={processing || data.code.length !== 6}
-                    className="w-full rounded-xl bg-[#123B5D] hover:bg-[#0C2742] active:bg-[#0A2239] text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full rounded-xl bg-brand-cta text-white font-bold py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm transition min-h-[48px] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                 >
                     {processing ? (
                         <span>Memverifikasi...</span>

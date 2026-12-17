@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CompanyProfile;
 use App\Models\Vacancy;
+use App\Services\PrivateDocuments;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -78,8 +79,8 @@ class JobListingController extends Controller
         }
 
         // 3. Filter by Recommended Profile
-        $isRecommended = $request->boolean('recommended');
-        if ($isRecommended && $user) {
+        $isRecommended = $isJobSeeker && $request->boolean('recommended');
+        if ($isRecommended) {
             $query->where(function ($q) use ($profileTitle, $profileSkills, $profileAccommodations) {
                 $matchedAny = false;
 
@@ -114,7 +115,7 @@ class JobListingController extends Controller
                 }
 
                 if (!$matchedAny) {
-                    $q->whereRaw('1 = 1');
+                    $q->whereRaw('1 = 0');
                 }
             });
         }
@@ -152,7 +153,8 @@ class JobListingController extends Controller
                 ->count();
         }
 
-        if ($search = trim($request->input('search', ''))) {
+        $search = trim($request->string('search')->toString());
+        if ($search !== '') {
             $terms = array_filter(explode(' ', $search));
 
             $query->where(function ($q) use ($search, $terms) {
@@ -227,8 +229,16 @@ class JobListingController extends Controller
                 }
             });
 
-        $vacancies = $query->orderByRaw("CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(skills_required, '$.is_featured')) = 'true' THEN 0 ELSE 1 END")
-            ->latest()
+        $sort = $request->input('sort') === 'newest' ? 'newest' : 'relevant';
+        if ($sort === 'relevant' && $search !== '') {
+            $query->orderByRaw('CASE WHEN title LIKE ? THEN 0 ELSE 1 END', ["%{$search}%"]);
+        }
+
+        if ($sort === 'relevant') {
+            $query->orderByRaw("CASE WHEN CAST(JSON_EXTRACT(skills_required, '$.is_featured') AS CHAR) IN ('true', '1') THEN 0 ELSE 1 END");
+        }
+
+        $vacancies = $query->latest()->orderByDesc('id')
             ->paginate(12)
             ->withQueryString();
 
@@ -292,8 +302,19 @@ class JobListingController extends Controller
             'vacancies' => $vacancies,
             'filters' => array_merge(
                 $request->only(['search', 'work_model', 'job_type', 'accessibility', 'location', 'industry', 'only_favorites']),
-                ['recommended' => $isRecommended]
+                [
+                    'recommended' => $isRecommended,
+                    'only_favorites' => (bool) $user && $request->boolean('only_favorites'),
+                    'sort' => $sort,
+                ]
             ),
+            'filterOptions' => fn () => [
+                'locations' => Vacancy::active()->whereNotNull('location')->where('location', '!=', '')
+                    ->distinct()->orderBy('location')->pluck('location'),
+                'industries' => CompanyProfile::whereHas('vacancies', fn ($query) => $query->active())
+                    ->whereNotNull('industry')->where('industry', '!=', '')
+                    ->distinct()->orderBy('industry')->pluck('industry'),
+            ],
             'savedVacancyIds' => $savedVacancyIds,
             'applicantPreferences' => [
                 'is_logged_in' => (bool) $user,
@@ -355,7 +376,7 @@ class JobListingController extends Controller
             $pendingApplicationsCount = $vacancy->applications()->where('status', 'submitted')->count();
         }
 
-        $alreadyApplied = false;
+        $applicationId = null;
         $isSaved = false;
         $profileCv = null;
 
@@ -363,16 +384,16 @@ class JobListingController extends Controller
             $isSaved = $user->savedVacancies()->where('vacancy_id', $vacancy->id)->exists();
             $seeker = $user->jobSeekerProfile;
             if ($seeker) {
-                $alreadyApplied = $vacancy->applications()
+                $applicationId = $vacancy->applications()
                     ->where('job_seeker_profile_id', $seeker->id)
-                    ->exists();
+                    ->value('id');
 
-                if ($seeker->cv_path && Storage::disk('public')->exists($seeker->cv_path)) {
+                if ($seeker->cv_path && PrivateDocuments::locate($seeker->cv_path)) {
                     $ext = strtolower(pathinfo($seeker->cv_path, PATHINFO_EXTENSION) ?: 'pdf');
                     $profileCv = [
                         'exists' => true,
                         'name' => 'Curriculum Vitae (CV) - ' . ($user->name ?: 'Pelamar') . '.' . $ext,
-                        'url' => asset('storage/' . ltrim($seeker->cv_path, '/')),
+                        'url' => PrivateDocuments::url($seeker->cv_path),
                     ];
                 }
             }
@@ -387,7 +408,8 @@ class JobListingController extends Controller
 
         return Inertia::render('jobs/show', [
             'vacancy' => $vacancy,
-            'alreadyApplied' => $alreadyApplied,
+            'alreadyApplied' => $applicationId !== null,
+            'applicationId' => $applicationId,
             'isSaved' => $isSaved,
             'isOwner' => $isOwner,
             'applicationsCount' => $applicationsCount,

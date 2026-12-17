@@ -20,7 +20,7 @@ class ActivityLogSeeder extends Seeder
         $admin = User::where('role', 'admin')->first() ?: User::first();
         $adminId = $admin?->id;
         $adminName = $admin?->name ?? 'Admin Super';
-        $adminEmail = $admin?->email ?? 'admin@prosera.id';
+        $adminEmail = $admin?->email ?? 'admin@prosera.my.id';
 
         $now = Carbon::now();
 

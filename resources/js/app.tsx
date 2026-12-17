@@ -1,6 +1,7 @@
 import { createInertiaApp, router } from '@inertiajs/react';
 import { MotionConfig } from 'motion/react';
 import { GlobalNavigationProgress } from '@/components/GlobalNavigationProgress';
+import { SwipeToRefresh } from '@/components/SwipeToRefresh';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -70,6 +71,7 @@ void createInertiaApp({
             <MotionConfig reducedMotion="user">
                 <TooltipProvider delayDuration={0}>
                     <GlobalNavigationProgress />
+                    <SwipeToRefresh />
                     {app}
                     <Toaster />
                 </TooltipProvider>

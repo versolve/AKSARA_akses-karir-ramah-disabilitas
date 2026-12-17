@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 class EmailTemplateSetting extends Model
 {
@@ -36,25 +36,21 @@ class EmailTemplateSetting extends Model
         'footer_social_links' => 'array',
     ];
 
-    /**
-     * Cache key for settings.
-     */
-    public const CACHE_KEY = 'prosera_email_template_settings';
+    public static function current(): static
+    {
+        return static::query()->oldest('id')->firstOrCreate([], static::defaultValues());
+    }
 
     /**
-     * Get the active settings instance (cached for performance).
+     * Read the active branding for email templates.
      */
     public static function getSettings(): static
     {
         try {
-            return Cache::remember(self::CACHE_KEY, 3600, function () {
-                $setting = static::first();
-                if (! $setting) {
-                    $setting = static::create(static::defaultValues());
-                }
-                return $setting;
-            });
-        } catch (\Throwable $e) {
+            return static::current();
+        } catch (Throwable $exception) {
+            report($exception);
+
             return (new static)->fill(static::defaultValues());
         }
     }
@@ -96,29 +92,9 @@ class EmailTemplateSetting extends Model
      */
     public static function resetToDefaults(): static
     {
-        $setting = static::first();
-        if ($setting) {
-            $setting->update(static::defaultValues());
-        } else {
-            $setting = static::create(static::defaultValues());
-        }
-
-        Cache::forget(self::CACHE_KEY);
+        $setting = static::current();
+        $setting->update(static::defaultValues());
 
         return $setting;
-    }
-
-    /**
-     * Clear cache on save.
-     */
-    protected static function booted(): void
-    {
-        static::saved(function () {
-            Cache::forget(self::CACHE_KEY);
-        });
-
-        static::deleted(function () {
-            Cache::forget(self::CACHE_KEY);
-        });
     }
 }

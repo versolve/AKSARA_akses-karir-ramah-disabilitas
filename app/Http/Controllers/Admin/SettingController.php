@@ -147,6 +147,9 @@ class SettingController extends Controller
     public function index(Request $request): Response
     {
         $settings = $this->getSettings();
+        foreach (['logo_url', 'logo_light_url', 'logo_dark_url', 'favicon_url'] as $key) {
+            $settings[$key] = \App\Services\PublicMedia::renderedUrl($settings[$key] ?? null);
+        }
         $tab = $request->query('tab', 'system');
 
         return Inertia::render('admin/settings/index', [
@@ -213,7 +216,7 @@ class SettingController extends Controller
             $this->deleteOldBrandingFile($current['logo_light_url'] ?? null);
             $file = $request->file('logo_light') ?? $request->file('logo');
             $logoPath = $file->store('branding', 'public');
-            $logoUrl = Storage::url($logoPath);
+            $logoUrl = '/storage/'.$logoPath;
             $payload['logo_light_url'] = $logoUrl;
             $payload['logo_url'] = $logoUrl;
         }
@@ -225,7 +228,7 @@ class SettingController extends Controller
         } elseif ($request->hasFile('logo_dark')) {
             $this->deleteOldBrandingFile($current['logo_dark_url'] ?? null);
             $logoDarkPath = $request->file('logo_dark')->store('branding', 'public');
-            $payload['logo_dark_url'] = Storage::url($logoDarkPath);
+            $payload['logo_dark_url'] = '/storage/'.$logoDarkPath;
         }
 
         // Reset atau upload Favicon tab browser
@@ -235,7 +238,7 @@ class SettingController extends Controller
         } elseif ($request->hasFile('favicon')) {
             $this->deleteOldBrandingFile($current['favicon_url'] ?? null);
             $faviconPath = $request->file('favicon')->store('branding', 'public');
-            $payload['favicon_url'] = Storage::url($faviconPath);
+            $payload['favicon_url'] = '/storage/'.$faviconPath;
         }
 
         $this->saveSettings($payload);

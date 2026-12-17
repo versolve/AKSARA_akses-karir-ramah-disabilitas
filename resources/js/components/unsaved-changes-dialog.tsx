@@ -98,7 +98,7 @@ export function UnsavedChangesDialog({
                             type="button"
                             onClick={onSaveAndLeave}
                             disabled={isSaving}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#123B5D] dark:bg-[#1D64EC] px-5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#0C2742] dark:hover:bg-[#1769E0] disabled:opacity-60"
+                            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand-cta px-5 py-2 text-xs font-bold text-white shadow-xs transition disabled:opacity-60"
                         >
                             {isSaving ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />

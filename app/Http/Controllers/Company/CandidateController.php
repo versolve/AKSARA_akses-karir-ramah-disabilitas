@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Company;
 
 use App\Http\Controllers\Controller;
+use App\Services\PrivateDocuments;
 use App\Models\Application;
 use App\Models\CompanyProfile;
 use App\Models\JobSeekerProfile;
@@ -332,10 +333,8 @@ class CandidateController extends Controller
             $color = $bgColors[abs(crc32($name)) % count($bgColors)];
 
             $cvPath = $profile->cv_path ?: ($latestApp?->cv_path ?? null);
-            if ($cvPath && !\Illuminate\Support\Facades\Storage::disk('public')->exists($cvPath) && $latestApp?->cv_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($latestApp->cv_path)) {
-                $cvPath = $latestApp->cv_path;
-            }
-            $cvUrl = $cvPath ? asset('storage/' . $cvPath) : null;
+
+            $cvUrl = PrivateDocuments::url($cvPath, $latestApp?->cv_path);
 
             $displayCandidates[] = [
                 'id' => $latestApp?->id ?? $profile->id,
@@ -455,12 +454,10 @@ class CandidateController extends Controller
 
         // Real CV URL & filename
         $cvPath = $application->cv_path ?: ($profile?->cv_path ?? null);
-        if ($cvPath && !\Illuminate\Support\Facades\Storage::disk('public')->exists($cvPath) && $profile?->cv_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($profile->cv_path)) {
-            $cvPath = $profile->cv_path;
-        }
+
         $cvExt = $cvPath ? pathinfo($cvPath, PATHINFO_EXTENSION) : 'pdf';
         $cvFilename = $cvPath ? 'Curriculum_Vitae_' . \Illuminate\Support\Str::slug($name, '_') . '.' . ($cvExt ?: 'pdf') : 'Dokumen_CV.pdf';
-        $cvUrl = $cvPath ? asset('storage/' . $cvPath) : null;
+        $cvUrl = PrivateDocuments::url($cvPath, $profile?->cv_path);
 
         // Parse Real Educations
         $realEducations = [];

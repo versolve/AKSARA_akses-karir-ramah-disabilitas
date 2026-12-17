@@ -1,6 +1,15 @@
 import { MotionCard } from '@/components/motion/MotionPrimitives';
 import { TimeAgo } from '@/components/time-ago';
 import { JobListSkeleton } from '@/components/ui/page-skeletons';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetFooter,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
 import { useNavigationLoading } from '@/hooks/use-navigation-loading';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -12,7 +21,6 @@ import {
     Building2,
     Calendar,
     CheckCircle2,
-    ChevronDown,
     Clock,
     Compass,
     DollarSign,
@@ -176,17 +184,44 @@ interface Props {
         job_type?: string;
         accessibility?: string;
         location?: string;
+        industry?: string;
         experience_level?: string;
         only_favorites?: boolean;
         recommended?: boolean;
+        sort?: 'newest' | 'relevant';
     };
+    filterOptions?: { locations: string[]; industries: string[] };
     savedVacancyIds?: number[];
     applicantPreferences?: ApplicantPreferences;
 }
 
+const jobTypeOptions = [
+    { id: 'full-time', label: 'Full Time' },
+    { id: 'part-time', label: 'Part Time' },
+    { id: 'freelance', label: 'Freelance' },
+    { id: 'contract', label: 'Kontrak' },
+    { id: 'internship', label: 'Magang' },
+];
+const workModelOptions = [
+    { id: 'onsite', label: 'Onsite (Kantor)' },
+    { id: 'remote', label: 'Remote (WFH)' },
+    { id: 'hybrid', label: 'Hybrid' },
+];
+const accessibilityOptions = [
+    { id: 'ramp_access', label: 'Akses Ram / Kursi Roda' },
+    { id: 'screen_reader_software', label: 'Screen Reader Friendly' },
+    { id: 'remote_option', label: 'Dapat Bekerja Remote' },
+    { id: 'written_communication', label: 'Komunikasi Tertulis' },
+];
+const mobileFilterToggles = [
+    { key: 'recommended', label: 'Rekomendasi profil' },
+    { key: 'only_favorites', label: 'Lowongan favorit' },
+] as const;
+
 export default function JobsIndex({
     vacancies,
     filters,
+    filterOptions,
     savedVacancyIds = [],
     applicantPreferences,
 }: Props): ReactElement {
@@ -198,18 +233,24 @@ export default function JobsIndex({
     const [nextPageUrl, setNextPageUrl] = useState<string | null>(vacancies.next_page_url ?? null);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
+    const loadMoreRequest = useRef<AbortController | null>(null);
 
     const [search, setSearch] = useState(filters.search ?? '');
-    const [workModel, setWorkModel] = useState(filters.work_model ?? '');
-    const [jobType, setJobType] = useState(filters.job_type ?? '');
-    const [accessibility, setAccessibility] = useState(
-        filters.accessibility ?? '',
-    );
-    const [location, setLocation] = useState(filters.location ?? '');
-    const [onlyFavorites, setOnlyFavorites] = useState(Boolean(filters.only_favorites));
-    const [isRecommended, setIsRecommended] = useState(Boolean(filters.recommended));
+    const { work_model: workModel = '', job_type: jobType = '', accessibility = '', location = '', industry = '' } = filters;
+    const onlyFavorites = Boolean(auth?.user && ['1', 'true', 'on', 'yes'].includes(String(filters.only_favorites).toLowerCase()));
+    const isRecommended = Boolean(auth?.user && filters.recommended);
+    const locationOptions = [...new Set([...(filterOptions?.locations ?? []), location].filter(Boolean))];
+    const industryOptions = [...new Set([...(filterOptions?.industries ?? []), industry].filter(Boolean))];
+    const mobileFilterFields = [
+        { key: 'location', label: 'Lokasi', options: locationOptions.map((city) => ({ id: city, label: city })) },
+        { key: 'job_type', label: 'Jenis Pekerjaan', options: jobTypeOptions },
+        { key: 'work_model', label: 'Model Kerja', options: workModelOptions },
+        { key: 'accessibility', label: 'Akomodasi', options: accessibilityOptions },
+        { key: 'industry', label: 'Industri', options: industryOptions.map((name) => ({ id: name, label: name })) },
+    ] as const;
     const [speakingJobId, setSpeakingJobId] = useState<number | null>(null);
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+    const [mobileDraft, setMobileDraft] = useState<Props['filters']>({});
 
     useEffect(() => {
         if (savedVacancyIds) {
@@ -219,13 +260,7 @@ export default function JobsIndex({
 
     useEffect(() => {
         setSearch(filters.search ?? '');
-        setWorkModel(filters.work_model ?? '');
-        setJobType(filters.job_type ?? '');
-        setAccessibility(filters.accessibility ?? '');
-        setLocation(filters.location ?? '');
-        setOnlyFavorites(Boolean(filters.only_favorites));
-        setIsRecommended(Boolean(filters.recommended));
-    }, [filters]);
+    }, [filters.search]);
 
     const handleToggleFavorite = (e: React.MouseEvent, vacancyId: number): void => {
         e.stopPropagation();
@@ -255,11 +290,48 @@ export default function JobsIndex({
 
     const isFilteringJobs = useNavigationLoading({ pathPrefix: '/jobs' });
 
+    const appliedFilters = {
+        ...filters,
+        recommended: isRecommended,
+        only_favorites: onlyFavorites,
+    };
+    const mobileFilterChips = [
+        ...mobileFilterFields.flatMap(({ key, options }) => {
+            const value = appliedFilters[key];
+            return value ? [{ key, label: options.find((option) => option.id === value)?.label ?? value }] : [];
+        }),
+        ...mobileFilterToggles.filter(({ key }) => appliedFilters[key]),
+    ];
+
+    const visitJobs = (values: Props['filters']): void => {
+        router.get(
+            '/jobs',
+            Object.fromEntries(Object.entries(values).filter(([, value]) => value)),
+            { preserveState: true },
+        );
+    };
+    const updateFilters = (changes: Props['filters'] = {}): void => {
+        visitJobs({ ...appliedFilters, search: search.trim(), ...changes });
+    };
+
+    useEffect(() => {
+        if (!isMobileFilterOpen) return;
+
+        const desktop = window.matchMedia('(min-width: 64rem)');
+        const closeOnDesktop = () => {
+            if (desktop.matches) setIsMobileFilterOpen(false);
+        };
+        desktop.addEventListener('change', closeOnDesktop);
+        closeOnDesktop();
+        return () => desktop.removeEventListener('change', closeOnDesktop);
+    }, [isMobileFilterOpen]);
+
     const activeFiltersCount = [
         Boolean(location),
         Boolean(jobType),
         Boolean(workModel),
         Boolean(accessibility),
+        Boolean(industry),
         Boolean(onlyFavorites),
         Boolean(isRecommended),
     ].filter(Boolean).length;
@@ -301,32 +373,14 @@ export default function JobsIndex({
         };
     }, []);
 
-    const applyFilters = (e?: FormEvent): void => {
-        if (e) e.preventDefault();
-        router.get(
-            '/jobs',
-            {
-                search: search || undefined,
-                work_model: workModel || undefined,
-                job_type: jobType || undefined,
-                accessibility: accessibility || undefined,
-                location: location || undefined,
-                only_favorites: onlyFavorites ? true : undefined,
-                recommended: isRecommended ? true : undefined,
-            },
-            { preserveState: true },
-        );
+    const applyFilters = (event: FormEvent): void => {
+        event.preventDefault();
+        updateFilters();
     };
 
     const resetFilters = (): void => {
         setSearch('');
-        setWorkModel('');
-        setJobType('');
-        setAccessibility('');
-        setLocation('');
-        setOnlyFavorites(false);
-        setIsRecommended(false);
-        router.get('/jobs');
+        visitJobs({});
     };
 
     const toggleRecommended = (): void => {
@@ -334,84 +388,18 @@ export default function JobsIndex({
             router.visit('/login');
             return;
         }
-        const nextVal = !isRecommended;
-        setIsRecommended(nextVal);
-        router.get(
-            '/jobs',
-            {
-                search: search || undefined,
-                work_model: workModel || undefined,
-                job_type: jobType || undefined,
-                accessibility: accessibility || undefined,
-                location: location || undefined,
-                only_favorites: onlyFavorites ? true : undefined,
-                recommended: nextVal ? true : undefined,
-            },
-            { preserveState: true }
-        );
+
+        updateFilters({ recommended: !isRecommended });
     };
 
     const handleKeywordClick = (keyword: string): void => {
-        if (search.toLowerCase() === keyword.toLowerCase()) {
-            setSearch('');
-            router.get(
-                '/jobs',
-                {
-                    search: undefined,
-                    work_model: workModel || undefined,
-                    job_type: jobType || undefined,
-                    accessibility: accessibility || undefined,
-                    location: location || undefined,
-                    only_favorites: onlyFavorites ? true : undefined,
-                    recommended: isRecommended ? true : undefined,
-                },
-                { preserveState: true }
-            );
-        } else {
-            setSearch(keyword);
-            router.get(
-                '/jobs',
-                {
-                    search: keyword,
-                    work_model: workModel || undefined,
-                    job_type: jobType || undefined,
-                    accessibility: accessibility || undefined,
-                    location: location || undefined,
-                    only_favorites: onlyFavorites ? true : undefined,
-                    recommended: isRecommended ? true : undefined,
-                },
-                { preserveState: true }
-            );
-        }
+        const nextSearch = search.toLowerCase() === keyword.toLowerCase() ? '' : keyword;
+        setSearch(nextSearch);
+        updateFilters({ search: nextSearch });
     };
 
     const handleWorkModelClick = (model: string): void => {
-        const nextModel = workModel === model ? '' : model;
-        setWorkModel(nextModel);
-        router.get(
-            '/jobs',
-            {
-                search: search || undefined,
-                work_model: nextModel || undefined,
-                job_type: jobType || undefined,
-                accessibility: accessibility || undefined,
-                location: location || undefined,
-                only_favorites: onlyFavorites ? true : undefined,
-                recommended: isRecommended ? true : undefined,
-            },
-            { preserveState: true }
-        );
-    };
-
-    const resetAllQuickFilters = (): void => {
-        setSearch('');
-        setIsRecommended(false);
-        setWorkModel('');
-        setJobType('');
-        setAccessibility('');
-        setLocation('');
-        setOnlyFavorites(false);
-        router.get('/jobs');
+        updateFilters({ work_model: workModel === model ? '' : model });
     };
 
     const handleSpeak = (
@@ -444,31 +432,37 @@ export default function JobsIndex({
         setJobItems(vacancies.data);
         setNextPageUrl(vacancies.next_page_url ?? null);
         setIsLoadingMore(false);
+        return () => {
+            loadMoreRequest.current?.abort();
+            loadMoreRequest.current = null;
+        };
     }, [vacancies]);
 
     const loadMoreJobs = useCallback(async () => {
-        if (!nextPageUrl || isLoadingMore || typeof window === 'undefined') return;
+        if (!nextPageUrl || loadMoreRequest.current || isFilteringJobs) return;
+
+        const request = new AbortController();
+        loadMoreRequest.current = request;
         setIsLoadingMore(true);
 
         try {
             const url = new URL(nextPageUrl, window.location.origin);
             url.searchParams.set('load_more', '1');
-            const response = await fetch(url.toString(), {
+            const response = await fetch(url.pathname + url.search, {
+                signal: request.signal,
                 headers: {
                     Accept: 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
                 },
             });
 
-            if (!response.ok) {
-                setIsLoadingMore(false);
-                return;
-            }
+            if (!response.ok) return;
 
             const payload = (await response.json()) as {
                 data?: VacancyItem[];
                 next_page_url?: string | null;
             };
+            if (request.signal.aborted) return;
 
             const incoming = Array.isArray(payload.data) ? payload.data : [];
             setJobItems((prev) => {
@@ -480,9 +474,12 @@ export default function JobsIndex({
         } catch {
             // Keep current items on transient network failure
         } finally {
-            setIsLoadingMore(false);
+            if (loadMoreRequest.current === request) {
+                loadMoreRequest.current = null;
+                setIsLoadingMore(false);
+            }
         }
-    }, [nextPageUrl, isLoadingMore]);
+    }, [nextPageUrl, isFilteringJobs]);
 
     useEffect(() => {
         if (!nextPageUrl || typeof IntersectionObserver === 'undefined') return;
@@ -528,90 +525,27 @@ export default function JobsIndex({
 
             <div className="space-y-6 py-6 sm:py-8">
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-                    {/* ===================== 1. LEFT COLUMN: FILTER PENCARIAN (3 COLS) ===================== */}
-                    <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[#071336] shadow-xs lg:sticky lg:top-6 lg:col-span-3">
-                        <div className="p-4 sm:p-5 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto scroll-fade-y">
-                        {/* Header: Clickable on mobile to toggle minimize with animated 'V' */}
-                        <div className="flex items-center justify-between border-b border-[#F1F5F9] dark:border-white/10 pb-3.5">
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setIsMobileFilterOpen((prev) => !prev)
-                                }
-                                className="flex flex-1 cursor-pointer items-center justify-between text-left lg:cursor-default"
-                                aria-expanded={isMobileFilterOpen}
-                                aria-controls="filter-body-container"
-                            >
+                    <aside className="hidden overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xs lg:sticky lg:top-6 lg:col-span-3 lg:block dark:border-white/10 dark:bg-[#071336]">
+                        <div className="scroll-fade-y p-5 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+                            <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3.5 dark:border-white/10">
                                 <div className="flex items-center gap-2">
-                                    <Filter className="h-4 w-4 text-[#102B4B] dark:text-white" />
-                                    <h2 className="text-sm font-bold text-[#102B4B] dark:text-white">
-                                        Filter Pencarian
-                                    </h2>
+                                    <Filter className="h-4 w-4 text-[#102B4B] dark:text-white" aria-hidden="true" />
+                                    <h2 className="text-sm font-bold text-[#102B4B] dark:text-white">Filter Pencarian</h2>
                                     {activeFiltersCount > 0 && (
-                                        <span className="rounded-full bg-[#EBF5FA] dark:bg-sky-950/40 text-[#123B5D] dark:text-sky-300 px-2 py-0.5 text-[10px] font-bold">
+                                        <span className="rounded-full bg-[#EBF5FA] px-2 py-0.5 text-[10px] font-bold text-[#123B5D] dark:bg-sky-950/40 dark:text-sky-300">
                                             {activeFiltersCount}
                                         </span>
                                     )}
                                 </div>
-
-                                {/* Tombol V dengan animasi naik-turun (rotasi smooth) khusus tampilan HP */}
-                                <div className="flex items-center gap-2 lg:hidden">
-                                    {activeFiltersCount > 0 && (
-                                        <span
-                                            role="button"
-                                            tabIndex={0}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                resetFilters();
-                                            }}
-                                            className="cursor-pointer text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline"
-                                        >
-                                            Reset
-                                        </span>
-                                    )}
-                                    <div
-                                        className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 transition-transform duration-300 ease-in-out hover:bg-slate-200 ${
-                                            isMobileFilterOpen
-                                                ? 'rotate-180 bg-[#EBF5FA] text-[#123B5D]'
-                                                : 'rotate-0'
-                                        }`}
-                                        title={
-                                            isMobileFilterOpen
-                                                ? 'Minimize Filter'
-                                                : 'Buka Filter'
-                                        }
-                                        aria-label={
-                                            isMobileFilterOpen
-                                                ? 'Minimize Filter'
-                                                : 'Buka Filter'
-                                        }
-                                    >
-                                        <ChevronDown className="h-4 w-4 transition-transform duration-300" />
-                                    </div>
-                                </div>
-                            </button>
-
-                            {/* Reset button untuk tampilan desktop (lg+) */}
-                            <button
-                                type="button"
-                                onClick={resetFilters}
-                                className="hidden cursor-pointer items-center gap-1 text-xs font-semibold text-[#1674D1] dark:text-sky-400 hover:underline lg:flex"
-                            >
-                                Reset
-                            </button>
-                        </div>
-
-                        {/* Body Filter: Bisa di-minimize secara smooth naik-turun di HP, selalu tampil di Desktop */}
-                        <div
-                            id="filter-body-container"
-                            className={`grid transition-all duration-300 ease-in-out lg:!grid lg:!grid-rows-[1fr] lg:!opacity-100 ${
-                                isMobileFilterOpen
-                                    ? 'grid-rows-[1fr] opacity-100 pt-3.5'
-                                    : 'grid-rows-[0fr] opacity-0 overflow-hidden lg:overflow-visible lg:pt-3.5'
-                            }`}
-                        >
-                            <div className="min-h-0 space-y-5 overflow-hidden lg:overflow-visible">
-
+                                <button
+                                    type="button"
+                                    onClick={resetFilters}
+                                    className="cursor-pointer text-xs font-semibold text-[#1674D1] hover:underline dark:text-sky-400"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+                            <div className="space-y-5 pt-3.5">
                         {/* 1. Rekomendasi Profil Pelamar */}
                         <div className="rounded-2xl border border-amber-200/80 dark:border-amber-700/40 bg-gradient-to-br from-amber-50/80 via-sky-50/50 to-blue-50/70 dark:from-amber-950/40 dark:via-sky-950/30 dark:to-blue-950/40 p-3.5 shadow-xs space-y-2">
                             <div className="flex items-center justify-between">
@@ -635,7 +569,7 @@ export default function JobsIndex({
                                 onClick={toggleRecommended}
                                 className={`w-full flex items-center justify-center gap-2 rounded-xl py-2 px-3 text-xs font-bold transition shadow-2xs cursor-pointer ${
                                     isRecommended
-                                        ? 'bg-[#123B5D] text-white ring-2 ring-[#123B5D]/40 shadow-sm'
+                                        ? 'bg-brand-cta text-white ring-2 ring-blue-600/40 dark:ring-blue-400/50 shadow-sm'
                                         : 'bg-white dark:bg-[#071336] border border-amber-300 dark:border-amber-700/40 text-[#102B4B] dark:text-white hover:bg-amber-50 dark:hover:bg-amber-950/30 hover:border-[#123B5D]'
                                 }`}
                                 title={auth?.user ? 'Filter lowongan sesuai profil dan keahlian Anda' : 'Masuk untuk melihat rekomendasi profil Anda'}
@@ -672,7 +606,7 @@ export default function JobsIndex({
                                             onClick={() => handleKeywordClick(keywordItem.label)}
                                             className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
                                                 isSelected
-                                                    ? 'bg-[#123B5D] text-white font-bold shadow-2xs'
+                                                    ? 'bg-brand-cta text-white font-bold shadow-2xs'
                                                     : 'bg-[#F8FAFC] dark:bg-white/5 border border-[#E2E8F0] dark:border-white/10 text-[#334155] dark:text-slate-300 hover:border-[#123B5D] hover:bg-[#F0F9FB] dark:hover:bg-white/10'
                                             }`}
                                             title={keywordItem.is_profile ? 'Keahlian dari profil Anda' : 'Kata kunci populer'}
@@ -702,23 +636,13 @@ export default function JobsIndex({
                             <select
                                 id="filter-location"
                                 value={location}
-                                onChange={(e) => {
-                                    setLocation(e.target.value);
-                                    setSearch(e.target.value);
-                                    router.get(
-                                        '/jobs',
-                                        { search: e.target.value || undefined },
-                                        { preserveState: true },
-                                    );
-                                }}
+                                onChange={(event) => updateFilters({ location: event.target.value })}
                                 className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#123B5D] focus:bg-white dark:focus:bg-[#071336]"
                             >
                                 <option value="" className="dark:bg-[#071336]">Semua Lokasi</option>
-                                <option value="Jakarta" className="dark:bg-[#071336]">Jakarta</option>
-                                <option value="Bandung" className="dark:bg-[#071336]">Bandung</option>
-                                <option value="Surabaya" className="dark:bg-[#071336]">Surabaya</option>
-                                <option value="Yogyakarta" className="dark:bg-[#071336]">Yogyakarta</option>
-                                <option value="Semarang" className="dark:bg-[#071336]">Semarang</option>
+                                {locationOptions.map((city) => (
+                                    <option key={city} value={city} className="dark:bg-[#071336]">{city}</option>
+                                ))}
                             </select>
                         </div>
 
@@ -729,12 +653,7 @@ export default function JobsIndex({
                                 Jenis Pekerjaan
                             </span>
                             <div className="space-y-2 text-xs text-[#475569] dark:text-slate-300">
-                                {[
-                                    { id: 'full-time', label: 'Full Time' },
-                                    { id: 'part-time', label: 'Part Time' },
-                                    { id: 'freelance', label: 'Freelance' },
-                                    { id: 'internship', label: 'Magang' },
-                                ].map((item) => (
+                                {jobTypeOptions.map((item) => (
                                     <label
                                         key={item.id}
                                         className="flex cursor-pointer items-center gap-2.5"
@@ -742,22 +661,7 @@ export default function JobsIndex({
                                         <input
                                             type="checkbox"
                                             checked={jobType === item.id}
-                                            onChange={() => {
-                                                const newType =
-                                                    jobType === item.id
-                                                        ? ''
-                                                        : item.id;
-                                                setJobType(newType);
-                                                router.get(
-                                                    '/jobs',
-                                                    {
-                                                        job_type:
-                                                            newType ||
-                                                            undefined,
-                                                    },
-                                                    { preserveState: true },
-                                                );
-                                            }}
+                                            onChange={() => updateFilters({ job_type: jobType === item.id ? '' : item.id })}
                                             className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#123B5D]"
                                         />
                                         <span>{item.label}</span>
@@ -777,19 +681,14 @@ export default function JobsIndex({
                             </label>
                             <select
                                 id="filter-industry"
+                                value={industry}
+                                onChange={(event) => updateFilters({ industry: event.target.value })}
                                 className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#123B5D] focus:bg-white dark:focus:bg-[#071336]"
                             >
                                 <option value="" className="dark:bg-[#071336]">Semua Industri</option>
-                                <option value="it" className="dark:bg-[#071336]">Teknologi Informasi</option>
-                                <option value="service" className="dark:bg-[#071336]">
-                                    Layanan Pelanggan
-                                </option>
-                                <option value="admin" className="dark:bg-[#071336]">
-                                    Administrasi & Keuangan
-                                </option>
-                                <option value="creative" className="dark:bg-[#071336]">
-                                    Desain & Kreatif
-                                </option>
+                                {industryOptions.map((name) => (
+                                    <option key={name} value={name}>{name}</option>
+                                ))}
                             </select>
                         </div>
 
@@ -800,24 +699,7 @@ export default function JobsIndex({
                                 Aksesibilitas
                             </span>
                             <div className="space-y-2 text-xs text-[#475569] dark:text-slate-300">
-                                {[
-                                    {
-                                        id: 'ramp_access',
-                                        label: 'Akses Ram / Kursi Roda',
-                                    },
-                                    {
-                                        id: 'screen_reader_software',
-                                        label: 'Screen Reader Friendly',
-                                    },
-                                    {
-                                        id: 'remote_option',
-                                        label: 'Dapat Bekerja Remote',
-                                    },
-                                    {
-                                        id: 'written_communication',
-                                        label: 'Komunikasi Tertulis',
-                                    },
-                                ].map((item) => (
+                                {accessibilityOptions.map((item) => (
                                     <label
                                         key={item.id}
                                         className="flex cursor-pointer items-center gap-2.5"
@@ -825,21 +707,7 @@ export default function JobsIndex({
                                         <input
                                             type="checkbox"
                                             checked={accessibility === item.id}
-                                            onChange={() => {
-                                                const newAcc =
-                                                    accessibility === item.id
-                                                        ? ''
-                                                        : item.id;
-                                                setAccessibility(newAcc);
-                                                router.get(
-                                                    '/jobs',
-                                                    {
-                                                        accessibility:
-                                                            newAcc || undefined,
-                                                    },
-                                                    { preserveState: true },
-                                                );
-                                            }}
+                                            onChange={() => updateFilters({ accessibility: accessibility === item.id ? '' : item.id })}
                                             className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#123B5D]"
                                         />
                                         <span>{item.label}</span>
@@ -855,11 +723,7 @@ export default function JobsIndex({
                                 Model Kerja
                             </span>
                             <div className="space-y-2 text-xs text-[#475569] dark:text-slate-300">
-                                {[
-                                    { id: 'onsite', label: 'Onsite (Kantor)' },
-                                    { id: 'remote', label: 'Remote (WFH)' },
-                                    { id: 'hybrid', label: 'Hybrid' },
-                                ].map((item) => (
+                                {workModelOptions.map((item) => (
                                     <label
                                         key={item.id}
                                         className="flex cursor-pointer items-center gap-2.5"
@@ -867,22 +731,7 @@ export default function JobsIndex({
                                         <input
                                             type="checkbox"
                                             checked={workModel === item.id}
-                                            onChange={() => {
-                                                const newModel =
-                                                    workModel === item.id
-                                                        ? ''
-                                                        : item.id;
-                                                setWorkModel(newModel);
-                                                router.get(
-                                                    '/jobs',
-                                                    {
-                                                        work_model:
-                                                            newModel ||
-                                                            undefined,
-                                                    },
-                                                    { preserveState: true },
-                                                );
-                                            }}
+                                            onChange={() => updateFilters({ work_model: workModel === item.id ? '' : item.id })}
                                             className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#123B5D]"
                                         />
                                         <span>{item.label}</span>
@@ -898,20 +747,7 @@ export default function JobsIndex({
                                     <input
                                         type="checkbox"
                                         checked={onlyFavorites}
-                                        onChange={(e) => {
-                                            setOnlyFavorites(e.target.checked);
-                                            router.get(
-                                                '/jobs',
-                                                {
-                                                    search: search || undefined,
-                                                    work_model: workModel || undefined,
-                                                    job_type: jobType || undefined,
-                                                    accessibility: accessibility || undefined,
-                                                    only_favorites: e.target.checked ? true : undefined,
-                                                },
-                                                { preserveState: true },
-                                            );
-                                        }}
+                                        onChange={(event) => updateFilters({ only_favorites: event.target.checked })}
                                         className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#1769E0] focus:ring-[#1769E0]"
                                     />
                                     <Bookmark className="h-3.5 w-3.5 text-[#1769E0] fill-[#1769E0]" />
@@ -920,21 +756,9 @@ export default function JobsIndex({
                             </div>
                         )}
 
-                        {/* Tombol Tutup / Minimize Khusus Tampilan HP */}
-                        <div className="border-t border-[#F1F5F9] dark:border-white/10 pt-2 pb-1 lg:hidden">
-                            <button
-                                type="button"
-                                onClick={() => setIsMobileFilterOpen(false)}
-                                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#F1F5F9] dark:bg-white/10 py-2.5 text-xs font-bold text-[#475569] dark:text-slate-300 transition hover:bg-[#E2E8F0] dark:hover:bg-white/20"
-                            >
-                                <span>Tutup Filter</span>
-                                <ChevronDown className="h-4 w-4 rotate-180" />
-                            </button>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-            </div>
+                    </aside>
 
                     {/* ===================== 2. MIDDLE COLUMN: DAFTAR LOWONGAN (5 COLS) ===================== */}
                     <div className="space-y-4 lg:col-span-5">
@@ -943,16 +767,156 @@ export default function JobsIndex({
                             <h1 className="text-2xl font-extrabold tracking-tight text-[#102B4B] dark:text-white sm:text-3xl">
                                 Cari Pekerjaan
                             </h1>
-                            <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400">
+                            <p className="mt-1 hidden text-xs text-[#64748B] lg:block dark:text-slate-400">
                                 Temukan peluang karier yang sesuai dengan minat,
                                 keahlian, dan kebutuhanmu.
                             </p>
                         </div>
 
+                        <div className="flex gap-2 lg:hidden">
+                            <form
+                                role="search"
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    updateFilters();
+                                }}
+                                className="relative min-w-0 flex-1"
+                            >
+                                <input
+                                    type="search"
+                                    enterKeyHint="search"
+                                    aria-label="Cari lowongan"
+                                    placeholder="Cari lowongan"
+                                    value={search}
+                                    onChange={(event) => setSearch(event.target.value)}
+                                    className="min-h-11 w-full rounded-xl border border-[#E2E8F0] bg-white py-2 pr-11 pl-3 text-base text-[#102B4B] placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-[#1674D1] dark:border-white/10 dark:bg-[#071336] dark:text-white dark:placeholder:text-slate-400"
+                                />
+                                <button
+                                    type="submit"
+                                    aria-label="Jalankan pencarian"
+                                    className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-[#176C98] focus-visible:outline-2 focus-visible:outline-[#1674D1] dark:text-sky-400"
+                                >
+                                    <Search className="size-4" aria-hidden="true" />
+                                </button>
+                            </form>
+
+                            <Sheet open={isMobileFilterOpen} onOpenChange={(open) => {
+                                if (open) setMobileDraft({ ...appliedFilters, search: search.trim() });
+                                setIsMobileFilterOpen(open);
+                            }}>
+                                <SheetTrigger asChild>
+                                    <button
+                                        type="button"
+                                        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-2.5 text-sm font-bold text-[#123B5D] focus-visible:outline-2 focus-visible:outline-[#1674D1] dark:border-white/10 dark:bg-[#071336] dark:text-sky-300"
+                                    >
+                                        <Filter className="size-4" aria-hidden="true" />
+                                        Filter
+                                        {mobileFilterChips.length > 0 && (
+                                            <span className="rounded-full bg-[#EBF5FA] px-1.5 text-xs text-[#123B5D] dark:bg-sky-950/40 dark:text-sky-300">
+                                                {mobileFilterChips.length}<span className="sr-only"> aktif</span>
+                                            </span>
+                                        )}
+                                    </button>
+                                </SheetTrigger>
+                                <SheetContent side="bottom" className="max-h-[85dvh] gap-0 rounded-t-3xl border-[#E2E8F0] bg-white dark:border-white/15 dark:bg-[#071336] [&>button]:top-2 [&>button]:right-2 [&>button]:grid [&>button]:size-11 [&>button]:place-items-center">
+                                    <SheetHeader className="shrink-0 border-b border-[#E2E8F0] pr-14 text-left dark:border-white/10">
+                                        <SheetTitle>Filter Pencarian</SheetTitle>
+                                        <SheetDescription className="sr-only">Pilih filter dan terapkan untuk memperbarui hasil pencarian.</SheetDescription>
+                                    </SheetHeader>
+                                    <form
+                                        className="flex min-h-0 flex-1 flex-col"
+                                        onSubmit={(event) => {
+                                            event.preventDefault();
+                                            setSearch(mobileDraft.search ?? '');
+                                            visitJobs(mobileDraft);
+                                            setIsMobileFilterOpen(false);
+                                        }}
+                                    >
+                                        <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-4">
+                                            {mobileFilterFields.map(({ key, label, options }) => (
+                                                <label key={key} className="block space-y-1.5 text-sm font-semibold text-[#102B4B] dark:text-white">
+                                                    <span>{label}</span>
+                                                    <select
+                                                        value={mobileDraft[key] ?? ''}
+                                                        onChange={(event) => setMobileDraft({ ...mobileDraft, [key]: event.target.value })}
+                                                        className="min-h-11 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-[#1674D1] dark:border-white/15 dark:bg-[#050E2E]"
+                                                    >
+                                                        <option value="">Semua</option>
+                                                        {mobileDraft[key] && !options.some(({ id }) => id === mobileDraft[key]) && (
+                                                            <option value={mobileDraft[key]}>{mobileDraft[key]}</option>
+                                                        )}
+                                                        {options.map(({ id, label: optionLabel }) => (
+                                                            <option key={id} value={id}>{optionLabel}</option>
+                                                        ))}
+                                                    </select>
+                                                </label>
+                                            ))}
+
+                                            {auth?.user ? mobileFilterToggles.map(({ key, label }) => (
+                                                <label key={key} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#102B4B] dark:text-white">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={Boolean(mobileDraft[key])}
+                                                        onChange={(event) => setMobileDraft({ ...mobileDraft, [key]: event.target.checked })}
+                                                        className="size-4 rounded border-[#94A3B8] accent-[#123B5D]"
+                                                    />
+                                                    {label}
+                                                </label>
+                                            )) : (
+                                                <Link href="/login" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#1674D1] dark:text-sky-400">
+                                                    Masuk untuk rekomendasi profil
+                                                </Link>
+                                            )}
+
+                                            {quickKeywords.length > 0 && (
+                                                <fieldset>
+                                                    <legend className="mb-2 text-sm font-semibold text-[#102B4B] dark:text-white">Saran kata kunci</legend>
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {quickKeywords.map(({ label }) => {
+                                                            const active = mobileDraft.search?.toLowerCase() === label.toLowerCase();
+                                                            return (
+                                                                <button
+                                                                    key={label}
+                                                                    type="button"
+                                                                    aria-pressed={active}
+                                                                    onClick={() => setMobileDraft({ ...mobileDraft, search: active ? '' : label })}
+                                                                    className={`min-h-11 rounded-full border px-2.5 text-xs font-semibold ${active
+                                                                        ? 'border-blue-700 dark:border-blue-400 bg-brand-cta text-white'
+                                                                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] dark:border-white/15 dark:bg-white/5 dark:text-slate-200'}`}
+                                                                >
+                                                                    {label}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </fieldset>
+                                            )}
+                                        </div>
+                                        <SheetFooter className="grid shrink-0 grid-cols-2 gap-2 border-t border-[#E2E8F0] pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-white/10">
+                                            <button
+                                                type="button"
+                                                onClick={() => setMobileDraft({ search: mobileDraft.search, sort: mobileDraft.sort })}
+                                                className="min-h-11 rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm font-bold text-[#123B5D] dark:border-white/15 dark:bg-[#071336] dark:text-white"
+                                            >
+                                                Reset
+                                            </button>
+                                            <button
+                                                type="submit"
+                                                disabled={isFilteringJobs}
+                                                className="min-h-11 rounded-xl bg-brand-cta px-3 text-sm font-bold text-white disabled:opacity-60"
+                                            >
+                                                Terapkan
+                                            </button>
+                                        </SheetFooter>
+                                    </form>
+                                </SheetContent>
+                            </Sheet>
+                        </div>
+
                         {/* Search Input Bar */}
                         <form
                             onSubmit={applyFilters}
-                            className="relative flex items-center"
+                            className="relative hidden items-center lg:flex"
                         >
                             <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
                             <input
@@ -964,15 +928,33 @@ export default function JobsIndex({
                             />
                             <button
                                 type="submit"
-                                className="absolute right-1.5 cursor-pointer rounded-xl bg-[#123B5D] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#0B263D]"
+                                className="absolute right-1.5 cursor-pointer rounded-xl bg-brand-cta px-5 py-2 text-xs font-bold text-white transition"
                             >
                                 Cari
                             </button>
                         </form>
 
+                        {mobileFilterChips.length > 0 && (
+                            <div role="group" aria-label="Filter aktif" className="flex flex-wrap gap-1.5 lg:hidden">
+                                {mobileFilterChips.map(({ key, label }) => (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        aria-label={`Hapus filter ${label}`}
+                                        disabled={isFilteringJobs}
+                                        onClick={() => updateFilters({ [key]: undefined })}
+                                        className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full bg-[#EBF5FA] px-2.5 text-xs font-semibold text-[#123B5D] focus-visible:outline-2 focus-visible:outline-[#1674D1] disabled:opacity-60 dark:bg-sky-950/40 dark:text-sky-300"
+                                    >
+                                        <span className="min-w-0 wrap-anywhere text-left">{label}</span>
+                                        <X className="size-3.5 shrink-0" aria-hidden="true" />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
                         {/* Banner Notifikasi saat Rekomendasi Profil Aktif */}
                         {isRecommended && (
-                            <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-amber-50/90 via-sky-50/80 to-blue-50/90 dark:from-amber-950/40 dark:via-sky-950/30 dark:to-blue-950/40 p-3 border border-amber-200/80 dark:border-amber-700/40 text-xs">
+                            <div className="hidden items-center justify-between rounded-2xl bg-gradient-to-r from-amber-50/90 via-sky-50/80 to-blue-50/90 dark:from-amber-950/40 dark:via-sky-950/30 dark:to-blue-950/40 p-3 border border-amber-200/80 dark:border-amber-700/40 text-xs lg:flex">
                                 <div className="flex items-center gap-2">
                                     <Sparkles className="h-4 w-4 text-amber-600 shrink-0 fill-amber-500" />
                                     <span className="text-[#102B4B] dark:text-white font-medium">
@@ -998,8 +980,13 @@ export default function JobsIndex({
                                 lowongan ditemukan
                             </span>
                             <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                                <span>Urutan:</span>
-                                <select className="cursor-pointer border-none bg-transparent p-0 text-xs font-bold text-[#102B4B] dark:text-white outline-none">
+                                <span className="hidden lg:inline">Urutan:</span>
+                                <select
+                                    aria-label="Urutan lowongan"
+                                    value={filters.sort ?? 'relevant'}
+                                    onChange={(event) => updateFilters({ sort: event.target.value === 'newest' ? 'newest' : 'relevant' })}
+                                    className="min-h-11 cursor-pointer border-none bg-transparent p-0 text-xs font-bold text-[#102B4B] dark:text-white outline-none lg:min-h-0"
+                                >
                                     <option value="newest" className="dark:bg-[#071336]">Terbaru</option>
                                     <option value="relevant" className="dark:bg-[#071336]">
                                         Paling Relevan
@@ -1404,7 +1391,7 @@ export default function JobsIndex({
                                 <div className="flex items-center gap-2">
                                     <Link
                                         href={`/jobs/${selectedJob.slug}`}
-                                        className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#123B5D] px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0C2742] active:bg-[#0A2239]"
+                                        className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-cta px-4 py-3.5 text-sm font-bold text-white shadow-sm transition"
                                     >
                                         <span>Lihat Detail</span>
                                         <ArrowRight className="h-4 w-4" />
@@ -1440,7 +1427,7 @@ export default function JobsIndex({
                     href="/app/ai-assistant"
                     aria-label="Buka AI Career Assistant"
                     title="AI Career Assistant"
-                    className="fixed right-6 bottom-[6.5rem] z-40 flex h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] dark:border-white/10 bg-white dark:bg-[#071336] p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95"
+                    className={`${auth?.user?.role === 'pelamar' ? 'hidden md:flex' : 'flex'} fixed right-6 bottom-[6.5rem] z-40 h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] dark:border-white/10 bg-white dark:bg-[#071336] p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95`}
                 >
                     <img
                         src="/images/logos/logo_prosera_ai.svg"

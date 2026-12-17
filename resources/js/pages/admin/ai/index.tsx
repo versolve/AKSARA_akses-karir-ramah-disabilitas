@@ -1,3 +1,4 @@
+import { csrfHeaders } from '@/lib/csrf';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -605,14 +606,11 @@ export default function AiManagementIndex({
     setSecurityError(null);
 
     try {
-      const csrfToken =
-        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
       const res = await fetch(`/admin/ai-management/${verifyingConfig.id}/reveal-key`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': csrfToken,
+          ...csrfHeaders(),
           Accept: 'application/json',
         },
         body: JSON.stringify({ password: adminPassword }),
@@ -715,14 +713,11 @@ export default function AiManagementIndex({
     setIsFetchingModels(true);
     setFetchNotice(null);
     try {
-      const csrfToken =
-        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
       const res = await fetch('/admin/ai-management/fetch-models', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': csrfToken,
+          ...csrfHeaders(),
           Accept: 'application/json',
         },
         body: JSON.stringify({
@@ -839,14 +834,11 @@ export default function AiManagementIndex({
     setFormTesting(true);
     setFormTestResult(null);
     try {
-      const csrfToken =
-        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
       const res = await fetch('/admin/ai-management/test-connection', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': csrfToken,
+          ...csrfHeaders(),
           Accept: 'application/json',
         },
         body: JSON.stringify({
@@ -879,14 +871,11 @@ export default function AiManagementIndex({
     setTestingId(cfg.id);
     setCardTestFeedback(null);
     try {
-      const csrfToken =
-        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
       const res = await fetch(`/admin/ai-management/${cfg.id}/test`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': csrfToken,
+          ...csrfHeaders(),
           Accept: 'application/json',
         },
       });

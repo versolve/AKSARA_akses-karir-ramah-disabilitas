@@ -240,9 +240,9 @@ export function DashboardBannerCarousel({
                       {/* Interactive Search Bar Form */}
                       <form
                         onSubmit={handleSearchSubmit}
-                        className="mt-4 sm:mt-5 flex items-center rounded-2xl bg-[#0C2742] p-1.5 shadow-md transition-shadow hover:shadow-lg max-w-xl"
+                        className="mt-4 sm:mt-5 flex items-center rounded-2xl bg-brand-cta p-1.5 shadow-md transition-shadow hover:shadow-lg max-w-xl"
                       >
-                        <Search className="ml-3.5 h-4 sm:h-5 w-4 sm:w-5 shrink-0 text-slate-300" />
+                        <Search className="ml-3.5 h-4 sm:h-5 w-4 sm:w-5 shrink-0" />
                         <input
                           type="text"
                           value={keyword}
@@ -252,7 +252,7 @@ export function DashboardBannerCarousel({
                             'Cari lowongan pekerjaan, posisi atau perusahaan'
                           }
                           aria-label="Cari lowongan pekerjaan"
-                          className="w-full bg-transparent px-3 py-1.5 sm:py-2 text-xs text-white placeholder:text-slate-300 focus:outline-none sm:text-sm"
+                          className="w-full bg-transparent px-3 py-1.5 sm:py-2 text-xs text-white placeholder:text-white sm:text-sm"
                         />
                         <button
                           type="submit"
@@ -290,7 +290,7 @@ export function DashboardBannerCarousel({
                               href={slide.link_url}
                               target={slide.link_target || '_blank'}
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2 rounded-xl bg-[#0C2742] hover:bg-[#102B4B] text-white text-xs sm:text-sm font-bold shadow-md transition hover:scale-[1.02] active:scale-[0.98]"
+                              className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2 rounded-xl bg-brand-cta text-white text-xs sm:text-sm font-bold shadow-md transition hover:scale-[1.02] active:scale-[0.98]"
                             >
                               <span>{slide.cta_text || 'Pelajari Lebih Lanjut'}</span>
                               <ExternalLink className="w-4 h-4" />
@@ -298,7 +298,7 @@ export function DashboardBannerCarousel({
                           ) : (
                             <Link
                               href={slide.link_url}
-                              className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2 rounded-xl bg-[#0C2742] hover:bg-[#102B4B] text-white text-xs sm:text-sm font-bold shadow-md transition hover:scale-[1.02] active:scale-[0.98]"
+                              className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2 rounded-xl bg-brand-cta text-white text-xs sm:text-sm font-bold shadow-md transition hover:scale-[1.02] active:scale-[0.98]"
                             >
                               <span>{slide.cta_text || 'Pelajari Lebih Lanjut'}</span>
                               <ArrowRight className="w-4 h-4" />

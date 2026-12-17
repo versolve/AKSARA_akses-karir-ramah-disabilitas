@@ -114,7 +114,7 @@ export default function ErrorPage({ status, message }: ErrorPageProps): ReactEle
                     <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                         <Link
                             href={dashboardHref}
-                            className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#123B5D] hover:bg-[#0C2742] dark:bg-[#1D64EC] dark:hover:bg-[#1769E0] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition"
+                            className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-brand-cta px-6 py-2.5 text-sm font-bold text-white shadow-xs transition"
                         >
                             {user ? (
                                 <>

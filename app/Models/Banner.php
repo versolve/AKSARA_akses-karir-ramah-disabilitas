@@ -58,8 +58,7 @@ class Banner extends Model
     public function getDisplayImageUrlAttribute(): ?string
     {
         if ($this->image_path) {
-            // Mendukung storage symlink
-            return asset('storage/' . $this->image_path);
+            return Storage::disk('public')->url($this->image_path);
         }
 
         if ($this->image_url) {

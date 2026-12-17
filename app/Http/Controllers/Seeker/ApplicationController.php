@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Seeker;
 
 use App\Http\Controllers\Controller;
+use App\Services\PrivateDocuments;
 use App\Models\Application;
 use App\Models\JobSeekerProfile;
 use App\Models\Vacancy;
@@ -61,7 +62,8 @@ class ApplicationController extends Controller
         ]);
 
         if ($cvSource === 'profile') {
-            if (! $seeker->cv_path || ! Storage::disk('public')->exists($seeker->cv_path)) {
+            $source = PrivateDocuments::locate($seeker->cv_path)?->readStream($seeker->cv_path);
+            if (! is_resource($source)) {
                 throw ValidationException::withMessages([
                     'cv' => 'Anda belum memiliki CV tersimpan di profil. Silakan unggah CV baru terlebih dahulu.',
                 ]);
@@ -69,9 +71,15 @@ class ApplicationController extends Controller
 
             $extension = pathinfo($seeker->cv_path, PATHINFO_EXTENSION) ?: 'pdf';
             $cvPath = 'cvs/' . Str::random(40) . '.' . $extension;
-            Storage::disk('public')->copy($seeker->cv_path, $cvPath);
+            try {
+                Storage::disk('documents')->put($cvPath, $source);
+            } finally {
+                if (is_resource($source)) {
+                    fclose($source);
+                }
+            }
         } else {
-            $cvPath = $request->file('cv')->store('cvs', 'public');
+            $cvPath = PrivateDocuments::store($request->file('cv'), 'cvs');
         }
 
         $application = Application::create([
@@ -160,6 +168,7 @@ class ApplicationController extends Controller
 
         return Inertia::render('app/applications/show', [
             'application' => $application,
+            'cvUrl' => PrivateDocuments::url($application->cv_path),
         ]);
     }
 }

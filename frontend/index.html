@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
+        <title>Prosera</title>
+        <link id="dynamic-favicon" rel="icon" href="/images/logos/logo_prosera.svg" type="image/svg+xml">
+        <link id="dynamic-shortcut-icon" rel="shortcut icon" href="/images/logos/logo_prosera.svg">
+        <link id="dynamic-apple-icon" rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="stylesheet" href="%%STYLES%%">
+        %%FONTS%%
+        <style>
+            #loading-status {
+                position: fixed;
+                inset: 0;
+                z-index: 10000;
+                box-sizing: border-box;
+                display: grid;
+                place-items: center;
+                overflow: auto;
+                padding: 1.25rem;
+                background: radial-gradient(ellipse at 50% 45%, #e8f2ff, transparent 58%), #f7f9fc;
+                color: #334769;
+                text-align: center;
+            }
+
+            #loading-status .startup-content {
+                display: grid;
+                justify-items: center;
+                width: min(100%, 21rem);
+            }
+
+            #loading-status .startup-logo {
+                display: flex;
+                align-items: center;
+                gap: 0.375rem;
+                margin-bottom: 1.5rem;
+                color: #082756;
+                font-size: 2rem;
+                font-weight: 800;
+                letter-spacing: -0.04em;
+                line-height: 1;
+            }
+
+            #loading-status .startup-logo img {
+                width: 2.625rem;
+                height: auto;
+            }
+
+            #loading-status .startup-progress {
+                position: relative;
+                overflow: hidden;
+                width: min(100%, 15rem);
+                height: 0.375rem;
+                margin-bottom: 0.875rem;
+                border-radius: 999px;
+                background: #e6eefc;
+            }
+
+            #loading-status .startup-progress::after {
+                position: absolute;
+                inset: 0 auto 0 28%;
+                width: 44%;
+                border-radius: inherit;
+                background: linear-gradient(90deg, #214bcc, #087eae);
+                content: "";
+            }
+
+            #loading-status .startup-message {
+                margin: 0;
+                font-size: 0.875rem;
+                font-weight: 500;
+                line-height: 1.5;
+            }
+
+            #loading-status .startup-tips {
+                margin-top: 2.5rem;
+                font-size: 0.875rem;
+                line-height: 1.5;
+            }
+
+            #loading-status .startup-tip {
+                min-height: 3em;
+                margin: 0;
+                text-wrap: balance;
+            }
+
+            #loading-status .startup-tip-control {
+                min-height: 44px;
+                padding: 0 0.75rem;
+                border: 0;
+                border-radius: 0.5rem;
+                background: transparent;
+                color: inherit;
+                cursor: pointer;
+                font: inherit;
+                font-size: 0.75rem;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+
+            #loading-status[data-state="error"] :is(.startup-progress, .startup-tips) {
+                display: none;
+            }
+
+            #loading-status .startup-retry {
+                min-height: 44px;
+                margin-top: 1rem;
+                padding: 0.5rem 1.125rem;
+                border: 1px solid transparent;
+                border-radius: 0.75rem;
+                background: linear-gradient(135deg, #2563eb, #1e40af);
+                color: #fff;
+                cursor: pointer;
+                font: 600 0.875rem/1.5 system-ui, sans-serif;
+            }
+
+            #loading-status .startup-retry:focus-visible,
+            #loading-status .startup-tip-control:focus-visible {
+                outline: 2px solid #2563eb;
+                outline-offset: 3px;
+            }
+
+            @media (min-width: 64rem) {
+                #loading-status .startup-content {
+                    width: min(100%, 27rem);
+                }
+
+                #loading-status .startup-logo {
+                    gap: 0.5rem;
+                    margin-bottom: 2rem;
+                    font-size: 2.75rem;
+                }
+
+                #loading-status .startup-logo img {
+                    width: 3.5rem;
+                }
+
+                #loading-status .startup-progress {
+                    width: min(100%, 21rem);
+                    height: 0.5rem;
+                    margin-bottom: 1rem;
+                }
+
+                #loading-status .startup-message,
+                #loading-status .startup-tips {
+                    font-size: 1rem;
+                }
+
+                #loading-status .startup-tip-control {
+                    font-size: 0.875rem;
+                }
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                #loading-status .startup-progress::after {
+                    left: 0;
+                    animation: prosera-startup-sweep 1.55s cubic-bezier(.45, 0, .55, 1) infinite;
+                }
+            }
+
+            @keyframes prosera-startup-sweep {
+                from { transform: translateX(-105%); }
+                to { transform: translateX(232%); }
+            }
+
+            @media (prefers-color-scheme: dark) {
+                #loading-status {
+                    background: radial-gradient(ellipse at 50% 45%, #152a4d, transparent 58%), #080f1e;
+                    color: #d6e2f6;
+                }
+
+                #loading-status .startup-logo {
+                    color: #f4f7ff;
+                }
+
+                #loading-status .startup-progress {
+                    background: #253858;
+                }
+
+                #loading-status .startup-progress::after {
+                    background: linear-gradient(90deg, #638bff, #42c2e1);
+                }
+            }
+
+            @media (forced-colors: active) {
+                #loading-status .startup-progress {
+                    border: 1px solid CanvasText;
+                    background: Canvas;
+                    forced-color-adjust: none;
+                }
+
+                #loading-status .startup-progress::after {
+                    background: Highlight;
+                }
+            }
+        </style>
+        <noscript><style>#loading-status :is(.startup-progress, .startup-message, .startup-tips) { display: none; }</style></noscript>
+        <script type="module" src="/standalone/start.js"></script>
+    </head>
+    <body class="font-sans antialiased">
+        <main id="loading-status" data-state="loading">
+            <div class="startup-content">
+                <div class="startup-logo">
+                    <img src="/images/logos/logo_prosera.svg" width="130" height="134" alt="">
+                    <span>Prosera</span>
+                </div>
+                <div class="startup-progress" aria-hidden="true"></div>
+                <p class="startup-message" role="status">Memuat halaman…</p>
+                <button class="startup-retry" type="button" hidden>Coba lagi</button>
+                <div class="startup-tips">
+                    <p class="startup-tip">Simpan lowongan yang menarik agar mudah ditemukan lagi di Favorit.</p>
+                    <button class="startup-tip-control" type="button" hidden>Putar tips</button>
+                </div>
+                <noscript><p>Aktifkan JavaScript untuk membuka Prosera.</p></noscript>
+            </div>
+        </main>
+        <div id="app" data-entry="%%ENTRY%%"></div>
+    </body>
+</html>

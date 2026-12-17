@@ -3,6 +3,7 @@
 namespace Tests\Feature\Profile;
 
 use App\Models\User;
+use App\Services\PublicMedia;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -29,7 +30,7 @@ class AvatarUploadTest extends TestCase
         $this->assertNotNull($user->fresh()->avatar);
 
         // Verify avatar string format
-        $avatarPath = str_replace('/storage/', '', $user->fresh()->avatar);
+        $avatarPath = PublicMedia::storagePath($user->fresh()->getRawOriginal('avatar'));
         $this->assertTrue(Storage::disk('public')->exists($avatarPath));
 
         // Verify the saved file is a valid image and <= 300x300

@@ -1,3 +1,4 @@
+import { csrfHeaders } from '@/lib/csrf';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -113,6 +114,7 @@ interface ProfileCvInfo {
 interface Props {
     vacancy: VacancyDetail;
     alreadyApplied: boolean;
+    applicationId?: number | null;
     isSaved?: boolean;
     isOwner?: boolean;
     applicationsCount?: number;
@@ -137,6 +139,7 @@ const ACCESSIBILITY_LABELS: Record<string, string> = {
 export default function JobShow({
     vacancy,
     alreadyApplied,
+    applicationId,
     isSaved = false,
     isOwner = false,
     applicationsCount = 0,
@@ -223,12 +226,7 @@ export default function JobShow({
                 headers: {
                     'Content-Type': 'application/json',
                     Accept: 'application/json',
-                    'X-CSRF-TOKEN':
-                        (
-                            document.querySelector(
-                                'meta[name="csrf-token"]',
-                            ) as HTMLMetaElement
-                        )?.content || '',
+                    ...csrfHeaders(),
                 },
             });
             if (res.ok) {
@@ -376,7 +374,7 @@ export default function JobShow({
                         <div className="flex flex-wrap items-center gap-2.5 sm:self-center">
                             <Link
                                 href={`/company/vacancies/${vacancy.id}/edit`}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#123B5D] dark:bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#0C2742] dark:hover:bg-blue-500"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-cta px-4 py-2 text-xs font-bold text-white shadow-xs transition"
                             >
                                 <Pencil className="h-3.5 w-3.5" />
                                 <span>Edit Lowongan</span>
@@ -953,7 +951,7 @@ export default function JobShow({
                                 <div className="space-y-2.5 pt-1">
                                     <Link
                                         href={`/company/applications?vacancy=${vacancy.id}`}
-                                        className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#123B5D] dark:bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#0C2742] dark:hover:bg-blue-500 active:bg-[#0A2239]"
+                                        className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-cta px-4 py-3 text-sm font-bold text-white shadow-sm transition"
                                     >
                                         <Users className="h-4 w-4" />
                                         <span>Lihat Pelamar Masuk</span>
@@ -1096,7 +1094,7 @@ export default function JobShow({
                                     <button
                                         type="button"
                                         onClick={handleShare}
-                                        className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#123B5D] dark:bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#0C2742] dark:hover:bg-blue-500"
+                                        className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-cta px-4 py-2.5 text-xs font-bold text-white shadow-xs transition"
                                     >
                                         <Share2 className="h-4 w-4" />
                                         <span>Bagikan Lowongan Ini</span>
@@ -1212,7 +1210,7 @@ export default function JobShow({
                                             onClick={() =>
                                                 setIsApplyModalOpen(true)
                                             }
-                                            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#123B5D] dark:bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0C2742] dark:hover:bg-blue-500 active:bg-[#0A2239]"
+                                            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-cta px-4 py-3.5 text-sm font-bold text-white shadow-sm transition"
                                         >
                                             <Send className="h-4 w-4 rotate-45" />
                                             <span>Lamar Sekarang</span>
@@ -1220,7 +1218,7 @@ export default function JobShow({
                                     ) : (
                                         <Link
                                             href="/login"
-                                            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#123B5D] dark:bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0C2742] dark:hover:bg-blue-500 active:bg-[#0A2239]"
+                                            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand-cta px-4 py-3.5 text-sm font-bold text-white shadow-sm transition"
                                         >
                                             <Send className="h-4 w-4 rotate-45" />
                                             <span>Masuk untuk Melamar</span>
@@ -1392,15 +1390,15 @@ export default function JobShow({
                                     <span className="rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                                         Mitra Rekruter
                                     </span>
-                                ) : (
+                                ) : applicationId ? (
                                     <Link
-                                        href="/app/applications"
+                                        href={`/messages?application_id=${applicationId}`}
                                         className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-white/10 px-3.5 py-2 text-xs font-bold text-[#102B4B] dark:text-white transition hover:border-[#123B5D] dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-white/5"
                                     >
                                         <Mail className="h-3.5 w-3.5" />
                                         <span>Kirim Pesan</span>
                                     </Link>
-                                )}
+                                ) : null}
                             </div>
                         )}
 
@@ -1698,7 +1696,7 @@ export default function JobShow({
                                             (data.cv_source === 'profile' && !hasProfileCv) ||
                                             (data.cv_source === 'upload' && !data.cv)
                                         }
-                                        className="min-h-[44px] bg-[#123B5D] dark:bg-blue-600 px-6 text-xs font-bold text-white hover:bg-[#0C2742] dark:hover:bg-blue-500 disabled:opacity-50"
+                                        className="min-h-[44px] bg-brand-cta px-6 text-xs font-bold text-white disabled:opacity-50"
                                     >
                                         Kirim Lamaran Sekarang
                                     </Button>
@@ -1806,7 +1804,7 @@ export default function JobShow({
                                             onClick={() =>
                                                 setIsMatchModalOpen(false)
                                             }
-                                            className="min-h-[44px] bg-[#123B5D] dark:bg-blue-600 text-xs font-bold text-white hover:bg-[#0C2742] dark:hover:bg-blue-500"
+                                            className="min-h-[44px] bg-brand-cta text-xs font-bold text-white"
                                         >
                                             Mengerti
                                         </Button>
@@ -1827,7 +1825,7 @@ export default function JobShow({
                         href="/app/ai-assistant"
                         aria-label="Buka AI Career Assistant"
                         title="AI Career Assistant"
-                        className="fixed right-6 bottom-[6.5rem] z-40 flex h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] bg-white p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95"
+                        className={`${isPelamar ? 'hidden md:flex' : 'flex'} fixed right-6 bottom-[6.5rem] z-40 h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] bg-white p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95`}
                     >
                         <img
                             src="/images/logos/logo_prosera_ai.svg"

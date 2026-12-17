@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CompanyProfile;
 use App\Models\JobSeekerProfile;
 use App\Models\User;
+use App\Services\PrivateDocuments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,12 @@ class UserController extends Controller
             }
         }
 
-        $users = $query->latest()->paginate(10)->withQueryString();
+        $users = $query->latest()->paginate(10)->withQueryString()->through(function (User $user): User {
+            $profile = $user->jobSeekerProfile;
+            $profile?->setAttribute('cv_url', PrivateDocuments::url($profile->cv_path));
+
+            return $user;
+        });
 
         // Base query for current role counts
         $baseRoleQuery = User::query();

@@ -396,7 +396,7 @@ export default function SeekerDashboard({
                                             </span>
                                             <Link
                                                 href={`/jobs/${job.slug}`}
-                                                className="flex min-h-[36px] shrink-0 whitespace-nowrap cursor-pointer items-center justify-center rounded-xl bg-[#123B5D] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#0C2742] sm:text-xs"
+                                                className="flex min-h-[36px] shrink-0 whitespace-nowrap cursor-pointer items-center justify-center rounded-xl bg-brand-cta px-3 py-1.5 text-[11px] font-bold text-white transition sm:text-xs"
                                             >
                                                 Lamar Sekarang
                                             </Link>
@@ -497,7 +497,7 @@ export default function SeekerDashboard({
                                             fileInputRef.current?.click()
                                         }
                                         disabled={isUploadingAvatar}
-                                        className="absolute -right-1 -bottom-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-2 border-white dark:border-[#071336] bg-[#0C2742] text-white shadow-xs transition hover:bg-[#1674D1] disabled:opacity-50"
+                                        className="absolute -right-1 -bottom-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-2 border-white dark:border-[#071336] bg-brand-cta text-white shadow-xs transition disabled:opacity-50"
                                         title="Unggah / ubah foto profil"
                                         aria-label="Unggah atau ubah foto profil"
                                     >
@@ -798,7 +798,7 @@ export default function SeekerDashboard({
                     href="/app/ai-assistant"
                     aria-label="Buka AI Career Assistant"
                     title="AI Career Assistant"
-                    className="fixed right-6 bottom-[6.5rem] z-40 flex h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] dark:border-white/10 bg-white dark:bg-[#071336] p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95"
+                    className="fixed right-6 bottom-[6.5rem] z-40 hidden h-14 w-14 items-center justify-center rounded-full border border-[#B8D6E5] dark:border-white/10 bg-white dark:bg-[#071336] p-2 shadow-xl transition hover:border-[#1674D1] hover:bg-[#F7FAFD] dark:hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C1] active:scale-95 md:flex"
                 >
                     <img
                         src="/images/logos/logo_prosera_ai.svg"

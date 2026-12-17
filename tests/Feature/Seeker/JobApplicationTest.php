@@ -17,6 +17,7 @@ class JobApplicationTest extends TestCase
 
     public function test_pelamar_can_apply_to_active_vacancy_with_cv(): void
     {
+        Storage::fake('documents');
         Storage::fake('public');
 
         $user = User::factory()->create(['role' => 'pelamar']);
@@ -38,7 +39,8 @@ class JobApplicationTest extends TestCase
         ]);
 
         $application = Application::first();
-        Storage::disk('public')->assertExists($application->cv_path);
+        Storage::disk('documents')->assertExists($application->cv_path);
+        Storage::disk('public')->assertMissing($application->cv_path);
     }
 
     public function test_cannot_apply_twice_to_same_vacancy(): void
@@ -100,6 +102,7 @@ class JobApplicationTest extends TestCase
 
     public function test_pelamar_can_apply_using_saved_profile_cv(): void
     {
+        Storage::fake('documents');
         Storage::fake('public');
 
         $profileCvPath = UploadedFile::fake()
@@ -122,7 +125,7 @@ class JobApplicationTest extends TestCase
         $this->assertSame($seeker->id, $application->job_seeker_profile_id);
         $this->assertNotSame($profileCvPath, $application->cv_path);
         $this->assertNull($application->cover_letter);
-        Storage::disk('public')->assertExists($application->cv_path);
+        Storage::disk('documents')->assertExists($application->cv_path);
     }
 
     public function test_apply_using_profile_cv_fails_when_profile_has_no_cv(): void

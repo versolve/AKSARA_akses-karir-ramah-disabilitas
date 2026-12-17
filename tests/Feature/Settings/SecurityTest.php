@@ -3,8 +3,11 @@
 namespace Tests\Feature\Settings;
 
 use App\Models\User;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -12,6 +15,29 @@ use Tests\TestCase;
 class SecurityTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_password_in_production_uses_registration_length_and_confirmation(): void
+    {
+        $this->app->instance('env', 'production');
+        $this->withoutMiddleware(PreventRequestForgery::class);
+        $this->mock(UncompromisedVerifier::class)->shouldReceive('verify')->andReturn(true);
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->put(route('user-password.update'), [
+            'current_password' => 'password',
+            'password' => 'contohku',
+            'password_confirmation' => 'berbeda!',
+        ])->assertSessionHasErrors('password_confirmation');
+
+        $this->put(route('user-password.update'), [
+            'current_password' => 'password',
+            'password' => 'contohku',
+            'password_confirmation' => 'contohku',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertTrue(Hash::check('contohku', $user->refresh()->password));
+    }
 
     public function test_security_page_is_displayed()
     {

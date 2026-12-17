@@ -1,4 +1,6 @@
+import { csrfHeaders } from '@/lib/csrf';
 import { FormEvent, useState, useEffect, useRef } from 'react';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import {
@@ -71,10 +73,10 @@ interface EmailAutomationItem {
   updated_at: string;
 }
 
-interface SocialLink {
+type SocialLink = {
   platform: string;
   url: string;
-}
+};
 
 interface EmailSettingsData {
   id: number;
@@ -178,18 +180,18 @@ export default function EmailAutomationsIndex({
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
+  const [brandingError, setBrandingError] = useState<string | null>(null);
   const [copiedVariable, setCopiedVariable] = useState<string | null>(null);
 
-  useEffect(() => {
-    setFormData(normalizeBrandingSettings(settings));
+  const applySavedBranding = (saved: EmailSettingsData) => {
+    setFormData(normalizeBrandingSettings(saved));
     setLogoFile(null);
     setRemoveLogo(false);
     setLogoUploadError(null);
-    setLogoPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
-  }, [settings]);
+    setLogoPreviewUrl(null);
+    setBrandingError(null);
+    if (logoInputRef.current) logoInputRef.current.value = '';
+  };
 
   useEffect(() => {
     return () => {
@@ -286,7 +288,7 @@ export default function EmailAutomationsIndex({
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content || '',
+          ...csrfHeaders(),
         },
       });
       const data = await response.json();
@@ -358,26 +360,35 @@ export default function EmailAutomationsIndex({
   // Save Header & Footer Settings
   const saveBrandingAsync = (): Promise<boolean> => {
     setIsSavingSettings(true);
+    setBrandingError(null);
+    const { header_logo_url: _previewUrl, ...fields } = formData;
     return new Promise<boolean>((resolve) => {
       router.post(
         '/admin/email-automations/settings/header-footer',
         {
-          ...formData,
+          ...fields,
           header_logo_file: logoFile,
           remove_header_logo: removeLogo ? 1 : 0,
-        } as any,
+        },
         {
           forceFormData: true,
           preserveScroll: true,
-          onSuccess: () => {
-            setIsSavingSettings(false);
+          onSuccess: (page) => {
+            applySavedBranding(page.props.settings as EmailSettingsData);
             resolve(true);
           },
-          onError: () => {
-            setIsSavingSettings(false);
-            resolve(false);
+          onError: (errors) => {
+            setBrandingError(Object.values(errors).join(' '));
           },
-          onCancel: () => {
+          onHttpException: (response) => {
+            setBrandingError(`Pengaturan gagal disimpan (HTTP ${response.status}). Coba lagi.`);
+            return false;
+          },
+          onNetworkError: () => {
+            setBrandingError('Koneksi terputus saat menyimpan pengaturan. Coba lagi.');
+            return false;
+          },
+          onFinish: () => {
             setIsSavingSettings(false);
             resolve(false);
           },
@@ -399,6 +410,7 @@ export default function EmailAutomationsIndex({
         {},
         {
           preserveScroll: true,
+          onSuccess: (page) => applySavedBranding(page.props.settings as EmailSettingsData),
         }
       );
     }
@@ -1151,6 +1163,7 @@ export default function EmailAutomationsIndex({
                   <span>{isSavingSettings ? 'Menyimpan...' : 'Simpan Desain Header'}</span>
                 </Button>
               </div>
+              <InputError role="alert" message={brandingError ?? undefined} />
             </div>
 
             {/* Live Mockup Preview (Right 5 cols) */}
@@ -1416,6 +1429,7 @@ export default function EmailAutomationsIndex({
                   <span>{isSavingSettings ? 'Menyimpan...' : 'Simpan Desain Footer'}</span>
                 </Button>
               </div>
+              <InputError role="alert" message={brandingError ?? undefined} />
             </div>
 
             {/* Live Mockup Preview (Right 5 cols) */}

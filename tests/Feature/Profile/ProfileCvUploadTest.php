@@ -15,6 +15,7 @@ class ProfileCvUploadTest extends TestCase
 
     public function test_pelamar_can_upload_primary_cv(): void
     {
+        Storage::fake('documents');
         Storage::fake('public');
 
         $user = User::factory()->create(['role' => 'pelamar']);
@@ -28,11 +29,15 @@ class ProfileCvUploadTest extends TestCase
         $response->assertRedirect();
         $profile->refresh();
         $this->assertNotNull($profile->cv_path);
-        $this->assertTrue(Storage::disk('public')->exists($profile->cv_path));
+        Storage::disk('documents')->assertExists($profile->cv_path);
+        Storage::disk('public')->assertMissing($profile->cv_path);
     }
 
     public function test_pelamar_can_delete_primary_cv(): void
     {
+        config(['filesystems.disks.public.driver' => 'local']);
+        Storage::fake('documents')->put('cvs/profile/sample.pdf', 'sample');
+        Storage::fake('local');
         Storage::fake('public');
         Storage::disk('public')->put('cvs/profile/sample.pdf', 'sample');
 
@@ -46,6 +51,7 @@ class ProfileCvUploadTest extends TestCase
 
         $response->assertRedirect();
         $this->assertNull($profile->fresh()->cv_path);
+        Storage::disk('documents')->assertMissing('cvs/profile/sample.pdf');
         $this->assertFalse(Storage::disk('public')->exists('cvs/profile/sample.pdf'));
     }
 

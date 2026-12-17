@@ -267,13 +267,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function getAvatarAttribute($value): ?string
     {
         if ($value) {
-            if (str_starts_with($value, 'http')) {
-                return $value;
-            }
-            if (str_starts_with($value, '/storage/')) {
-                return asset(ltrim($value, '/'));
-            }
-            return asset('storage/' . ltrim($value, '/'));
+            return \App\Services\PublicMedia::url($value);
         }
 
         if ($this->role === 'perusahaan') {
@@ -282,16 +276,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
                 : $this->companyProfile()->first();
 
             if ($company && $company->logo_path) {
-                if (str_starts_with($company->logo_path, 'http')) {
-                    return $company->logo_path;
-                }
-                return asset('storage/' . ltrim($company->logo_path, '/'));
+                return \App\Services\PublicMedia::url($company->logo_path);
             }
         }
 
         return null;
     }
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne<JobSeekerProfile, $this>
+     */
     public function jobSeekerProfile(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(JobSeekerProfile::class);

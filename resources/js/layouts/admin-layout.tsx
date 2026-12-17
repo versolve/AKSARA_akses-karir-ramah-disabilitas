@@ -67,7 +67,7 @@ export default function AdminLayout({
                     onMenuClick={toggleSidebar}
                     menuExpanded={mobileOpen}
                 />
-                <main id="main-content" data-portal="admin" className="custom-scrollbar min-w-0 flex-1 overflow-y-auto overflow-x-clip">
+                <main id="main-content" data-portal="admin" data-swipe-refresh className="custom-scrollbar min-w-0 flex-1 overflow-y-auto overflow-x-clip">
                     <div
                         className={`pointer-events-none fixed inset-x-0 bottom-0 top-[72px] -z-10 overflow-hidden transition-[left] duration-200 ${
                             desktopCollapsed ? 'lg:left-[72px]' : 'lg:left-64'

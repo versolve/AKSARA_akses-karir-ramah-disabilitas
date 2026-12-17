@@ -1,3 +1,4 @@
+import { DeleteProfileCv } from '@/components/app/delete-profile-cv';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -117,6 +118,42 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
     type: string;
   } | null>(null);
 
+  const profileSummary = (
+    <section className="rounded-xl bg-white dark:bg-[#071336] dark:border dark:border-white/10 p-5 sm:p-6 shadow-xs">
+      <div className="flex flex-col items-center text-center">
+        <div className="mb-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-white dark:border-white/10 bg-[#154E72] text-3xl font-extrabold text-white shadow-sm">
+          {userAvatar ? (
+            <img src={userAvatar} alt={userName} className="h-full w-full object-cover" />
+          ) : userName.substring(0, 2).toUpperCase()}
+        </div>
+        <h3 className="text-xl font-extrabold text-[#102B4D] dark:text-white">{userName}</h3>
+        <p className="text-xs text-[#718494] dark:text-slate-400">Pelamar</p>
+        {profile.domicile && <p className="mt-0.5 text-xs text-[#718494] dark:text-slate-400">{profile.domicile}</p>}
+        <div className="mt-5 w-full">
+          <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
+            <span className="text-[#102B4D] dark:text-white">Kelengkapan Profil</span>
+            <span className="text-[#102B4D] dark:text-white">{completion}%</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[#DDE7ED] dark:bg-white/10">
+            <div className="h-full rounded-full bg-[#176C98] dark:bg-sky-500 transition-all duration-500" style={{ width: `${completion}%` }} />
+          </div>
+        </div>
+        <div className="mt-4 flex w-full flex-col gap-2">
+          <Button asChild className="min-h-11 w-full bg-brand-cta font-bold text-white">
+            <Link href="/app/profile/edit">Edit Profil</Link>
+          </Button>
+          <button
+            type="button"
+            onClick={() => navigator.clipboard.writeText(window.location.href)}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] dark:border-white/10 px-3 text-sm font-bold text-[#176C98] dark:text-sky-300 hover:bg-[#F7FAFD] dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A5]"
+          >
+            Bagikan Profil
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+
   return (
     <AppLayout>
       <Head title="Profil Saya - Prosera" />
@@ -129,6 +166,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
           </header>
 
           <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="md:hidden">{profileSummary}</div>
             <div className="space-y-5">
               <section className="rounded-xl bg-white dark:bg-[#071336] dark:border dark:border-white/10 p-5 sm:p-6 shadow-xs">
                 <h2 className="text-2xl font-extrabold text-[#102B4D] dark:text-white">Informasi Dasar</h2>
@@ -192,9 +230,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
             </div>
 
             <aside className="space-y-5 lg:sticky lg:top-6">
-              <section className="rounded-xl bg-white dark:bg-[#071336] dark:border dark:border-white/10 p-5 sm:p-6 shadow-xs">
-                <div className="flex flex-col items-center text-center"><div className="mb-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-white dark:border-white/10 bg-[#154E72] text-3xl font-extrabold text-white shadow-sm">{userAvatar ? <img src={userAvatar} alt={userName} className="h-full w-full object-cover" /> : userName.substring(0, 2).toUpperCase()}</div><h3 className="text-xl font-extrabold text-[#102B4D] dark:text-white">{userName}</h3><p className="text-xs text-[#718494] dark:text-slate-400">Pelamar</p>{profile.domicile && <p className="mt-0.5 text-xs text-[#718494] dark:text-slate-400">{profile.domicile}</p>}<div className="mt-5 w-full"><div className="mb-1.5 flex items-center justify-between text-xs font-bold"><span className="text-[#102B4D] dark:text-white">Kelengkapan Profil</span><span className="text-[#102B4D] dark:text-white">{completion}%</span></div><div className="h-2 w-full overflow-hidden rounded-full bg-[#DDE7ED] dark:bg-white/10"><div className="h-full rounded-full bg-[#176C98] dark:bg-sky-500 transition-all duration-500" style={{ width: `${completion}%` }} /></div></div><div className="mt-4 flex w-full flex-col gap-2"><Link href="/app/profile/edit" className="block"><Button className="min-h-11 w-full bg-[#123B5D] font-bold text-white hover:bg-[#0C2742]">Edit Profil</Button></Link><button type="button" onClick={() => navigator.clipboard.writeText(window.location.href)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] dark:border-white/10 px-3 text-sm font-bold text-[#176C98] dark:text-sky-300 hover:bg-[#F7FAFD] dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A5]">Bagikan Profil</button></div></div>
-              </section>
+              <div className="hidden md:block">{profileSummary}</div>
 
               <section className="rounded-xl bg-white dark:bg-[#071336] dark:border dark:border-white/10 p-5 sm:p-6 shadow-xs"><h2 className="text-2xl font-extrabold text-[#102B4D] dark:text-white">Informasi Singkat</h2><div className="mt-5 space-y-4"><SummaryRow icon={<User />} label="Nama" value={profileUser.name || '-'} /><SummaryRow icon={<Mail />} label="Email" value={userEmail || '-'} /><SummaryRow icon={<Phone />} label="Telepon" value={profile.phone || '-'} /><SummaryRow icon={<MapPin />} label="Domisili" value={profile.domicile || '-'} /><SummaryRow icon={<Calendar />} label="Tanggal Lahir" value={formatBirthDate(profile.birth_date)} /><SummaryRow icon={<User />} label="Jenis Kelamin" value={profile.gender || '-'} /><SummaryRow icon={<BriefcaseBusiness />} label="Profesi / Judul Profesional" value={profile.current_job_title || '-'} /><SummaryRow icon={<HeartHandshake />} label="Status Mencari Pekerjaan" value="Sedang mencari pekerjaan" /></div></section>
 
@@ -241,7 +277,7 @@ export default function PelamarProfile({ user: profileUser = {}, profile, access
                 )}
               </section>
 
-              <section className="rounded-xl bg-white dark:bg-[#071336] dark:border dark:border-white/10 p-5 sm:p-6 shadow-xs"><h2 className="text-2xl font-extrabold text-[#102B4D] dark:text-white">CV yang Tersimpan</h2>{profile.cv_url ? <><div className="mt-4 flex items-center gap-3 rounded-lg bg-[#EEF6FB] dark:bg-white/5 p-3"><FileText className="h-7 w-7 shrink-0 text-rose-500" /><div className="min-w-0"><p className="truncate text-sm font-bold text-[#173A55] dark:text-white">{formatSafeDocumentName(profile.cv_name, 'Curriculum Vitae (CV)', userName)}</p><p className="text-xs text-[#718494] dark:text-slate-400">Diunggah pada {profile.cv_updated_at ? formatDateFromIso(profile.cv_updated_at) : '-'}</p></div></div><div className="mt-3 grid grid-cols-2 gap-2"><a href={profile.cv_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Eye className="h-4 w-4" />Lihat CV</a><a href={profile.cv_url} download={`CV_${(userName || 'Pelamar').replace(/\s+/g, '_')}.pdf`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Download className="h-4 w-4" />Unduh CV</a></div></> : <p className="mt-4 text-sm text-[#9DAFBF] dark:text-slate-500">Belum ada CV tersimpan.</p>}</section>
+              <section className="rounded-xl bg-white dark:bg-[#071336] dark:border dark:border-white/10 p-5 sm:p-6 shadow-xs"><h2 className="text-2xl font-extrabold text-[#102B4D] dark:text-white">CV yang Tersimpan</h2>{profile.cv_url ? <><div className="mt-4 flex items-center gap-3 rounded-lg bg-[#EEF6FB] dark:bg-white/5 p-3"><FileText className="h-7 w-7 shrink-0 text-rose-500" /><div className="min-w-0"><p className="truncate text-sm font-bold text-[#173A55] dark:text-white">{formatSafeDocumentName(profile.cv_name, 'Curriculum Vitae (CV)', userName)}</p><p className="text-xs text-[#718494] dark:text-slate-400">Diunggah pada {profile.cv_updated_at ? formatDateFromIso(profile.cv_updated_at) : '-'}</p></div></div><div className="mt-3 grid grid-cols-2 gap-2"><a href={profile.cv_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Eye className="h-4 w-4" />Lihat CV</a><a href={profile.cv_url} download={`CV_${(userName || 'Pelamar').replace(/\s+/g, '_')}.pdf`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#1677A5] text-xs font-bold text-[#176C98] dark:text-sky-300 dark:hover:bg-white/10"><Download className="h-4 w-4" />Unduh CV</a></div><DeleteProfileCv /></> : <p className="mt-4 text-sm text-[#9DAFBF] dark:text-slate-500">Belum ada CV tersimpan.</p>}</section>
             </aside>
           </div>
         </div>

@@ -23,7 +23,7 @@ class DemoDataSeeder extends Seeder
 
         // 1. Admin Account
         $admin = User::firstOrCreate(
-            ['email' => 'admin@prosera.id'],
+            ['email' => 'admin@prosera.my.id'],
             [
                 'name' => 'Administrator Prosera',
                 'password' => $password,
@@ -93,7 +93,7 @@ class DemoDataSeeder extends Seeder
         // 3. Job Seeker Accounts (3 diverse disabilities)
         // Seeker A: Tuli / Rungu
         $seekerUser1 = User::firstOrCreate(
-            ['email' => 'budi.tuli@prosera.id'],
+            ['email' => 'budi.tuli@prosera.my.id'],
             [
                 'name' => 'Budi Santoso',
                 'password' => $password,
@@ -126,7 +126,7 @@ class DemoDataSeeder extends Seeder
 
         // Seeker B: Fisik / Kursi Roda
         $seekerUser2 = User::firstOrCreate(
-            ['email' => 'siti.fisik@prosera.id'],
+            ['email' => 'siti.fisik@prosera.my.id'],
             [
                 'name' => 'Siti Rahmawati',
                 'password' => $password,
@@ -159,7 +159,7 @@ class DemoDataSeeder extends Seeder
 
         // Seeker C: Rungu / Tuli
         $seekerUser3 = User::firstOrCreate(
-            ['email' => 'andi.rungu@prosera.id'],
+            ['email' => 'andi.rungu@prosera.my.id'],
             [
                 'name' => 'Andi Wijaya',
                 'password' => $password,

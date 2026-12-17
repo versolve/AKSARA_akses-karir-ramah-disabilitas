@@ -24,12 +24,16 @@ class CreateNewUser implements CreatesNewUsers
             ...$this->profileRules(),
             'role' => ['required', 'string', 'in:pelamar,perusahaan'],
             'password' => $this->passwordRules(),
+            'password_confirmation' => $this->passwordConfirmationRules(),
             'disability_types' => ['nullable', 'array'],
             'disability_types.*' => ['string'],
         ], [
             'email.email' => 'Format email belum valid.',
             'email.unique' => 'Email ini sudah digunakan. Silakan masuk atau gunakan email lain.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Password harus terdiri dari minimal :min karakter.',
+            'password.password.uncompromised' => 'Password ini pernah muncul dalam kebocoran data. Gunakan password lain.',
+            'password_confirmation.required' => 'Masukkan ulang password Anda.',
+            'password_confirmation.same' => 'Konfirmasi password tidak cocok.',
         ])->validate();
 
         return DB::transaction(function () use ($input): User {
@@ -49,7 +53,7 @@ class CreateNewUser implements CreatesNewUsers
                     'headline' => 'Pencari Kerja Inklusif',
                 ]);
 
-                if (!empty($input['disability_types'])) {
+                if (! empty($input['disability_types'])) {
                     $user->accessibilityProfile()->create([
                         'disability_types' => array_values(array_filter($input['disability_types'], 'is_string')),
                     ]);

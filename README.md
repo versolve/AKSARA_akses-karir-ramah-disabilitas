@@ -138,14 +138,64 @@ Akses aplikasi di browser melalui **`http://localhost:8000`**.
 
 ---
 
+## Deploy frontend mandiri ke Vercel
+
+Vercel menyajikan halaman awal dan aset React. Laravel tetap berjalan di hosting PHP bersama MySQL. Vercel meneruskan permintaan data, formulir, login, dan unduhan ke Laravel. Frontend dan backend perlu dideploy dari revisi yang sama.
+
+1. Deploy Laravel ke origin backend, misalnya `https://backend.example.com`. Set document root ke `public/`, siapkan database, dan jalankan migrasi serta `php artisan storage:link`.
+2. Siapkan project Vercel dan domain frontend yang stabil. Di `.env` Laravel, isi `APP_URL` dan `STANDALONE_FRONTEND_URL` dengan origin frontend tersebut, aktifkan `SESSION_SECURE_COOKIE=true`, dan biarkan `SESSION_DOMAIN` kosong agar cookie terikat ke host. Jalankan ulang `php artisan config:cache` setelah menyimpan perubahan.
+3. Build dari checkout yang memiliki PHP 8.3+, Composer, dan Node 22. Vite memakai Wayfinder, jadi tahap build ini juga menjalankan Artisan. Build tidak memerlukan kredensial database produksi.
+
+   Contoh PowerShell untuk build dan upload artifact ke domain produksi project frontend.
+
+   ```powershell
+   composer install
+   npm.cmd ci
+   npx.cmd vercel link
+   $env:PROSERA_BACKEND_URL = 'https://backend.example.com'
+   $env:STANDALONE_FRONTEND_URL = 'https://app.example.com'
+   npm.cmd run build:frontend
+   npx.cmd vercel deploy --prebuilt --prod
+   ```
+
+   Perintah build membuat `.vercel/output` berisi HTML, aset React, dan aturan routing Vercel. Gunakan domain frontend yang sama dengan `STANDALONE_FRONTEND_URL` saat menguji aplikasi. Untuk Google OAuth, daftarkan callback `https://app.example.com/auth/google/callback` di pengaturan Google dan sesuaikan `GOOGLE_REDIRECT_URI`.
+
+4. Uji halaman utama, buka langsung `/app/dashboard`, lalu cek login, logout, dan unggah file di domain frontend.
+
+Jika log audit atau throttle berbasis IP perlu alamat pengunjung, konfirmasi ke penyedia backend cara mempercayai IP pengunjung yang diteruskan oleh proxy.
+
+## Penyimpanan gambar dan dokumen
+
+Gambar publik seperti banner, logo, dan avatar dapat dilayani langsung dari Cloudflare R2 atau S3. CV, sertifikat, dan dokumen verifikasi memakai penyimpanan privat. Laravel mengecek sesi dan izin sebelum membuka dokumen atau memberi URL unduhan sementara.
+
+1. Buat dua bucket berbeda. Aktifkan URL publik hanya untuk bucket gambar. R2 menyediakan URL `r2.dev` untuk demo dan custom domain untuk caching produksi. Bucket dokumen tetap privat.
+2. Simpan kredensial di `.env` Laravel. Token perlu izin membaca dan menulis kedua bucket.
+
+   ```dotenv
+   AWS_ACCESS_KEY_ID=isi-di-laptop
+   AWS_SECRET_ACCESS_KEY=isi-di-laptop
+   AWS_DEFAULT_REGION=auto
+   AWS_ENDPOINT=https://ACCOUNT_ID.r2.cloudflarestorage.com
+   AWS_USE_PATH_STYLE_ENDPOINT=true
+   AWS_MEDIA_BUCKET=prosera-images
+   AWS_MEDIA_URL=https://domain-bucket-gambar
+   AWS_BUCKET=prosera-documents
+   ```
+
+3. Jalankan `composer install`, `php artisan config:clear`, lalu `php artisan media:copy-to-object-storage`. Perintah ini menyalin gambar yang diizinkan ke bucket publik dan dokumen ke bucket privat. Salinan lokal tetap tersedia untuk berkas lama.
+4. Setelah penyalinan sukses, isi `PUBLIC_MEDIA_DRIVER=s3` dan `DOCUMENT_STORAGE_DRIVER=s3` di `.env`. Jalankan `php artisan config:cache` dan restart `php artisan serve` jika memakai tunnel laptop.
+5. Build dan upload ulang frontend supaya rute baru `/documents/view` diteruskan ke Laravel. Coba buka gambar dan CV, lalu cek bahwa CV hanya dapat dibuka dari sesi akun yang berizin.
+
+Pada Nginx, blok akses statis ke `/storage/cvs/`, `/storage/certifications/`, dan `/storage/company_verifications/`. Laravel melayani berkas lama lewat rute dokumen.
+
 ## 🔑 Kredensial Akun Demo
 
-Setelah menjalankan `php artisan db:seed`, seluruh akun berikut siap digunakan untuk pengujian (semua kata sandi default: **`password123`**):
+Setelah menjalankan `php artisan db:seed`, gunakan akun berikut untuk pengujian lokal. Jika akun demo ikut diekspor ke hosting publik, ganti kata sandi defaultnya sebelum ekspor.
 
 ### 1. Akun Administrator
 | Peran | Email | Kata Sandi | Keterangan |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@prosera.id` | `password123` | Pengelola & verifikator platform |
+| **Administrator** | `admin@prosera.my.id` | `password123` | Pengelola & verifikator platform |
 
 ### 2. Akun Perusahaan & UMKM
 | Nama Entitas | Jenis | Email Login | Kata Sandi | Keterangan |
@@ -164,9 +214,19 @@ Setelah menjalankan `php artisan db:seed`, seluruh akun berikut siap digunakan u
 ### 3. Akun Pelamar
 | Nama | Email Login | Kata Sandi | Keterangan / Profil |
 | :--- | :--- | :--- | :--- |
-| **Budi Santoso** | `budi.tuli@prosera.id` | `password123` | Pelamar (Disabilitas Tuli / Rungu) — Frontend Developer |
-| **Siti Rahmawati** | `siti.fisik@prosera.id` | `password123` | Pelamar (Disabilitas Fisik) — Data Entry (Kursi Roda / Ram) |
-| **Andi Wijaya** | `andi.rungu@prosera.id` | `password123` | Pelamar (Disabilitas Rungu) — Live Chat QA (Komunikasi Tertulis) |
+| **Budi Santoso** | `budi.tuli@prosera.my.id` | `password123` | Pelamar (Disabilitas Tuli / Rungu) — Frontend Developer |
+| **Siti Rahmawati** | `siti.fisik@prosera.my.id` | `password123` | Pelamar (Disabilitas Fisik) — Data Entry (Kursi Roda / Ram) |
+| **Andi Wijaya** | `andi.rungu@prosera.my.id` | `password123` | Pelamar (Disabilitas Rungu) — Live Chat QA (Komunikasi Tertulis) |
+
+#### Pelamar tanpa disabilitas
+
+Tiga akun ini tersedia setelah impor SQL di `storage/app/private/demo-pelamar-umum/import-demo-pelamar-umum.sql`. Kata sandi ada di dokumen akun demo lokal dalam folder yang sama.
+
+| Nama | Email login | Skenario demo |
+| :--- | :--- | :--- |
+| **Nara Mahesa (Demo)** | `demo.pelamar.baru@prosera.my.id` | Email terverifikasi, profil masih kosong |
+| **Dara Adinata (Demo)** | `demo.pelamar.siap@prosera.my.id` | Profil terisi dan CV tersedia untuk melamar |
+| **Raka Pranata (Demo)** | `demo.pelamar.lamaran@prosera.my.id` | Dua lamaran dengan status ditinjau HR dan wawancara |
 
 ---
 

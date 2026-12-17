@@ -125,27 +125,18 @@ export default function ApplicationMessages({
   const isPelamar = auth?.user?.role === 'pelamar';
   const isCompany = auth?.user?.role === 'perusahaan';
   const LayoutComponent = isCompany ? CompanyLayout : AppLayout;
+  const query = new URLSearchParams(page.url.split('?')[1]?.split('#')[0]);
 
   // Determine initial selection
   const [isAdminSelected, setIsAdminSelected] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('admin') === 'true') return true;
-    }
+    if (query.get('admin') === 'true') return true;
     return !activeApplication && (adminAnnouncements.length > 0 || adminDirectMessages.length > 0);
   });
 
   // Mobile View Toggle: 'list' (show conversation list) | 'chat' (show active conversation thread)
-  const [mobileView, setMobileView] = useState<'list' | 'chat'>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('application_id') || params.get('admin') === 'true') {
-        return 'chat';
-      }
-    }
-    // Default to 'list' on small screens so users see their choices first without getting trapped
-    return 'list';
-  });
+  const [mobileView, setMobileView] = useState<'list' | 'chat'>(() =>
+    query.get('application_id') || query.get('admin') === 'true' ? 'chat' : 'list'
+  );
 
   const [search, setSearch] = useState('');
   const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'important'>('all');
@@ -304,7 +295,7 @@ export default function ApplicationMessages({
         className={
           isCompany
             ? "mx-auto max-w-[1440px] w-full px-4 py-3 sm:px-6 lg:px-7 flex flex-col h-[calc(100dvh-72px)] max-h-[calc(100dvh-72px)] overflow-hidden"
-            : "w-full py-2 sm:py-3 flex-1 flex flex-col min-h-0 h-[calc(100dvh-65px)] max-h-[calc(100dvh-65px)] overflow-hidden"
+            : "w-full py-2 sm:py-3 flex-1 flex flex-col min-h-0 h-[calc(100dvh_-_4rem_-_1px_-_var(--seeker-nav-height,0px))] max-h-[calc(100dvh_-_4rem_-_1px_-_var(--seeker-nav-height,0px))] overflow-hidden"
         }
       >
         {/* Master Chat Box - Full-height viewport container with scrollable panels */}

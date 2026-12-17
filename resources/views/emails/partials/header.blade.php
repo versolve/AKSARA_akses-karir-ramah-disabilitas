@@ -15,7 +15,7 @@
 <div class="header" style="{{ $headerBg }} padding: {{ $headerPadding }}; text-align: center; border-radius: 16px 16px 0 0;">
     @if(in_array($es->header_logo_type ?? 'text', ['image', 'both']) && !empty($es->header_logo_url))
         <div style="margin-bottom: 8px;">
-            <img src="{{ str_starts_with($es->header_logo_url, 'http') ? $es->header_logo_url : url($es->header_logo_url) }}" alt="{{ $es->header_logo_text ?? 'Prosera' }}" style="max-height: 40px; max-width: 180px; display: inline-block;" />
+            <img src="{{ url(\App\Services\PublicMedia::renderedUrl($es->header_logo_url)) }}" alt="{{ $es->header_logo_text ?? 'Prosera' }}" style="max-height: 40px; max-width: 180px; display: inline-block;" />
         </div>
     @endif
 

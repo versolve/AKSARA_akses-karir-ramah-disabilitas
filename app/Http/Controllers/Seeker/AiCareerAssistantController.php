@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Seeker;
 
 use App\Contracts\AiProviderInterface;
 use App\Http\Controllers\Controller;
+use App\Services\PrivateDocuments;
 use App\Models\AiHistory;
 use App\Models\AiJobMatch;
 use App\Models\JobSeekerProfile;
@@ -11,7 +12,6 @@ use App\Models\Vacancy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -305,14 +305,19 @@ class AiCareerAssistantController extends Controller
             ]);
         }
 
-        if (! Storage::disk('public')->exists($seeker->cv_path)) {
+        $source = PrivateDocuments::locate($seeker->cv_path)?->readStream($seeker->cv_path);
+        if (! is_resource($source)) {
             throw ValidationException::withMessages([
                 'source' => 'File CV profil tidak ditemukan di sistem.',
             ]);
         }
 
-        $this->ensureHistoryCapacity($seeker, 'cv_analysis');
-        $cvText = $this->extractCvText($seeker->cv_path);
+        try {
+            $this->ensureHistoryCapacity($seeker, 'cv_analysis');
+            $cvText = $this->extractCvText($source, $seeker->cv_path);
+        } finally {
+            fclose($source);
+        }
         $result = $this->normalizeCvResult($this->aiProvider->reviewCvAts($cvText, $validated['target_skills'] ?? []), $validated['target_skills'] ?? []);
         $this->saveAiHistory($seeker, 'cv_analysis', $result, 'profile');
 
@@ -373,9 +378,19 @@ class AiCareerAssistantController extends Controller
         );
     }
 
-    private function extractCvText(string $path): string
+    /** @param resource $source */
+    private function extractCvText($source, string $path): string
     {
-        return $this->extractFileText(Storage::disk('public')->path($path), pathinfo($path, PATHINFO_EXTENSION));
+        $temp = tmpfile();
+        throw_unless(is_resource($temp), \RuntimeException::class, 'File sementara CV tidak tersedia.');
+
+        try {
+            stream_copy_to_stream($source, $temp);
+
+            return $this->extractFileText(stream_get_meta_data($temp)['uri'], pathinfo($path, PATHINFO_EXTENSION));
+        } finally {
+            fclose($temp);
+        }
     }
 
     private function extractUploadedCvText(UploadedFile $file): string
