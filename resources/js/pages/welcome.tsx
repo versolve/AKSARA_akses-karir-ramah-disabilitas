@@ -663,7 +663,10 @@ export default function Welcome({
               </a>
             </div>
 
-            <p className="text-slate-400">© 2026 Prosera. Pemrograman Web Enterprise.</p>
+            <div className="space-y-1 text-center text-slate-400 lg:text-right">
+              <p>© 2026 · Universitas Mercu Buana</p>
+              <p>Crafted by <span className="font-semibold text-slate-200">Tim Dev Orbit Prosera</span></p>
+            </div>
           </div>
         </footer>
         </div>
