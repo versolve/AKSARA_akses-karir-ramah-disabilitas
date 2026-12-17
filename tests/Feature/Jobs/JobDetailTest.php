@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Jobs;
 
+use App\Models\Application;
 use App\Models\CompanyProfile;
 use App\Models\JobSeekerProfile;
 use App\Models\User;
@@ -16,6 +17,23 @@ use Tests\TestCase;
 class JobDetailTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_job_detail_only_supplies_the_current_seekers_application_id(): void
+    {
+        $vacancy = Vacancy::factory()->create(['status' => 'active']);
+        $user = User::factory()->create(['role' => 'pelamar']);
+        $profile = JobSeekerProfile::factory()->create(['user_id' => $user->id]);
+        $application = Application::factory()->create([
+            'job_seeker_profile_id' => $profile->id,
+            'vacancy_id' => $vacancy->id,
+        ]);
+
+        $url = '/jobs/'.$vacancy->slug;
+        $this->get($url)->assertInertia(fn (Assert $page) => $page->where('applicationId', null));
+        $this->actingAs($user)->get($url)->assertInertia(fn (Assert $page) => $page
+            ->where('alreadyApplied', true)
+            ->where('applicationId', $application->id));
+    }
 
     public function test_can_view_active_job_detail_page(): void
     {
@@ -53,11 +71,11 @@ class JobDetailTest extends TestCase
 
     public function test_job_detail_hides_raw_profile_cv_filename(): void
     {
-        Storage::fake('public');
+        Storage::fake('documents');
 
         $cvPath = UploadedFile::fake()
             ->create('my-secret-original-cv.pdf', 300, 'application/pdf')
-            ->store('cvs/profile', 'public');
+            ->store('cvs/profile', 'documents');
 
         $pelamar = User::factory()->create([
             'name' => 'Budi Santoso',

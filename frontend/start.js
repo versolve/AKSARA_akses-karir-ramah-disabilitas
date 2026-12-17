@@ -57,9 +57,49 @@ function waitForWelcomeHero(app) {
     });
 }
 
+function startLoadingTips(status) {
+    const tip = status.querySelector('.startup-tip');
+    const control = status.querySelector('.startup-tip-control');
+    if (!tip || !control) return;
+
+    const tips = [
+        tip.textContent,
+        'Cek perkembangan lamaranmu lewat menu Lamaran Saya.',
+        'Gunakan Analisis CV untuk mengecek keterbacaan CV sebelum melamar.',
+        'Cari label Ramah Disabilitas dan cek fasilitas yang disediakan perusahaan.',
+    ];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let tipIndex = 0;
+    let timer;
+
+    function rotateTips(rotate) {
+        window.clearInterval(timer);
+        timer = rotate ? window.setInterval(() => {
+            tipIndex = (tipIndex + 1) % tips.length;
+            tip.textContent = tips[tipIndex];
+        }, 6500) : undefined;
+        control.textContent = rotate ? 'Jeda tips' : 'Putar tips';
+    }
+
+    function updateMotionPreference() {
+        rotateTips(!reduceMotion.matches);
+    }
+
+    updateMotionPreference();
+    control.hidden = false;
+    control.addEventListener('click', () => rotateTips(timer === undefined));
+    reduceMotion.addEventListener('change', updateMotionPreference);
+
+    return () => {
+        window.clearInterval(timer);
+        reduceMotion.removeEventListener('change', updateMotionPreference);
+    };
+}
+
 async function start() {
     const app = document.getElementById('app');
     const status = document.getElementById('loading-status');
+    const stopTips = startLoadingTips(status);
 
     try {
         const { page, url } = await loadPage(window.location.href);
@@ -93,9 +133,11 @@ async function start() {
         console.error('Prosera failed to load.', error);
         status.dataset.state = 'error';
         status.querySelector('[role="status"]').textContent = 'Prosera belum bisa dimuat.';
-        const retry = status.querySelector('button');
+        const retry = status.querySelector('.startup-retry') ?? status.querySelector('button');
         retry.hidden = false;
         retry.addEventListener('click', () => window.location.reload());
+    } finally {
+        stopTips?.();
     }
 }
 

@@ -125,27 +125,18 @@ export default function ApplicationMessages({
   const isPelamar = auth?.user?.role === 'pelamar';
   const isCompany = auth?.user?.role === 'perusahaan';
   const LayoutComponent = isCompany ? CompanyLayout : AppLayout;
+  const query = new URLSearchParams(page.url.split('?')[1]?.split('#')[0]);
 
   // Determine initial selection
   const [isAdminSelected, setIsAdminSelected] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('admin') === 'true') return true;
-    }
+    if (query.get('admin') === 'true') return true;
     return !activeApplication && (adminAnnouncements.length > 0 || adminDirectMessages.length > 0);
   });
 
   // Mobile View Toggle: 'list' (show conversation list) | 'chat' (show active conversation thread)
-  const [mobileView, setMobileView] = useState<'list' | 'chat'>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('application_id') || params.get('admin') === 'true') {
-        return 'chat';
-      }
-    }
-    // Default to 'list' on small screens so users see their choices first without getting trapped
-    return 'list';
-  });
+  const [mobileView, setMobileView] = useState<'list' | 'chat'>(() =>
+    query.get('application_id') || query.get('admin') === 'true' ? 'chat' : 'list'
+  );
 
   const [search, setSearch] = useState('');
   const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'important'>('all');

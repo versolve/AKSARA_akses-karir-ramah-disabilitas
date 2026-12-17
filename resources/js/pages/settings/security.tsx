@@ -9,22 +9,29 @@ import { UnsavedChangesGuard } from '@/components/unsaved-changes-dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/security';
+import type { Auth } from '@/types';
 import { Form, Head, usePage } from '@inertiajs/react';
-import { Check, Info, Lock, ShieldCheck } from 'lucide-react';
-import { useRef } from 'react';
+import { Check, Info, Lock, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 
 type Props = {
     passwordRules: string;
+    minimumPasswordLength?: number;
 } & ManagePasskeysProps &
     ManageTwoFactorProps;
 
 export default function Security(props: Props) {
     const page = usePage();
-    const hasPassword = Boolean(
-        (page.props.auth as { user?: { has_password?: boolean } })?.user?.has_password ?? true,
-    );
+    const auth = page.props.auth as Auth | undefined;
+    const hasPassword = Boolean(auth?.user?.has_password ?? true);
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
+    const [password, setPassword] = useState('');
+    const [confirmation, setConfirmation] = useState('');
+    const minimumPasswordLength = props.minimumPasswordLength ?? 8;
+    const hasMinimumLength = [...password].length >= minimumPasswordLength;
+    const passwordsMatch = password === confirmation;
+    const PasswordLengthIcon = hasMinimumLength ? Check : X;
 
     return (
         <div className="space-y-6">
@@ -38,7 +45,7 @@ export default function Security(props: Props) {
                     </h2>
                     <p className="mt-1 text-xs text-[#64748B] sm:text-sm dark:text-slate-400">
                         {hasPassword
-                            ? 'Pastikan akun Anda menggunakan kata sandi yang kuat dan unik untuk menjaga keamanan akun Anda.'
+                            ? 'Anda bisa menggabungkan beberapa kata yang mudah diingat untuk membuat kata sandi sendiri.'
                             : 'Akun Anda terdaftar menggunakan Google sehingga belum memiliki kata sandi. Buat kata sandi agar Anda juga bisa masuk dengan email atau melakukan konfirmasi keamanan.'}
                     </p>
                 </div>
@@ -57,12 +64,11 @@ export default function Security(props: Props) {
                     options={{
                         preserveScroll: true,
                     }}
-                    resetOnError={[
-                        'password',
-                        'password_confirmation',
-                        'current_password',
-                    ]}
                     resetOnSuccess
+                    onSuccess={() => {
+                        setPassword('');
+                        setConfirmation('');
+                    }}
                     onError={(errors) => {
                         if (errors.password) {
                             passwordInput.current?.focus();
@@ -74,9 +80,17 @@ export default function Security(props: Props) {
                     }}
                     className="space-y-5"
                 >
-                    {({ errors, processing, isDirty }) => (
+                    {({ errors, processing, isDirty, clearErrors }) => (
                         <>
                             <UnsavedChangesGuard isDirty={isDirty} isSubmitting={processing} />
+                            <input
+                                type="text"
+                                name="username"
+                                autoComplete="username"
+                                value={auth?.user?.email ?? ''}
+                                readOnly
+                                hidden
+                            />
                             {/* Kata Sandi Saat Ini (hanya jika akun sudah memiliki password) */}
                             {hasPassword && (
                                 <div className="space-y-1.5">
@@ -91,6 +105,7 @@ export default function Security(props: Props) {
                                         ref={currentPasswordInput}
                                         name="current_password"
                                         autoComplete="current-password"
+                                        required
                                         placeholder="Masukkan kata sandi saat ini"
                                         className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] transition placeholder:text-slate-400 focus:border-[#123B5D] focus:bg-white focus:ring-2 focus:ring-[#123B5D]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
                                     />
@@ -114,14 +129,33 @@ export default function Security(props: Props) {
                                     ref={passwordInput}
                                     name="password"
                                     autoComplete="new-password"
-                                    placeholder="Minimal 8 karakter"
+                                    placeholder={`Minimal ${minimumPasswordLength} karakter`}
+                                    required
+                                    value={password}
+                                    onChange={(event) => {
+                                        setPassword(event.target.value);
+                                        clearErrors('password', 'password_confirmation');
+                                    }}
+                                    aria-describedby="settings-password-requirements settings-password-error"
+                                    aria-invalid={Boolean(errors.password)}
                                     passwordrules={props.passwordRules}
                                     className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] transition placeholder:text-slate-400 focus:border-[#123B5D] focus:bg-white focus:ring-2 focus:ring-[#123B5D]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
                                 />
-                                <InputError
-                                    className="text-xs text-rose-600 dark:text-rose-400"
-                                    message={errors.password}
-                                />
+                                <div id="settings-password-error" aria-live="polite">
+                                    <InputError
+                                        className="text-xs text-rose-600 dark:text-rose-400"
+                                        message={errors.password}
+                                    />
+                                </div>
+                                <ul id="settings-password-requirements" className="text-xs">
+                                    <li className={`flex items-center gap-1.5 ${hasMinimumLength ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+                                        <PasswordLengthIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                                        <span>
+                                            <span className="sr-only">{hasMinimumLength ? 'Terpenuhi: ' : 'Belum terpenuhi: '}</span>
+                                            Minimal {minimumPasswordLength} karakter
+                                        </span>
+                                    </li>
+                                </ul>
                             </div>
 
                             {/* Konfirmasi Kata Sandi Baru */}
@@ -137,33 +171,30 @@ export default function Security(props: Props) {
                                     name="password_confirmation"
                                     autoComplete="new-password"
                                     placeholder="Ulangi kata sandi baru"
+                                    required
+                                    value={confirmation}
+                                    onChange={(event) => {
+                                        setConfirmation(event.target.value);
+                                        clearErrors('password_confirmation');
+                                    }}
+                                    aria-describedby="settings-password-confirmation-error"
+                                    aria-invalid={Boolean((confirmation && !passwordsMatch) || errors.password_confirmation)}
                                     passwordrules={props.passwordRules}
                                     className="h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#102B4B] transition placeholder:text-slate-400 focus:border-[#123B5D] focus:bg-white focus:ring-2 focus:ring-[#123B5D]/20 sm:text-sm dark:border-white/10 dark:bg-[#0B1736] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#38BDF8] dark:focus:bg-[#0B1736]"
                                 />
-                                <InputError
-                                    className="text-xs text-rose-600 dark:text-rose-400"
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
-
-                            {/* Tips Keamanan Sandi */}
-                            <div className="rounded-2xl border border-[#D0E5F0] bg-[#F0F8FC] p-4 text-xs text-[#123B5D] dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-200">
-                                <div className="flex items-center gap-2 font-bold">
-                                    <ShieldCheck className="h-4 w-4 text-[#123B5D] dark:text-[#38BDF8]" />
-                                    <span>Rekomendasi Kata Sandi Aman:</span>
+                                <div id="settings-password-confirmation-error" aria-live="polite">
+                                    <InputError
+                                        className="text-xs text-rose-600 dark:text-rose-400"
+                                        message={confirmation && !passwordsMatch ? 'Konfirmasi password tidak cocok.' : errors.password_confirmation}
+                                    />
                                 </div>
-                                <ul className="mt-2 space-y-1 pl-6 text-[#475569] dark:text-slate-300">
-                                    <li className="list-disc">Minimal 8 karakter atau lebih</li>
-                                    <li className="list-disc">Gunakan perpaduan huruf besar, huruf kecil, dan angka</li>
-                                    <li className="list-disc">Hindari menggunakan informasi pribadi seperti tanggal lahir</li>
-                                </ul>
                             </div>
 
                             {/* Tombol Simpan */}
                             <div className="flex items-center justify-end pt-2">
                                 <Button
                                     type="submit"
-                                    disabled={processing}
+                                    disabled={processing || !hasMinimumLength || !passwordsMatch}
                                     data-test="update-password-button"
                                     className="flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-cta px-6 py-2.5 text-xs font-bold text-white shadow-sm transition disabled:opacity-50 sm:text-sm"
                                 >

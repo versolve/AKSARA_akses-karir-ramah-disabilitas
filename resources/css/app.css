@@ -150,6 +150,13 @@
     color-scheme: dark;
 }
 
+@media (hover: none) and (pointer: coarse) {
+    html,
+    [data-swipe-refresh] {
+        overscroll-behavior-y: contain;
+    }
+}
+
 @layer base {
     :root {
         --font-scale: 1;

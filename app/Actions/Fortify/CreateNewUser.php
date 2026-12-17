@@ -2,18 +2,16 @@
 
 namespace App\Actions\Fortify;
 
+use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
 {
-    use ProfileValidationRules;
-
-    public const MIN_PASSWORD_LENGTH = 8;
+    use PasswordValidationRules, ProfileValidationRules;
 
     /**
      * Validate and create a newly registered user.
@@ -25,14 +23,8 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'role' => ['required', 'string', 'in:pelamar,perusahaan'],
-            'password' => [
-                'bail',
-                'required',
-                'string',
-                Password::min(self::MIN_PASSWORD_LENGTH)
-                    ->when(app()->isProduction(), fn (Password $rule) => $rule->uncompromised()),
-            ],
-            'password_confirmation' => ['required', 'string', 'same:password'],
+            'password' => $this->passwordRules(),
+            'password_confirmation' => $this->passwordConfirmationRules(),
             'disability_types' => ['nullable', 'array'],
             'disability_types.*' => ['string'],
         ], [

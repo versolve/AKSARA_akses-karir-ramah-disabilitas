@@ -7,8 +7,8 @@ const interactiveArea =
     'button, input, select, textarea, [contenteditable], [role="dialog"], [role="menu"], [role="listbox"], header, nav, aside';
 const swipeDistance = 72;
 
-function isAtBottom(region: Element): boolean {
-    return region.scrollHeight - region.clientHeight - region.scrollTop <= 2;
+function isAtTop(region: Element): boolean {
+    return region.scrollTop <= 2;
 }
 
 export function SwipeToRefresh() {
@@ -43,7 +43,7 @@ export function SwipeToRefresh() {
                     ? null
                     : document.scrollingElement);
 
-            if (!region || !isAtBottom(region)) {
+            if (!region || !isAtTop(region)) {
                 return;
             }
 
@@ -80,12 +80,12 @@ export function SwipeToRefresh() {
                 end?.identifier !== pending.start.identifier ||
                 window.location.href !== pending.url ||
                 !pending.region.isConnected ||
-                !isAtBottom(pending.region)
+                !isAtTop(pending.region)
             ) {
                 return;
             }
 
-            const distance = pending.start.clientY - end.clientY;
+            const distance = end.clientY - pending.start.clientY;
             if (
                 distance < swipeDistance ||
                 distance <= Math.abs(pending.start.clientX - end.clientX)

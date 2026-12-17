@@ -7,6 +7,14 @@ use Illuminate\Validation\Rules\Password;
 
 trait PasswordValidationRules
 {
+    public const MIN_PASSWORD_LENGTH = 8;
+
+    protected function newPasswordRule(): Password
+    {
+        return Password::min(self::MIN_PASSWORD_LENGTH)
+            ->when(app()->isProduction(), fn (Password $rule) => $rule->uncompromised());
+    }
+
     /**
      * Get the validation rules used to validate passwords.
      *
@@ -14,7 +22,12 @@ trait PasswordValidationRules
      */
     protected function passwordRules(): array
     {
-        return ['required', 'string', Password::default(), 'confirmed'];
+        return ['bail', 'required', 'string', $this->newPasswordRule()];
+    }
+
+    protected function passwordConfirmationRules(): array
+    {
+        return ['required', 'string', 'same:password'];
     }
 
     /**

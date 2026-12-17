@@ -35,6 +35,7 @@ class ProfileCvUploadTest extends TestCase
 
     public function test_pelamar_can_delete_primary_cv(): void
     {
+        config(['filesystems.disks.public.driver' => 'local']);
         Storage::fake('documents')->put('cvs/profile/sample.pdf', 'sample');
         Storage::fake('local');
         Storage::fake('public');

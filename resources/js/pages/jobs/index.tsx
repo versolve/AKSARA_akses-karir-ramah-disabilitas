@@ -188,16 +188,18 @@ interface Props {
         experience_level?: string;
         only_favorites?: boolean;
         recommended?: boolean;
+        sort?: 'newest' | 'relevant';
     };
+    filterOptions?: { locations: string[]; industries: string[] };
     savedVacancyIds?: number[];
     applicantPreferences?: ApplicantPreferences;
 }
 
-const locationOptions = ['Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta', 'Semarang'];
 const jobTypeOptions = [
     { id: 'full-time', label: 'Full Time' },
     { id: 'part-time', label: 'Part Time' },
     { id: 'freelance', label: 'Freelance' },
+    { id: 'contract', label: 'Kontrak' },
     { id: 'internship', label: 'Magang' },
 ];
 const workModelOptions = [
@@ -211,18 +213,6 @@ const accessibilityOptions = [
     { id: 'remote_option', label: 'Dapat Bekerja Remote' },
     { id: 'written_communication', label: 'Komunikasi Tertulis' },
 ];
-const mobileFilterFields = [
-    { key: 'location', label: 'Lokasi', options: locationOptions.map((city) => ({ id: city, label: city })) },
-    { key: 'job_type', label: 'Jenis Pekerjaan', options: jobTypeOptions },
-    { key: 'work_model', label: 'Model Kerja', options: workModelOptions },
-    { key: 'accessibility', label: 'Akomodasi', options: accessibilityOptions },
-    { key: 'industry', label: 'Industri', options: [
-        { id: 'Teknologi Informasi', label: 'Teknologi Informasi' },
-        { id: 'Layanan Pelanggan', label: 'Layanan Pelanggan' },
-        { id: 'Administrasi', label: 'Administrasi & Keuangan' },
-        { id: 'Kreatif', label: 'Desain & Kreatif' },
-    ] },
-] as const;
 const mobileFilterToggles = [
     { key: 'recommended', label: 'Rekomendasi profil' },
     { key: 'only_favorites', label: 'Lowongan favorit' },
@@ -231,6 +221,7 @@ const mobileFilterToggles = [
 export default function JobsIndex({
     vacancies,
     filters,
+    filterOptions,
     savedVacancyIds = [],
     applicantPreferences,
 }: Props): ReactElement {
@@ -242,16 +233,21 @@ export default function JobsIndex({
     const [nextPageUrl, setNextPageUrl] = useState<string | null>(vacancies.next_page_url ?? null);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
+    const loadMoreRequest = useRef<AbortController | null>(null);
 
     const [search, setSearch] = useState(filters.search ?? '');
-    const [workModel, setWorkModel] = useState(filters.work_model ?? '');
-    const [jobType, setJobType] = useState(filters.job_type ?? '');
-    const [accessibility, setAccessibility] = useState(
-        filters.accessibility ?? '',
-    );
-    const [location, setLocation] = useState(filters.location ?? '');
-    const [onlyFavorites, setOnlyFavorites] = useState(Boolean(filters.only_favorites));
-    const [isRecommended, setIsRecommended] = useState(Boolean(filters.recommended));
+    const { work_model: workModel = '', job_type: jobType = '', accessibility = '', location = '', industry = '' } = filters;
+    const onlyFavorites = Boolean(auth?.user && ['1', 'true', 'on', 'yes'].includes(String(filters.only_favorites).toLowerCase()));
+    const isRecommended = Boolean(auth?.user && filters.recommended);
+    const locationOptions = [...new Set([...(filterOptions?.locations ?? []), location].filter(Boolean))];
+    const industryOptions = [...new Set([...(filterOptions?.industries ?? []), industry].filter(Boolean))];
+    const mobileFilterFields = [
+        { key: 'location', label: 'Lokasi', options: locationOptions.map((city) => ({ id: city, label: city })) },
+        { key: 'job_type', label: 'Jenis Pekerjaan', options: jobTypeOptions },
+        { key: 'work_model', label: 'Model Kerja', options: workModelOptions },
+        { key: 'accessibility', label: 'Akomodasi', options: accessibilityOptions },
+        { key: 'industry', label: 'Industri', options: industryOptions.map((name) => ({ id: name, label: name })) },
+    ] as const;
     const [speakingJobId, setSpeakingJobId] = useState<number | null>(null);
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
     const [mobileDraft, setMobileDraft] = useState<Props['filters']>({});
@@ -264,13 +260,7 @@ export default function JobsIndex({
 
     useEffect(() => {
         setSearch(filters.search ?? '');
-        setWorkModel(filters.work_model ?? '');
-        setJobType(filters.job_type ?? '');
-        setAccessibility(filters.accessibility ?? '');
-        setLocation(filters.location ?? '');
-        setOnlyFavorites(Boolean(filters.only_favorites));
-        setIsRecommended(Boolean(filters.recommended));
-    }, [filters]);
+    }, [filters.search]);
 
     const handleToggleFavorite = (e: React.MouseEvent, vacancyId: number): void => {
         e.stopPropagation();
@@ -300,30 +290,28 @@ export default function JobsIndex({
 
     const isFilteringJobs = useNavigationLoading({ pathPrefix: '/jobs' });
 
-    const appliedMobileFilters = {
-        search: filters.search,
-        location: filters.location,
-        job_type: filters.job_type,
-        work_model: filters.work_model,
-        accessibility: filters.accessibility,
-        industry: filters.industry,
-        recommended: Boolean(auth?.user && filters.recommended),
-        only_favorites: Boolean(auth?.user && ['1', 'true', 'on', 'yes'].includes(String(filters.only_favorites).toLowerCase())),
+    const appliedFilters = {
+        ...filters,
+        recommended: isRecommended,
+        only_favorites: onlyFavorites,
     };
     const mobileFilterChips = [
         ...mobileFilterFields.flatMap(({ key, options }) => {
-            const value = appliedMobileFilters[key];
+            const value = appliedFilters[key];
             return value ? [{ key, label: options.find((option) => option.id === value)?.label ?? value }] : [];
         }),
-        ...mobileFilterToggles.filter(({ key }) => appliedMobileFilters[key]),
+        ...mobileFilterToggles.filter(({ key }) => appliedFilters[key]),
     ];
 
-    const applyMobileFilters = (values: Props['filters']): void => {
+    const visitJobs = (values: Props['filters']): void => {
         router.get(
             '/jobs',
             Object.fromEntries(Object.entries(values).filter(([, value]) => value)),
             { preserveState: true },
         );
+    };
+    const updateFilters = (changes: Props['filters'] = {}): void => {
+        visitJobs({ ...appliedFilters, search: search.trim(), ...changes });
     };
 
     useEffect(() => {
@@ -343,6 +331,7 @@ export default function JobsIndex({
         Boolean(jobType),
         Boolean(workModel),
         Boolean(accessibility),
+        Boolean(industry),
         Boolean(onlyFavorites),
         Boolean(isRecommended),
     ].filter(Boolean).length;
@@ -384,32 +373,14 @@ export default function JobsIndex({
         };
     }, []);
 
-    const applyFilters = (e?: FormEvent): void => {
-        if (e) e.preventDefault();
-        router.get(
-            '/jobs',
-            {
-                search: search || undefined,
-                work_model: workModel || undefined,
-                job_type: jobType || undefined,
-                accessibility: accessibility || undefined,
-                location: location || undefined,
-                only_favorites: onlyFavorites ? true : undefined,
-                recommended: isRecommended ? true : undefined,
-            },
-            { preserveState: true },
-        );
+    const applyFilters = (event: FormEvent): void => {
+        event.preventDefault();
+        updateFilters();
     };
 
     const resetFilters = (): void => {
         setSearch('');
-        setWorkModel('');
-        setJobType('');
-        setAccessibility('');
-        setLocation('');
-        setOnlyFavorites(false);
-        setIsRecommended(false);
-        router.get('/jobs');
+        visitJobs({});
     };
 
     const toggleRecommended = (): void => {
@@ -417,84 +388,18 @@ export default function JobsIndex({
             router.visit('/login');
             return;
         }
-        const nextVal = !isRecommended;
-        setIsRecommended(nextVal);
-        router.get(
-            '/jobs',
-            {
-                search: search || undefined,
-                work_model: workModel || undefined,
-                job_type: jobType || undefined,
-                accessibility: accessibility || undefined,
-                location: location || undefined,
-                only_favorites: onlyFavorites ? true : undefined,
-                recommended: nextVal ? true : undefined,
-            },
-            { preserveState: true }
-        );
+
+        updateFilters({ recommended: !isRecommended });
     };
 
     const handleKeywordClick = (keyword: string): void => {
-        if (search.toLowerCase() === keyword.toLowerCase()) {
-            setSearch('');
-            router.get(
-                '/jobs',
-                {
-                    search: undefined,
-                    work_model: workModel || undefined,
-                    job_type: jobType || undefined,
-                    accessibility: accessibility || undefined,
-                    location: location || undefined,
-                    only_favorites: onlyFavorites ? true : undefined,
-                    recommended: isRecommended ? true : undefined,
-                },
-                { preserveState: true }
-            );
-        } else {
-            setSearch(keyword);
-            router.get(
-                '/jobs',
-                {
-                    search: keyword,
-                    work_model: workModel || undefined,
-                    job_type: jobType || undefined,
-                    accessibility: accessibility || undefined,
-                    location: location || undefined,
-                    only_favorites: onlyFavorites ? true : undefined,
-                    recommended: isRecommended ? true : undefined,
-                },
-                { preserveState: true }
-            );
-        }
+        const nextSearch = search.toLowerCase() === keyword.toLowerCase() ? '' : keyword;
+        setSearch(nextSearch);
+        updateFilters({ search: nextSearch });
     };
 
     const handleWorkModelClick = (model: string): void => {
-        const nextModel = workModel === model ? '' : model;
-        setWorkModel(nextModel);
-        router.get(
-            '/jobs',
-            {
-                search: search || undefined,
-                work_model: nextModel || undefined,
-                job_type: jobType || undefined,
-                accessibility: accessibility || undefined,
-                location: location || undefined,
-                only_favorites: onlyFavorites ? true : undefined,
-                recommended: isRecommended ? true : undefined,
-            },
-            { preserveState: true }
-        );
-    };
-
-    const resetAllQuickFilters = (): void => {
-        setSearch('');
-        setIsRecommended(false);
-        setWorkModel('');
-        setJobType('');
-        setAccessibility('');
-        setLocation('');
-        setOnlyFavorites(false);
-        router.get('/jobs');
+        updateFilters({ work_model: workModel === model ? '' : model });
     };
 
     const handleSpeak = (
@@ -527,31 +432,37 @@ export default function JobsIndex({
         setJobItems(vacancies.data);
         setNextPageUrl(vacancies.next_page_url ?? null);
         setIsLoadingMore(false);
+        return () => {
+            loadMoreRequest.current?.abort();
+            loadMoreRequest.current = null;
+        };
     }, [vacancies]);
 
     const loadMoreJobs = useCallback(async () => {
-        if (!nextPageUrl || isLoadingMore || typeof window === 'undefined') return;
+        if (!nextPageUrl || loadMoreRequest.current || isFilteringJobs) return;
+
+        const request = new AbortController();
+        loadMoreRequest.current = request;
         setIsLoadingMore(true);
 
         try {
             const url = new URL(nextPageUrl, window.location.origin);
             url.searchParams.set('load_more', '1');
-            const response = await fetch(url.toString(), {
+            const response = await fetch(url.pathname + url.search, {
+                signal: request.signal,
                 headers: {
                     Accept: 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
                 },
             });
 
-            if (!response.ok) {
-                setIsLoadingMore(false);
-                return;
-            }
+            if (!response.ok) return;
 
             const payload = (await response.json()) as {
                 data?: VacancyItem[];
                 next_page_url?: string | null;
             };
+            if (request.signal.aborted) return;
 
             const incoming = Array.isArray(payload.data) ? payload.data : [];
             setJobItems((prev) => {
@@ -563,9 +474,12 @@ export default function JobsIndex({
         } catch {
             // Keep current items on transient network failure
         } finally {
-            setIsLoadingMore(false);
+            if (loadMoreRequest.current === request) {
+                loadMoreRequest.current = null;
+                setIsLoadingMore(false);
+            }
         }
-    }, [nextPageUrl, isLoadingMore]);
+    }, [nextPageUrl, isFilteringJobs]);
 
     useEffect(() => {
         if (!nextPageUrl || typeof IntersectionObserver === 'undefined') return;
@@ -722,15 +636,7 @@ export default function JobsIndex({
                             <select
                                 id="filter-location"
                                 value={location}
-                                onChange={(e) => {
-                                    setLocation(e.target.value);
-                                    setSearch(e.target.value);
-                                    router.get(
-                                        '/jobs',
-                                        { search: e.target.value || undefined },
-                                        { preserveState: true },
-                                    );
-                                }}
+                                onChange={(event) => updateFilters({ location: event.target.value })}
                                 className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#123B5D] focus:bg-white dark:focus:bg-[#071336]"
                             >
                                 <option value="" className="dark:bg-[#071336]">Semua Lokasi</option>
@@ -755,22 +661,7 @@ export default function JobsIndex({
                                         <input
                                             type="checkbox"
                                             checked={jobType === item.id}
-                                            onChange={() => {
-                                                const newType =
-                                                    jobType === item.id
-                                                        ? ''
-                                                        : item.id;
-                                                setJobType(newType);
-                                                router.get(
-                                                    '/jobs',
-                                                    {
-                                                        job_type:
-                                                            newType ||
-                                                            undefined,
-                                                    },
-                                                    { preserveState: true },
-                                                );
-                                            }}
+                                            onChange={() => updateFilters({ job_type: jobType === item.id ? '' : item.id })}
                                             className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#123B5D]"
                                         />
                                         <span>{item.label}</span>
@@ -790,19 +681,14 @@ export default function JobsIndex({
                             </label>
                             <select
                                 id="filter-industry"
+                                value={industry}
+                                onChange={(event) => updateFilters({ industry: event.target.value })}
                                 className="w-full rounded-xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC] dark:bg-[#050E2E] p-2.5 text-xs text-[#102B4B] dark:text-white outline-none focus:border-[#123B5D] focus:bg-white dark:focus:bg-[#071336]"
                             >
                                 <option value="" className="dark:bg-[#071336]">Semua Industri</option>
-                                <option value="it" className="dark:bg-[#071336]">Teknologi Informasi</option>
-                                <option value="service" className="dark:bg-[#071336]">
-                                    Layanan Pelanggan
-                                </option>
-                                <option value="admin" className="dark:bg-[#071336]">
-                                    Administrasi & Keuangan
-                                </option>
-                                <option value="creative" className="dark:bg-[#071336]">
-                                    Desain & Kreatif
-                                </option>
+                                {industryOptions.map((name) => (
+                                    <option key={name} value={name}>{name}</option>
+                                ))}
                             </select>
                         </div>
 
@@ -821,21 +707,7 @@ export default function JobsIndex({
                                         <input
                                             type="checkbox"
                                             checked={accessibility === item.id}
-                                            onChange={() => {
-                                                const newAcc =
-                                                    accessibility === item.id
-                                                        ? ''
-                                                        : item.id;
-                                                setAccessibility(newAcc);
-                                                router.get(
-                                                    '/jobs',
-                                                    {
-                                                        accessibility:
-                                                            newAcc || undefined,
-                                                    },
-                                                    { preserveState: true },
-                                                );
-                                            }}
+                                            onChange={() => updateFilters({ accessibility: accessibility === item.id ? '' : item.id })}
                                             className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#123B5D]"
                                         />
                                         <span>{item.label}</span>
@@ -859,22 +731,7 @@ export default function JobsIndex({
                                         <input
                                             type="checkbox"
                                             checked={workModel === item.id}
-                                            onChange={() => {
-                                                const newModel =
-                                                    workModel === item.id
-                                                        ? ''
-                                                        : item.id;
-                                                setWorkModel(newModel);
-                                                router.get(
-                                                    '/jobs',
-                                                    {
-                                                        work_model:
-                                                            newModel ||
-                                                            undefined,
-                                                    },
-                                                    { preserveState: true },
-                                                );
-                                            }}
+                                            onChange={() => updateFilters({ work_model: workModel === item.id ? '' : item.id })}
                                             className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#123B5D] focus:ring-[#123B5D]"
                                         />
                                         <span>{item.label}</span>
@@ -890,20 +747,7 @@ export default function JobsIndex({
                                     <input
                                         type="checkbox"
                                         checked={onlyFavorites}
-                                        onChange={(e) => {
-                                            setOnlyFavorites(e.target.checked);
-                                            router.get(
-                                                '/jobs',
-                                                {
-                                                    search: search || undefined,
-                                                    work_model: workModel || undefined,
-                                                    job_type: jobType || undefined,
-                                                    accessibility: accessibility || undefined,
-                                                    only_favorites: e.target.checked ? true : undefined,
-                                                },
-                                                { preserveState: true },
-                                            );
-                                        }}
+                                        onChange={(event) => updateFilters({ only_favorites: event.target.checked })}
                                         className="h-4 w-4 rounded border-[#E2E8F0] dark:border-white/20 text-[#1769E0] focus:ring-[#1769E0]"
                                     />
                                     <Bookmark className="h-3.5 w-3.5 text-[#1769E0] fill-[#1769E0]" />
@@ -934,7 +778,7 @@ export default function JobsIndex({
                                 role="search"
                                 onSubmit={(event) => {
                                     event.preventDefault();
-                                    applyMobileFilters({ ...appliedMobileFilters, search: search.trim() });
+                                    updateFilters();
                                 }}
                                 className="relative min-w-0 flex-1"
                             >
@@ -957,7 +801,7 @@ export default function JobsIndex({
                             </form>
 
                             <Sheet open={isMobileFilterOpen} onOpenChange={(open) => {
-                                if (open) setMobileDraft({ ...appliedMobileFilters, search: search.trim() });
+                                if (open) setMobileDraft({ ...appliedFilters, search: search.trim() });
                                 setIsMobileFilterOpen(open);
                             }}>
                                 <SheetTrigger asChild>
@@ -983,7 +827,8 @@ export default function JobsIndex({
                                         className="flex min-h-0 flex-1 flex-col"
                                         onSubmit={(event) => {
                                             event.preventDefault();
-                                            applyMobileFilters(mobileDraft);
+                                            setSearch(mobileDraft.search ?? '');
+                                            visitJobs(mobileDraft);
                                             setIsMobileFilterOpen(false);
                                         }}
                                     >
@@ -1050,7 +895,7 @@ export default function JobsIndex({
                                         <SheetFooter className="grid shrink-0 grid-cols-2 gap-2 border-t border-[#E2E8F0] pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-white/10">
                                             <button
                                                 type="button"
-                                                onClick={() => setMobileDraft({ search: mobileDraft.search })}
+                                                onClick={() => setMobileDraft({ search: mobileDraft.search, sort: mobileDraft.sort })}
                                                 className="min-h-11 rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm font-bold text-[#123B5D] dark:border-white/15 dark:bg-[#071336] dark:text-white"
                                             >
                                                 Reset
@@ -1097,7 +942,7 @@ export default function JobsIndex({
                                         type="button"
                                         aria-label={`Hapus filter ${label}`}
                                         disabled={isFilteringJobs}
-                                        onClick={() => applyMobileFilters({ ...appliedMobileFilters, [key]: undefined })}
+                                        onClick={() => updateFilters({ [key]: undefined })}
                                         className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full bg-[#EBF5FA] px-2.5 text-xs font-semibold text-[#123B5D] focus-visible:outline-2 focus-visible:outline-[#1674D1] disabled:opacity-60 dark:bg-sky-950/40 dark:text-sky-300"
                                     >
                                         <span className="min-w-0 wrap-anywhere text-left">{label}</span>
@@ -1136,7 +981,12 @@ export default function JobsIndex({
                             </span>
                             <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                                 <span className="hidden lg:inline">Urutan:</span>
-                                <select aria-label="Urutan lowongan" className="min-h-11 cursor-pointer border-none bg-transparent p-0 text-xs font-bold text-[#102B4B] dark:text-white outline-none lg:min-h-0">
+                                <select
+                                    aria-label="Urutan lowongan"
+                                    value={filters.sort ?? 'relevant'}
+                                    onChange={(event) => updateFilters({ sort: event.target.value === 'newest' ? 'newest' : 'relevant' })}
+                                    className="min-h-11 cursor-pointer border-none bg-transparent p-0 text-xs font-bold text-[#102B4B] dark:text-white outline-none lg:min-h-0"
+                                >
                                     <option value="newest" className="dark:bg-[#071336]">Terbaru</option>
                                     <option value="relevant" className="dark:bg-[#071336]">
                                         Paling Relevan

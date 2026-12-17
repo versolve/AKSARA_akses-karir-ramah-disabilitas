@@ -19,6 +19,7 @@ class PasswordUpdateRequest extends FormRequest
     {
         $rules = [
             'password' => $this->passwordRules(),
+            'password_confirmation' => $this->passwordConfirmationRules(),
         ];
 
         if ($this->user()?->hasPassword() ?? true) {
@@ -26,5 +27,12 @@ class PasswordUpdateRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    public function messages(): array
+    {
+        return [
+            'password.password.uncompromised' => 'Kata sandi ini pernah muncul dalam kebocoran data. Coba gunakan gabungan kata lain yang mudah Anda ingat.',
+        ];
     }
 }
